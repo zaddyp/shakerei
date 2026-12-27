@@ -1393,7 +1393,6 @@ export default {
  "Top 3 im Regal anpinnen": "Pin your top 3 on the shelf",
  "Kompakter Überblick": "Compact overview",
  "Einkaufsliste neu im Reiter «Zutaten»": "Shopping list now in the “Ingredients” tab",
- "Alle Flaschen": "All bottles",
  "Bitter und Wermut": "Bitters and vermouth",
  "Filler und Säfte": "Mixers and juices",
  "Sirup und Süsses": "Syrup and sweet",
@@ -1404,5 +1403,7 @@ export default {
  "Kategorien": "Categories",
  "Acht Kategorien": "Eight categories",
  "Tippe auf eine Kachel, um die Kategorie zu öffnen. Spirituosen, Liköre und Bitter kommen aus deinem Regal, den Rest markierst du selbst als vorhanden.": "Tap a tile to open the category. Spirits, liqueurs and bitters come from your shelf; you mark the rest as available yourself.",
- "Kategorien bei Zutaten und Cocktails als Kacheln": "Categories for ingredients and cocktails as tiles"
+ "Kategorien bei Zutaten und Cocktails als Kacheln": "Categories for ingredients and cocktails as tiles",
+ "3D-Flaschen: Spiegelung dreht mit, Etikett von hinten gedämpft": "3D bottles: reflections turn with the bottle, label muted from behind",
+ "Alle (#)": "All (#)"
 };

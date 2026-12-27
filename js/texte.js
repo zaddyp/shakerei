@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.5.1';
+export const VERSION = '3.5.2';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -43,6 +43,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.5.2', d: '27. Dezember 2026', t: ['3D-Flaschen: Spiegelung dreht mit, Etikett von hinten gedämpft'] },
   { v: '3.5.1', d: '27. Dezember 2026', t: ['Kategorien bei Zutaten und Cocktails als Kacheln', 'Design- und Stilanpassungen'] },
   { v: '3.5', d: '27. Dezember 2026', t: ['Sechs Regaldesigns', 'Top 3 im Regal anpinnen', 'Kompakter Überblick', 'Einkaufsliste neu im Reiter «Zutaten»', 'Design- und Stilanpassungen'] },
   { v: '3.4', d: '27. Dezember 2026', t: ['Gesellige Runde', 'Alkoholrechner vereinfacht', 'Drinks auf Personen verteilen', 'Speisen erfassen', 'Design- und Stilanpassungen'] },

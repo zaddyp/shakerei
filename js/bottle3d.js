@@ -2,7 +2,7 @@
 // Die Füllhöhe wird über das Volumen des Profils berechnet, nicht linear über die Höhe.
 import * as THREE from '../lib/three.module.min.js';
 import { buildZutat, hasModel, bottled, freeTex } from './zutat3d.js';
-import { glassMat, liquidMat, lum } from './material.js';
+import { glassMat, labelBackMat, labelMat, liquidMat, lum } from './material.js';
 import { buildDrink } from './drink3d.js';
 import { buildTool } from './geraete3d.js';
 
@@ -141,13 +141,12 @@ export function loadPhoto(url) {
 function build(b, photo) {
   const sh = shape(b), g = new THREE.Group(), add = (geo, mat, order) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = order; g.add(m); return m; };
   const glass = skin(sh, sh.pr, false);
-  add(glass, glassMat(b.glass || '#e4efee', true), 1);
+  add(glass, glassMat(b.glass || '#e4efee', true, true), 1);
   const liq = add(new THREE.BufferGeometry(), liquidMat(b.liquid || '#d9962e'), 2);
-  const front = add(glass, glassMat(b.glass || '#e4efee', false), 3);
-  const { g: lg, ratio } = labelGeo(sh, !!photo); let tex, lm;
+  add(glass, glassMat(b.glass || '#e4efee', false, true), 3);
+  const { g: lg, ratio } = labelGeo(sh, !!photo); const back = labelBackMat(b.glass || '#e4efee', b.liquid || '#d9962e');
   const mkTex = p => { const t = new THREE.CanvasTexture(drawLabel(b, ratio, p)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  tex = mkTex(photo); lm = add(lg, new THREE.MeshStandardMaterial({ map: tex, roughness: .75, side: THREE.DoubleSide }), 4);
-  lm.material.transparent = true; // hinter dem Inhalt nicht vordrängeln, aber nach dem Glas zeichnen
+  add(lg, labelMat(mkTex(photo), !photo), 4); add(lg, back, 2.5); // Rückseite nach dem Inhalt, vor dem vorderen Glas
   const [cr, ch] = sh.def.cap, cm = new THREE.MeshStandardMaterial({ color: b.cap || '#1b1d22', roughness: .42, metalness: .15 });
   const cp = [[0, 0], [cr, 0], [cr, ch - .03], [cr - .03, ch], [0, ch]].map(p => new THREE.Vector2(...p));
   if (sh.def.stop) cp.splice(0, cp.length, ...[[0, 0], [.13, 0], [.13, .12]].map(p => new THREE.Vector2(...p)), ...Array.from({ length: 15 }, (_, i) => { const a = (i + 3) / 17 * Math.PI; return new THREE.Vector2(Math.sin(a) * .2, .3 - Math.cos(a) * .2); }));
@@ -155,14 +154,15 @@ function build(b, photo) {
   if (sh.def.wire) for (const x of [-1, 1]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, sh.top + .16, 0], [x * .17, sh.top + .08, 0], [x * .175, sh.top - .12, .02], [x * .15, sh.top - .3, .05]].map(p => new THREE.Vector3(...p))), 24, .012, 8), new THREE.MeshStandardMaterial({ color: '#b9bdc2', roughness: .3, metalness: .5 }), 6);
   const cap = add(new THREE.LatheGeometry(cp, 48), cm, 5); cap.geometry.computeVertexNormals(); cap.position.y = sh.top - .1;
   const ring = add(new THREE.CylinderGeometry((sh.def.stop ? .165 : cr) + .006, (sh.def.stop ? .165 : cr) + .006, .035, 48), new THREE.MeshStandardMaterial({ color: '#c9b083', roughness: .35, metalness: .3 }), 5); ring.position.y = sh.top - .1 + .05;
-  g.userData.fill = f => { liq.geometry.dispose(); liq.visible = f > .002; if (liq.visible) liq.geometry = liquidGeo(sh, f); };
+  g.userData.fill = f => { liq.geometry.dispose(); liq.visible = f > .002; if (liq.visible) liq.geometry = liquidGeo(sh, f); back.uniforms.f.value = liq.visible ? sh.level(f) : 0; };
   g.userData.fill(clamp((b.ml ?? 0) / (b.size || 700), 0, 1));
-  g.userData.dispose = () => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); freeTex(o.material.map); o.material.dispose(); } }); };
-  void front; return g;
+  g.userData.dispose = () => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); freeTex(o.material.map || o.material.uniforms?.m?.value); o.material.dispose(); } }); };
+  return g;
 }
 function world() {
-  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#ffffff', '#8a7d70', 1.7)); const k = new THREE.DirectionalLight('#fff6e8', 2.1); k.position.set(-2.5, 3, 4); s.add(k);
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 20); return { s, cam };
+  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#ffffff', '#8a7d70', 1.7)); const k = new THREE.DirectionalLight('#fff6e8', 2.1); k.position.set(-2.5, 3, 4);
+  const l = new THREE.DirectionalLight('#fff6e8', 1.5), rig = new THREE.Group(); l.position.set(2.5, 3, -4); rig.add(k, k.target, l, l.target); s.add(rig); // bei Flaschen dreht das Licht mit, so wandert auch der Glanz auf dem Verschluss
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 20); return { s, rig, l, cam };
 }
 function frame(cam, w, h, viewH, t = .075, off = .1) { const half = viewH / 2, hw = half * w / h; Object.assign(cam, { left: -hw, right: hw, top: half, bottom: -half }); const cy = viewH / 2 - off; cam.position.set(0, cy + 8 * Math.sin(t), 8 * Math.cos(t)); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 function renderer(canvas) { const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: !canvas }); r.setClearColor(0, 0); return r; }
@@ -186,7 +186,7 @@ function ready3() {
 /** Bild als Daten-URL, oder null, wenn es später nochmals versucht werden soll */
 function draw(b, photo) {
   if (!ready3()) return failed ? (solid(b) ? BLANK : flat(b)) : null;
-  const z = solid(b), g = z ? model(b) : build(b, photo), w = z ? ZW : TW, h = z ? ZW : TH; g.rotation.y = z ? .25 : -.16; T3.s.add(g);
+  const z = solid(b), g = z ? model(b) : build(b, photo), w = z ? ZW : TW, h = z ? ZW : TH; g.rotation.y = z ? .25 : -.16; T3.s.add(g); T3.l.intensity = z ? 0 : 1.5;
   try { T3.r.setSize(w, h, false); frame(T3.cam, w, h, z ? zview(g) : VIEW_H, z ? .3 : .075, z ? .24 : .1); T3.r.render(T3.s, T3.cam); const url = T3.r.domElement.toDataURL('image/png'); return T3.r.getContext().isContextLost() ? null : url; } finally { T3.s.remove(g); g.userData.dispose(); }
 }
 /** Bild einer Zutat: eigenes Modell, sonst eine neutrale Flasche mit dem Namen der Zutat. */
@@ -234,7 +234,7 @@ export class Stage {
     this.viewH = this.z ? 1.9 : shape(b).top + shape(b).def.cap[1] + .18;
     this.off = new AbortController();
     try { this.attach(); } catch { this.img = new Image(); this.img.alt = b.name; this.img.src = this.z ? BLANK : flat(b); el.prepend(this.img); }
-    if (this.r) { Object.assign(this, world()); this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
+    if (this.r) { Object.assign(this, world()); if (this.z) this.l.intensity = 0; this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.drag();
   }
   attach() { // Leinwand einsetzen; geht sie verloren, kommt gleich eine neue
@@ -255,7 +255,7 @@ export class Stage {
     this.raf = 0; if (this.dead) return; let more = false;
     if (Math.abs(this.f - this.to) > 5e-4) { this.f += (this.to - this.f) * .16; if (Math.abs(this.f - this.to) <= 5e-4) this.f = this.to; this.g.userData.fill(this.f); more = true; }
     if (this.aim != null) { const d = this.aim - this.rot; if (Math.abs(d) > .002) { this.rot += d * .07; more = true; } } else if (!this.held() && Math.abs(this.vel) > .0006) { this.rot += this.vel; this.vel *= .94; more = true; }
-    this.g.rotation.y = this.rot; this.r.render(this.s, this.cam); if (more) this.kick();
+    this.g.rotation.y = this.rot; if (!this.z) this.rig.rotation.y = this.rot + .16; this.r.render(this.s, this.cam); if (more) this.kick();
   }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.off.abort(); if (this.r) { this.g.userData.dispose(); if (this.cv.parentNode === this.el) this.cv.remove(); } }
 }
