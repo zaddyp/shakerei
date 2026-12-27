@@ -1,5 +1,5 @@
 // Sprachen. Die App ist auf Deutsch geschrieben; für Englisch und Französisch werden sichtbare Texte beim Einfügen ersetzt.
-// Schlüssel ist der deutsche Text. Zahlen stehen als «#», eingesetzte Namen als «{}».
+// texte.* enthält die Oberfläche, inhalt.* Drinks und Wissen. Schlüssel ist der deutsche Text. Zahlen stehen als «#», eingesetzte Namen als «{}».
 export const LANGS = [['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français']];
 const LOCALE = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH' }, NUM = /\d[\d.,:’'%]*\d%?|\d%?/g, ATTR = ['placeholder', 'aria-label', 'aria-valuetext', 'title', 'alt', 'label'];
 const known = l => LANGS.some(x => x[0] === l) ? l : '';
@@ -44,7 +44,7 @@ function watch() {
   watcher.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
 }
 export async function setLang(l, keep = true) {
-  l = known(l) || lang; const d = l === 'de' ? null : (await import(`./texte.${l}.js`)).default;
+  l = known(l) || lang; const d = l === 'de' ? null : Object.assign({}, ...(await Promise.all([import(`./inhalt.${l}.js`), import(`./texte.${l}.js`)])).map(m => m.default));
   lang = l; dict = d; rules = d ? compile(d) : []; done.clear(); if (keep) try { localStorage.setItem('sr_lang', l); } catch { /* egal */ }
   document.documentElement.lang = LOCALE[l]; walk(document.body); if (l !== 'de' || watcher) watch();
 }

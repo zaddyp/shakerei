@@ -9,7 +9,7 @@ export const gramm = (r, index) => grams(r.slots.filter(s => !s.opt).map(s => ({
 export const ohneAlkohol = (r, index) => gramm(r, index) < .5;
 
 export const STAERKE = [['ohne', 'Ohne Alkohol', g => g < .5], ['leicht', 'Leicht', g => g >= .5 && g < 14], ['mittel', 'Mittel', g => g >= 14 && g < 19], ['stark', 'Kräftig', g => g >= 19]];
-export const AROMA = [['frisch', 'Frisch', /frisch|leicht(?! süss)|lang|spritzig/], ['sauer', 'Sauer', /sauer/], ['suess', 'Süss', /süss/], ['bitter', 'Bitter', /bitter|herb/], ['fruchtig', 'Fruchtig', /frucht|beer|tropisch|orange|apfel/], ['wuerzig', 'Würzig und kräutrig', /würzig|kräut|minz|anis|malz/i], ['rauchig', 'Rauchig', /rauch/], ['cremig', 'Cremig', /crem|samt|seidig|luftig/], ['scharf', 'Scharf', /scharf/], ['kaffee', 'Kaffee', /kaffee|geröstet/i]];
+export const AROMA = [['frisch', 'Frisch', /frisch|leicht(?! süss)|lang|spritzig/], ['sauer', 'Sauer', /sauer/], ['suess', 'Süss', /süss/], ['bitter', 'Bitter und herb', /bitter|herb/], ['fruchtig', 'Fruchtig', /frucht|beer|tropisch|orange|apfel/], ['wuerzig', 'Würzig und kräutrig', /würzig|kräut|minz|anis|malz/i], ['rauchig', 'Rauchig', /rauch/], ['cremig', 'Cremig', /crem|samt|seidig|luftig/], ['scharf', 'Scharf', /scharf/], ['kaffee', 'Kaffee', /kaffee|geröstet/i]];
 export const OHNE = [['ei', 'Ei', ['egg-white']], ['milch', 'Milch', ['cream', 'cream-liqueur']], ['mandel', 'Mandeln und Nüsse', ['orgeat', 'amaretto', 'nut']], ['koffein', 'Koffein', ['coffee', 'espresso', 'coffee-liqueur', 'cola', 'tea']]];
 
 /** Wozu ein Drink passt, eigene Varianten erben vom Original */

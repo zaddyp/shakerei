@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.0';
+export const VERSION = '3.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.1', ic: 'M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', t: 'Alles auf Englisch und Französisch', x: 'Jetzt sind auch Drinks, Schritte, Zutaten, Flaschen und die Cocktail-Bibel übersetzt. Die Sprache wechselst du unter «Mehr».', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '3.0', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Die Cocktail-Bibel', x: 'Geschichte, Familien, Formeln, Eis, Sirupe und Hilfe bei misslungenen Drinks. Dazu stehen bei jedem Cocktail Hintergrund, Varianten und ein Kniff.', go: 'trinkbuch', b: 'Zum Barbuch' },
   { v: '3.0', ic: 'M4 5h16l-8 8zM12 13v7M8 20h8', t: '110 Cocktails, 14 davon ohne Alkohol', x: '52 weitere Klassiker und 14 Mocktails, alle mit 3D-Bild, Beschrieb, Schritten und Lernvideos.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.0', ic: 'M4 6h16M7 12h10M10 18h4', t: 'Den passenden Drink finden', x: 'Filtere nach Anlass, Essen, Geschmack, Stärke und Glas. Mit «Möglich mit» suchst du Drinks zu einer bestimmten Flasche.', go: 'cocktails', b: 'Zu den Cocktails' },
@@ -28,6 +29,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.1', d: '27. Dezember 2026', t: ['Drinks und Wissensbasis auf Englisch und Französisch'] },
   { v: '3.0', d: '27. Dezember 2026', t: ['Cocktail-Bibel', '66 neue Drinks, davon 14 alkoholfrei', 'Cocktail-Filter', 'Stückzahlen in Rezept und Einkaufsliste', 'Sortenberatung für Filler und Säfte', 'Beschriebe zu Flaschen', 'Lernvideos', 'Design- und Stilanpassungen'] },
   { v: '2.7', d: '27. Dezember 2026', t: ['App-Download mit Anleitung für dein Gerät', 'Eigenes Icon auf dem Home-Bildschirm', 'Deutsch, Englisch und Französisch', 'Bestimmungen beim ersten Start', 'Offline nutzbar', 'Sicherung mit Etikettbildern'] },
   { v: '2.6', d: '27. Dezember 2026', t: ['Fehlende 3D-Bilder behoben', 'Schieber mit Mengenangabe direkt bei der Flasche', 'Wissensbasis und Messbecher-Finder neu im «Barbuch»'] },
