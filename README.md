@@ -1,4 +1,4 @@
-# Schnapsregal
+# Shakerei
 
 Private App für Hausbar und Cocktails. Reines HTML, CSS und JavaScript ohne Build-Schritt.
 

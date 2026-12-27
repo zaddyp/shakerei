@@ -12,7 +12,7 @@ import { Stage, thumb, zutatLook, CUTS } from './bottle3d.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP = 'Schnapsregal', TITLES = { regal: APP, cocktails: 'Cocktails', zutaten: 'Zutaten', trinkbuch: 'Trinkbuch', mehr: 'Mehr' };
+const APP = 'Shakerei', TITLES = { regal: APP, cocktails: 'Cocktails', zutaten: 'Zutaten', trinkbuch: 'Trinkbuch', mehr: 'Mehr' };
 const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const TRASH = 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', CART = 'M3 4h3l2.5 11h9L20 8H7M10 20h.01M17 20h.01', CHECK = 'M5 12l5 5 9-10', PLUS = 'M12 6v12M6 12h12', NEXT = 'M9 5l7 7-7 7', HEART = 'M12 20s-7.500-4.700-7.500-10.200A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.600C19.500 15.300 12 20 12 20z';
 const SEGS = [['spirit', 'Spirituosen', ['spirit']], ['liqueur', 'Liköre', ['liqueur']], ['bitter', 'Bitter', ['bitter', 'wine']], ['rest', 'Zutaten', ['fresh', 'sweet', 'mixer', 'other']]];
@@ -386,7 +386,7 @@ const ACT = {
   addslot() { read(); draft.slots.push({ ing: 'lemon', n: 2, u: 'cl' }); reform(); }, rmslot(i) { read(); draft.slots.splice(+i, 1); reform(); }, nophoto() { read(); draft.photo = ''; shot = null; reform(); },
   demo() { for (const [n, ml] of D.DEMO) save(S.put('bottles', { ...D.TEMPLATES.find(t => t.name === n), id: 'demo-' + norm(n).replace(/[^a-z0-9]+/g, '-'), ml, demo: true, at: Date.now() })); for (const id of D.DEMO_PANTRY) if (!A.pantryDocs.has(id)) save(S.put('pantry', { id, have: true, demo: true })); if ($('#sheet').open) close(); toast('Beispiele geladen. Entfernen kannst du sie unter «Mehr».'); },
   async undemo() { if (!await ask('Alle Beispielflaschen und zugehörigen Einträge entfernen?', 'Entfernen')) return; for (const c of ['bottles', 'log', 'pantry']) for (const x of S.list(c)) if (x.demo) save(S.del(c, x.id)); if ($('#sheet').open) close(); toast('Beispiele entfernt'); },
-  async export() { const o = { app: 'schnapsregal', version: 2, date: new Date().toISOString() }; for (const c of S.COLLS) o[c] = S.list(c).map(x => S.kind === 'cloud' && c === 'bottles' ? { ...x, photo: '' } : x); if (await offer(fileName('sicherung', 'json'), JSON.stringify(o, null, 1))) setMeta('settings', { backup: Date.now() }); },
+  async export() { const o = { app: 'shakerei', version: 2, date: new Date().toISOString() }; for (const c of S.COLLS) o[c] = S.list(c).map(x => S.kind === 'cloud' && c === 'bottles' ? { ...x, photo: '' } : x); if (await offer(fileName('sicherung', 'json'), JSON.stringify(o, null, 1))) setMeta('settings', { backup: Date.now() }); },
   async csv() { await offer(fileName('flaschen', 'csv'), X.toCsv(X.tables({ bottles: A.bottles, recipes: [], log: [] }, A.index).Flaschen), 'text/csv;charset=utf-8'); },
   async xlsx() { try { await offer(fileName('listen', 'xlsx'), await X.toXlsx(X.tables({ bottles: A.bottles, recipes: S.list('recipes'), log: A.log }, A.index))); } catch (e) { console.warn(e); toast('Excel konnte nicht erstellt werden. CSV geht auch ohne.'); } },
   async vorlage() { await offer('vorlage-flaschen.csv', X.toCsv([X.B_HEAD, ['Beispiel Gin', 'Gin', 70, 70, 40, 39.9, '', 'Zeile löschen', '']]), 'text/csv;charset=utf-8'); },
@@ -424,9 +424,9 @@ ACT.popok = () => $('#pop').close();
 
 // ---------- Neuigkeiten und Rundgang ----------
 let nI = 0;
-function news(auto) { const l = T.NEWS.filter(n => n.v === T.VERSION), d = $('#pop'); nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
+function news(auto) { const l = T.NEWS.filter(n => !auto || !(parseFloat(n.v) <= parseFloat(A.set.seen))), d = $('#pop'); nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
   d.innerHTML = `<div class="popin"><small>Neuigkeiten, Version ${T.VERSION}</small><span class="nic">${icon(n.ic)}</span><h2>${n.t}</h2><p>${n.x}</p>${n.go ? `<button class="chip" data-act="newsgo" data-id="${n.go}">${n.b}</button>` : ''}<div class="dots" aria-label="${nI + 1} von ${l.length}">${l.map((_, i) => `<i class="${i === nI ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn ghost" data-act="newsend">Schliessen</button><button class="btn" data-act="${last ? 'newsend' : 'newsnext'}">${last ? 'Fertig' : 'Weiter'}</button></div></div>`; };
-  ACT.newsnext = () => { nI = Math.min(l.length - 1, nI + 1); draw(); }; draw(); d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); setTimeout(popBadge, 250); }; d.showModal(); void auto; }
+  ACT.newsnext = () => { nI = Math.min(l.length - 1, nI + 1); draw(); }; draw(); d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); setTimeout(popBadge, 250); }; d.showModal(); }
 ACT.newsend = () => $('#pop').close(); ACT.newsgo = id => { $('#pop').close(); if ($('#sheet').open) close(); if (id === 'add') { ACT.tab('regal'); ACT.add(); } else ACT.tab(id); };
 function hello() { // neue Leute bekommen den Rundgang angeboten, bestehende die Neuigkeiten
   if (A.set.seen === T.VERSION || $('#sheet').open) return; if (A.bottles.length || A.log.length) { news(true); return; }
@@ -445,7 +445,7 @@ ACT.tourend = endTour; ACT.tourto = i => tour(+i); addEventListener('keydown', e
 
 function reform() { const y = $('#sheet').scrollTop; show(); $('#sheet').scrollTop = y; }
 async function importFile(f) {
-  let o; try { o = JSON.parse(await f.text()); } catch { /* unten gemeldet */ } if (o?.app !== 'schnapsregal') { toast('Das ist keine Sicherung aus dieser App.'); return; }
+  let o; try { o = JSON.parse(await f.text()); } catch { /* unten gemeldet */ } if (!['shakerei', 'schnapsregal'].includes(o?.app)) { toast('Das ist keine Sicherung aus dieser App.'); return; }
   const ok = x => x && typeof x === 'object' && /^[\w-]{1,64}$/.test(x.id), rows = S.COLLS.flatMap(c => (Array.isArray(o[c]) ? o[c] : []).filter(ok).filter(x => c !== 'bottles' || (x.size > 0 && x.ml >= 0 && typeof x.name === 'string')).filter(x => !['recipes', 'people'].includes(c) || typeof x.name === 'string').filter(x => c !== 'recipes' || Array.isArray(x.slots)).filter(x => c !== 'ingredients' || typeof x.l === 'string').filter(x => c !== 'sources' || (typeof x.name === 'string' && Array.isArray(x.rows))).map(x => [c, x]));
   if (!await ask(`${rows.length} Einträge einlesen? Gleiche Einträge werden überschrieben, andere bleiben.`, 'Einlesen')) return;
   try { for (let i = 0; i < rows.length; i += 8) await Promise.all(rows.slice(i, i + 8).map(([c, x]) => { const e = c === 'bottles' && S.get(c, x.id); return S.put(c, e?.photo && !x.photo ? { ...x, photo: e.photo } : x); })); toast('Sicherung eingelesen'); } catch { /* gemeldet */ }
