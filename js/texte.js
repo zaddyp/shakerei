@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.6';
+export const VERSION = '3.6.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -44,6 +44,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.6.1', d: '27. Dezember 2026', t: ['Speisen vor und während der Runde eintragen', 'Design- und Stilanpassungen'] },
   { v: '3.6', d: '27. Dezember 2026', t: ['Personen nur mit Name erfassen', 'Personen nachträglich bearbeiten und umbenennen', 'Design- und Stilanpassungen'] },
   { v: '3.5.2', d: '27. Dezember 2026', t: ['3D-Flaschen: Spiegelung dreht mit, Etikett von hinten gedämpft'] },
   { v: '3.5.1', d: '27. Dezember 2026', t: ['Kategorien bei Zutaten und Cocktails als Kacheln', 'Design- und Stilanpassungen'] },
@@ -124,7 +125,7 @@ export const ANLEITUNG = [
   ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Zutaten» neben dem Vorrat. Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Du schreibst auch freie Einträge auf die Liste. Der Kreis hakt sie ab.', 'Stell über der Liste ein, für wie viele Drinks pro Cocktail du einkaufst. Die App rechnet daraus Früchte, Packungen und Flaschen aus.']],
   ['Cocktail-Bibel und Lernvideos', ['Die Bibel im Reiter «Barbuch» ist nach sechs Bereichen geordnet: Grundlagen, Mixen, Drinks, Zutaten, Ausrüstung und Gäste. Die Suche geht über alles.', 'Unter «Die erste Hausbar» setzt du fehlende Flaschen direkt auf die Einkaufsliste.', 'Bei Cocktails und Techniken stehen Lernvideos. Sie öffnen sich bei YouTube, in der App selbst wird nichts von dort geladen.']],
   ['Messbecher', ['Der Messbecher-Finder bestimmt den Inhalt unbeschrifteter Becher: mit der Waage, dem Lineal oder einem Messlöffel. Speicherst du deinen Becher, steht im Rezept bei jeder Menge die passende Füllung.', 'Beim Messen tippst du zuerst auf die Form deines Bechers. Das grosse Bild zeigt sie in 3D.']],
-  ['Gesellige Runde und Alkoholrechner', ['Tippe im «Barbuch» auf «Gesellige Runde beginnen» und wähle, wer dabei ist. Der Name genügt, dann rechnet die App mit einem Mann von 80 kg.', 'Mit Geschlecht, Statur, Grösse und Gewicht wird es genauer. Ändern kannst du alles auch später, sogar den Namen: über «Personen» in der Runde oder «Personen verwalten» im Alkoholrechner.', 'Ein Tipp auf «Bier» oder «Wein» trägt für alle gewählten Personen ein Glas ein. Andere Mengen, eine geteilte Flasche oder eine frühere Zeit findest du zum Aufklappen darunter.', 'Drinks aus deinem Regal ohne Namen stehen unter «Noch nicht zugeteilt». Verteile sie auf alle, auf eine Person oder in ungleichen Anteilen.', 'Trägst du auch das Essen ein, wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.']],
+  ['Gesellige Runde und Alkoholrechner', ['Tippe im «Barbuch» auf «Gesellige Runde beginnen» und wähle, wer dabei ist. Der Name genügt, dann rechnet die App mit einem Mann von 80 kg.', 'Mit Geschlecht, Statur, Grösse und Gewicht wird es genauer. Ändern kannst du alles auch später, sogar den Namen: über «Personen» in der Runde oder «Personen verwalten» im Alkoholrechner.', 'Ein Tipp auf «Bier» oder «Wein» trägt für alle gewählten Personen ein Glas ein. Andere Mengen, eine geteilte Flasche oder eine frühere Zeit findest du zum Aufklappen darunter.', 'Drinks aus deinem Regal ohne Namen stehen unter «Noch nicht zugeteilt». Verteile sie auf alle, auf eine Person oder in ungleichen Anteilen.', 'Mit «Speise eintragen» erfasst du, was es vor oder während der Runde gab, auch mit früherer Uhrzeit und für einzelne Personen. Damit wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.']],
   ['Wert des Regals', ['Gerechnet wird Kaufpreis mal Füllstand. Trag fehlende Preise in der Flasche nach, dort hilft auch die Suche bei Galaxus.']],
   ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
 ];

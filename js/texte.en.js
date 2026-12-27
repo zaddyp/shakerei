@@ -1426,5 +1426,21 @@ export default {
  "Personen verwalten": "Manage people",
  "Name, Geschlecht, Statur, Grösse und Gewicht": "Name, sex, build, height and weight",
  "Der Name genügt. Mit weiteren Angaben wird der Alkoholrechner genauer. Tippe auf eine Person, um sie zu ändern.": "The name is enough. More details make the alcohol calculator more accurate. Tap a person to change them.",
- "{} bearbeiten": "Edit {}"
+ "{} bearbeiten": "Edit {}",
+ "Mit «Speise eintragen» erfasst du, was es vor oder während der Runde gab, auch mit früherer Uhrzeit und für einzelne Personen. Damit wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.": "With “Log a meal” you record what was eaten before or during the round, also with an earlier time and for individual people. This makes the estimate more accurate. It stays rough and never says whether you may drive.",
+ "Speise eintragen": "Log a meal",
+ "Speise ändern": "Change meal",
+ "Zuletzt {}: {}": "Last {}: {}",
+ "Vor oder während der Runde gegessen? Damit wird es genauer.": "Eaten before or during the round? This makes it more accurate.",
+ "Wer hat gegessen?": "Who ate?",
+ "Wann?": "When?",
+ "Was?": "What?",
+ "Jetzt": "Now",
+ "Vor 1 Stunde": "1 hour ago",
+ "Vor 2 Stunden": "2 hours ago",
+ "Vor 3 Stunden": "3 hours ago",
+ "Ein Tipp auf die Speise trägt sie ein. Sie bremst den Alkohol noch zwei bis vier Stunden lang.": "Tap a meal to log it. It slows the alcohol for another two to four hours.",
+ "Schon gegessen? Freiwillig": "Already eaten? Optional",
+ "Was gab es vor der Runde?": "What was there before the round?",
+ "Speisen vor und während der Runde eintragen": "Log meals before and during the round"
 };

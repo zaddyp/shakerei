@@ -188,3 +188,4 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 .zeile{gap:8px;margin:18px 0 10px}.zeile h2{margin:0;flex:1;min-width:0;line-height:1.2}.zeile select{width:auto;max-width:52%;min-height:44px;font-size:16px}.zeile .btn{width:auto;min-height:44px;padding:0 14px}.zeile .i{margin:0 -11px 0 -6px}
 @media(min-width:760px){.kats{grid-template-columns:repeat(8,minmax(0,1fr))}.kats.drei{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .kats [data-id=sweet] img{transform:scale(1.6);transform-origin:50% 92%}
+.speisen [aria-pressed=true]{background:var(--pet);color:var(--onpet)}.speisen [aria-pressed=true] small{color:inherit}

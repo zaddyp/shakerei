@@ -1426,5 +1426,21 @@ export default {
  "Personen verwalten": "Gérer les personnes",
  "Name, Geschlecht, Statur, Grösse und Gewicht": "Nom, sexe, stature, taille et poids",
  "Der Name genügt. Mit weiteren Angaben wird der Alkoholrechner genauer. Tippe auf eine Person, um sie zu ändern.": "Le nom suffit. D’autres données rendent le calculateur plus précis. Touche une personne pour la modifier.",
- "{} bearbeiten": "Modifier {}"
+ "{} bearbeiten": "Modifier {}",
+ "Mit «Speise eintragen» erfasst du, was es vor oder während der Runde gab, auch mit früherer Uhrzeit und für einzelne Personen. Damit wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.": "Avec «Noter un repas», tu saisis ce qui a été mangé avant ou pendant la tournée, aussi à une heure passée et pour certaines personnes. L’estimation devient plus précise. Elle reste grossière et ne dit jamais si tu peux conduire.",
+ "Speise eintragen": "Noter un repas",
+ "Speise ändern": "Modifier le repas",
+ "Zuletzt {}: {}": "Dernier {}: {}",
+ "Vor oder während der Runde gegessen? Damit wird es genauer.": "Mangé avant ou pendant la tournée? Le calcul devient plus précis.",
+ "Wer hat gegessen?": "Qui a mangé?",
+ "Wann?": "Quand?",
+ "Was?": "Quoi?",
+ "Jetzt": "Maintenant",
+ "Vor 1 Stunde": "Il y a 1 heure",
+ "Vor 2 Stunden": "Il y a 2 heures",
+ "Vor 3 Stunden": "Il y a 3 heures",
+ "Ein Tipp auf die Speise trägt sie ein. Sie bremst den Alkohol noch zwei bis vier Stunden lang.": "Touche un repas pour le noter. Il freine l’alcool encore deux à quatre heures.",
+ "Schon gegessen? Freiwillig": "Déjà mangé? Facultatif",
+ "Was gab es vor der Runde?": "Qu’y avait-il avant la tournée?",
+ "Speisen vor und während der Runde eintragen": "Noter les repas avant et pendant la tournée"
 };
