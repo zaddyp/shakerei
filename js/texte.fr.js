@@ -1393,5 +1393,16 @@ export default {
  "Top 3 im Regal anpinnen": "Épingler ton top 3",
  "Kompakter Überblick": "Aperçu compact",
  "Einkaufsliste neu im Reiter «Zutaten»": "Liste d’achats désormais dans l’onglet «Ingrédients»",
- "Alle Flaschen": "Toutes les bouteilles"
+ "Alle Flaschen": "Toutes les bouteilles",
+ "Bitter und Wermut": "Amers et vermouths",
+ "Filler und Säfte": "Sodas et jus",
+ "Sirup und Süsses": "Sirops et sucres",
+ "Kräuter und Beeren": "Herbes et baies",
+ "Gewürze und mehr": "Épices et plus",
+ "Suchergebnis": "Résultats",
+ "Filtern": "Filtrer",
+ "Kategorien": "Catégories",
+ "Acht Kategorien": "Huit catégories",
+ "Tippe auf eine Kachel, um die Kategorie zu öffnen. Spirituosen, Liköre und Bitter kommen aus deinem Regal, den Rest markierst du selbst als vorhanden.": "Touche une tuile pour ouvrir la catégorie. Spiritueux, liqueurs et amers viennent de ton bar; le reste, tu le marques toi-même comme disponible.",
+ "Kategorien bei Zutaten und Cocktails als Kacheln": "Catégories des ingrédients et cocktails en tuiles"
 };

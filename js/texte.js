@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.5';
+export const VERSION = '3.5.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -43,6 +43,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.5.1', d: '27. Dezember 2026', t: ['Kategorien bei Zutaten und Cocktails als Kacheln', 'Design- und Stilanpassungen'] },
   { v: '3.5', d: '27. Dezember 2026', t: ['Sechs Regaldesigns', 'Top 3 im Regal anpinnen', 'Kompakter Überblick', 'Einkaufsliste neu im Reiter «Zutaten»', 'Design- und Stilanpassungen'] },
   { v: '3.4', d: '27. Dezember 2026', t: ['Gesellige Runde', 'Alkoholrechner vereinfacht', 'Drinks auf Personen verteilen', 'Speisen erfassen', 'Design- und Stilanpassungen'] },
   { v: '3.3', d: '27. Dezember 2026', t: ['Eigene Fotos direkt beim Cocktail', 'Mitgelieferte Cocktailfotos entfernt', 'Zwei neue Abzeichen', 'Aktuelles Datum vorausgefüllt', 'Design- und Stilanpassungen'] },
@@ -100,8 +101,8 @@ export const TOUR = [
   ['regal', '.leiste', 'Dein Regal auf einen Blick', 'Anzahl Flaschen, Inhalt, Restwert und wie viele Cocktails gerade möglich sind. Antippen zeigt mehr. Darüber stehen deine Top 3.'],
   ['regal', '.shelf', 'Flaschen mit echtem Füllstand', 'Tippe auf eine Flasche, um sie zu drehen, einzuschenken oder zu sehen, wofür sie noch reicht.'],
   ['regal', '#fab', 'Flasche erfassen', 'Suche im Händlerverzeichnis oder bei Galaxus. Mit einem Foto kommt das Originaletikett auf die Flasche.'],
-  ['cocktails', '#body .seg', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Jeder Drink hat Bild, Beschrieb und Schritte. Mit dem Filter suchst du nach Anlass, Essen, Geschmack oder Zutat. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
-  ['zutaten', '.seg', 'Zutaten in vier Fächern', 'Spirituosen, Liköre und Bitter kommen aus deinem Regal. Frisches, Säfte und Sirup markierst du selbst als vorhanden.'],
+  ['cocktails', '.kats', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Jeder Drink hat Bild, Beschrieb und Schritte. Mit dem Filter suchst du nach Anlass, Essen, Geschmack oder Zutat. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
+  ['zutaten', '.kats', 'Acht Kategorien', 'Tippe auf eine Kachel, um die Kategorie zu öffnen. Spirituosen, Liköre und Bitter kommen aus deinem Regal, den Rest markierst du selbst als vorhanden.'],
   ['trinkbuch', '#body', 'Barbuch: Wissen und Drinks', 'Cocktail-Bibel, gesellige Runde, Messbecher-Finder, Alkoholrechner und Trinkbuch an einem Ort. Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen, Foto und Bewertung.'],
   ['mehr', '#body .list', 'Alles Weitere', 'Abzeichen, Flaschenverzeichnis, eigenes Icon, Excel-Listen, Sicherung und Anleitung. Die kleinen «i» erklären jede Funktion an Ort und Stelle.'],
 ];
