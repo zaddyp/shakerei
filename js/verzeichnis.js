@@ -14,7 +14,8 @@ export function fromGalaxus(payload, groupOf = () => 'spirit') {
     const brand = String(p.brand || '').trim(), n = String(p.name || '').trim(), name = (n.toLowerCase().includes(brand.toLowerCase()) ? n : `${brand} ${n}`).trim().slice(0, 80), m = String(p.properties || '').match(/(\d+)\s*x\s*(\d+(?:[.,]\d+)?)\s*(cl|ml|l)\b/i);
     const ing = guessIng(`${name} ${p.productType || ''}`); if (!name || !ing || (m && +m[1] !== 1)) continue; const size = m ? parseFloat(m[2].replace(',', '.')) * { cl: 10, ml: 1, l: 1000 }[m[3].toLowerCase()] : 700, price = p.priceIfAvailable?.currency === 'CHF' ? +p.priceIfAvailable.amountInclusive : NaN;
     let url = ''; try { const u = new URL(p.pageUrl); if (u.protocol === 'https:' && /(^|\.)galaxus\.ch$/.test(u.hostname)) url = u.origin + u.pathname; } catch { /* ohne Link */ }
-    out.push({ id: 'gx-' + String(p.id).replace(/[^\w-]/g, ''), name, ing, size, abv: typicalAbv(groupOf(ing)), ca: 1, price: price > 0 ? price : null, url, src: 'Galaxus', liquid: typicalLiquid(ing) });
+    let pic = ''; try { const u = new URL(p.previewImage?.url); if (u.protocol === 'https:' && /(^|\.)galaxus\.ch$/.test(u.hostname)) pic = u.origin + u.pathname; } catch { /* ohne Bild */ }
+    out.push({ id: 'gx-' + String(p.id).replace(/[^\w-]/g, ''), name, ing, size, abv: typicalAbv(groupOf(ing)), ca: 1, price: price > 0 ? price : null, url, ...(pic ? { pic } : {}), src: 'Galaxus', liquid: typicalLiquid(ing) });
   }
   return out;
 }

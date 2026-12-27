@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '2.1';
+export const VERSION = '2.2';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '2.2', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Originalbild direkt vom Händler', x: 'Bei Flaschen aus dem Verzeichnis öffnest du das Originalbild mit einem Tipp, kopierst es und fügst es in der App ein. Du findest es in der Flasche unter «Originaletikett».' },
   { v: '2.1', ic: 'M10 2.500h4v2.700h-4zM8.300 8.700l1.700-3.500h4l1.700 3.500zM7 8.700h10l-1.500 12.800h-7zM7.500 12.500h9', t: 'Aus Schnapsregal wird Shakerei', x: 'Die App hat einen neuen Namen. Flaschen, Rezepte und Einträge bleiben, wie sie sind. Einen eigenen Namen kannst du unter «Mehr» setzen.' },
   { v: '2.0', ic: 'M4 20h16M4 11h16M7 11V5h2v6M12 11V4h2v7M7 20v-6h2v6', t: 'Was dein Regal wert ist', x: 'Oben im Regal siehst du Flaschen, Restwert, Inhalt und mögliche Cocktails. Tippe auf den Wert für die Aufteilung.', go: 'regal', b: 'Zum Regal' },
   { v: '2.0', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: 'Flaschenverzeichnis mit Preisen', x: 'Beim Erfassen durchsuchst du 201 Flaschen von Mövenpick Wein, Schuler und Denner oder live das Angebot von Galaxus. Form, Farbe und Preis kommen mit.', go: 'add', b: 'Flasche suchen' },
@@ -12,6 +13,7 @@ export const NEWS = [
   { v: '2.0', ic: 'M12 15a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500L17 21l-1.500-7', t: 'Abzeichen und eigenes App-Icon', x: 'Unter «Mehr» findest du 22 Abzeichen, das Icon zum Gestalten, Listen für Excel, den Rundgang und die Anleitung. Den Reiter «Leute» gibt es nicht mehr, Namen trägst du beim Mixen ein.', go: 'mehr', b: 'Zu «Mehr»' },
 ];
 export const VERLAUF = [
+  { v: '2.2', d: '27. Dezember 2026', t: ['Originalbild beim Händler öffnen, kopieren und auf die 3D-Flasche einfügen', 'Knopf «Originaletikett» direkt in der Flasche'] },
   { v: '2.1', d: '27. Dezember 2026', t: ['Neuer Name: Shakerei', 'Neuigkeiten zeigen alles, was seit deinem letzten Besuch dazugekommen ist', 'Sicherungen aus Schnapsregal lassen sich weiterhin einlesen'] },
   { v: '2.0', d: '27. Dezember 2026', t: ['Regal-Übersicht mit Anzahl, Restwert, Inhalt und möglichen Cocktails, dazu die Aufteilung nach Gruppen', 'Verzeichnis mit 201 Flaschen samt Preis, Live-Suche bei Galaxus und eigene Listen als Verzeichnis', 'Etikett, Umriss und Farben aus einem Foto direkt auf die 3D-Flasche, Ausschnitt von Hand verschiebbar', 'Alle Zutaten in 3D, Unterreiter Spirituosen, Liköre, Bitter und Zutaten', 'Neuer Reiter «Mehr» mit Darstellung, Icon, Listen, Sicherung, Anleitung und rechtlichen Hinweisen', 'Rundgang, Neuigkeiten beim Start, Info-Knöpfe und 22 Abzeichen', 'Import und Export als Excel und CSV', 'Lieblingscocktails mit Herz', 'Der Reiter «Leute» ist weg. Namen gibst du beim Mixen frei ein, bisherige Einträge bleiben'] },
   { v: '1.0', d: '27. Dezember 2026', t: ['Regal mit 3D-Flaschen und genauem Füllstand', '44 klassische Cocktails, eigene Rezepte und Varianten', '«Reicht noch für» pro Flasche und pro Cocktail', 'Zutatenindex mit Einkaufsliste, Trinkbuch und Sicherung'] },
@@ -55,7 +57,7 @@ export const TOUR = [
 
 export const ANLEITUNG = [
   ['Flaschen erfassen', ['Tippe im Regal auf das Plus und such den Namen. Vorschläge kommen aus den Vorlagen, dem Händlerverzeichnis und deinen Listen.', 'Mit «Bei Galaxus suchen» fragst du das aktuelle Angebot samt Preis ab. Dafür muss der Galaxus-Connector in Claude verbunden sein, beim ersten Mal fragt Claude nach deiner Erlaubnis.', 'Alles lässt sich vor dem Speichern anpassen, auch Form, Farben und Preis.']],
-  ['Originaletikett übernehmen', ['Öffne die Produktseite des Händlers, sichere das Bild auf deinem Gerät und wähle es bei «Bild oder Foto». Ein eigenes Foto geht ebenso.', 'Die App liest aus einem Produktbild Umriss, Glas, Inhalt, Verschluss und Etikett. Den Ausschnitt verschiebst du an den Ecken.', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.']],
+  ['Originaletikett übernehmen', ['Tippe in der Flasche auf «Originaletikett» und öffne das Originalbild. Tippe es lange an, wähle «Kopieren» und füge es in der App im gestrichelten Feld ein. Ein gesichertes Bild oder ein eigenes Foto geht ebenso.', 'Die App liest aus einem Produktbild Umriss, Glas, Inhalt, Verschluss und Etikett. Den Ausschnitt verschiebst du an den Ecken.', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.']],
   ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein und tippst auf «Mixen und eintragen». Die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.']],
   ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.']],
   ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.']],
