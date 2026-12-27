@@ -2201,7 +2201,6 @@ export default {
  "Unter «Filler & Säfte» steht jede Tonic-Sorte einzeln mit passendem Gin und Garnitur.": "Sous «Sodas et jus», chaque tonic est présenté avec gin et garniture assortis.",
  "Grundlagen": "Bases",
  "Erste Hausbar, Familien, Formeln": "Premier bar, familles, formules",
- "Mixen": "Mixer",
  "Technik, Eis und Garnituren": "Technique, glace et garnitures",
  "Alle Rezepte nach Basis": "Toutes les recettes par base",
  "Spirituosen, Kräuter, Tonics": "Spiritueux, herbes, tonics",

@@ -2201,7 +2201,6 @@ export default {
  "Unter «Filler & Säfte» steht jede Tonic-Sorte einzeln mit passendem Gin und Garnitur.": "Under «Mixers & juices» each type of tonic is listed with a matching gin and garnish.",
  "Grundlagen": "Basics",
  "Erste Hausbar, Familien, Formeln": "First home bar, families, formulas",
- "Mixen": "Mixing",
  "Technik, Eis und Garnituren": "Technique, ice and garnishes",
  "Alle Rezepte nach Basis": "All recipes by base",
  "Spirituosen, Kräuter, Tonics": "Spirits, herbs, tonics",

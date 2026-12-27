@@ -52,3 +52,12 @@ test('Keine Slider-Leisten und keine Wissensbasis mehr in der Oberfläche', () =
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); assert.ok(!app.includes('Wissensbasis'));
   assert.ok(!/\.chips\{[^}]*overflow-x/.test(readFileSync(new URL('../css/app.css', import.meta.url), 'utf8')));
 });
+
+test('Runde: Schätzung ohne Gewicht, breitere Spanne und Wirkung des Essens', () => {
+  const t = 1e12, l = [{ at: t, g: 30 }], band = v => Math.max(...v.punkte.map(p => p[3])) - Math.max(...v.punkte.map(p => p[1])), top = (p, e) => P.verlauf(p, l, e).gipfel[1];
+  assert.ok(band(P.verlauf({}, l)) > band(P.verlauf({ sex: 'w', statur: 'mittel' }, l)) && band(P.verlauf({ sex: 'w', statur: 'mittel' }, l)) > band(P.verlauf({ sex: 'w', kg: 66, cm: 165 }, l)));
+  assert.ok(top({ sex: 'w', statur: 'zierlich' }) > top({ sex: 'm', statur: 'kraeftig' })); assert.equal(P.pruefen({ kg: '', cm: '', age: '' }), '');
+  const iss = (art, h = 0) => [{ at: t - h * H, art }]; assert.ok(top(frau, iss('schwer')) < top(frau, iss('apero')) && top(frau, iss('apero')) < top(frau, iss('leer')));
+  assert.equal(P.fuellung(t, iss('apero', 3)), null); assert.equal(P.fuellung(t, iss('schwer', 3)), 1); assert.equal(P.fuellung(t, []), null);
+  for (const [, a, b, c] of P.verlauf({}, l, []).punkte) assert.ok(a <= b + 1e-9 && b <= c + 1e-9);
+});
