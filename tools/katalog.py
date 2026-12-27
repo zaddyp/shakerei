@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Liest die Spirituosen-Sortimente von Mövenpick Wein, Schuler und Denner in roh.json.
+"""Liest die Spirituosen-Sortimente von Mövenpick Wein, Schuler, Denner, Manor und Otto's in roh.json.
 
 Aufruf: python3 tools/katalog.py <arbeitsordner>
 Es werden nur Seiten abgerufen, die robots.txt erlaubt, nacheinander und mit Pause. Bei 403/429/503 bricht die Quelle ab.
@@ -19,10 +19,10 @@ class Blocked(Exception):
     pass
 
 
-def get(url, path=None):
+def get(url, path=None, pause=0.35):
     path = path or os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest())
     if not os.path.exists(path):
-        time.sleep(0.35)
+        time.sleep(pause)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "de-CH"}), timeout=45) as r:
                 data = r.read()
@@ -35,7 +35,7 @@ def get(url, path=None):
     return open(path, "rb").read()
 
 
-page = lambda u: get(u).decode("utf-8", "replace")
+page = lambda u, pause=0.35: get(u, pause=pause).decode("utf-8", "replace")
 clean = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
@@ -112,18 +112,64 @@ def denner():
     return [r for r in (product(u, "Denner") for u in urls) if r]
 
 
+# Sets, Adventskalender, Mehrfachpackungen, Kisten und Alkoholfreies sind keine einzelne Flasche fürs Regal.
+KEINE = re.compile(r"adventskalender|tasting|\bsets?\b|geschenk|holzki?o?[sf]|metallpackung|\d\s*x\s*\d|alkoholfrei|alcohol.free|non.alcoholic|senza|\bzero\b|gimber|\b300 cl|bonbon|crus box|marsala|rauzan|dreams|\bset aus|premium irish|party|feigling", re.I)
+
+
+def manor():
+    base, rows, p, last = "https://www.manor.ch/de/shop/wein/spirituosen/c/Spirituosen", {}, 1, 1
+    while p <= last:  # die Seiten zählen ab 1
+        d = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page(base + (f"?page={p}" if p > 1 else ""), 1), re.S)[1])
+        a = d["props"]["pageProps"]["initialApolloState"]
+        q = next(v for k, v in a["ROOT_QUERY"].items() if k.startswith("searchProducts"))
+        last = q["totalPages"]
+        for x in (a[r["__ref"]] for r in q["products"]):
+            brand, second = clean(x["brandName"]).title() if (x["brandName"] or "").isupper() else clean(x["brandName"]), clean((x["titles"] or {}).get("second"))
+            name = second if brand.lower() in second.lower() else brand if brand.lower().endswith(second.lower()) else f"{brand} {second}"
+            size = size_of(x["size"] or "") or size_of(second)
+            if KEINE.search(name) or not (x.get("priceValue") or {}).get("amount"):
+                continue
+            desc = clean(x["description"])
+            m = re.search(r"(\d+(?:[.,]\d+)?)\s*%\s*(?:vol|alk)", desc, re.I)
+            price = (x.get("originalPrice") or x["priceValue"])["amount"]
+            rows[x["code"]] = {"src": "Manor", "url": "https://www.manor.ch/de/p/" + x["code"], "name": name, "land": "", "prod": brand, "price": price, "size": size,
+                               "abv": num(m[1]) if m and 10 < num(m[1]) < 66 else None, "img": (x.get("imageUrls") or {}).get("desktop"), "note": " ".join(x["category"])}
+        p += 1
+    return list(rows.values())
+
+
+def ottos():
+    base, rows, p, last = "https://www.ottos.ch/de/supermarkt-weine/spirituosen/c/m_10600", {}, 0, 0
+    while p <= last:
+        s = page(base + (f"?currentPage={p}" if p else ""), 10)  # robots.txt verlangt 10 Sekunden Abstand
+        last = max([last] + [int(x) - 1 for x in re.findall(r'"totalPages":(\d+)', s)])
+        for t in re.split(r"(?=<c-product-tile )", s)[1:]:
+            u = re.search(r'c-product-tile__link" href="([^"?]+)', t)
+            if not u:
+                continue
+            name = clean(re.search(r"c-product-tile__link[^>]*>(.*?)</a>", t, re.S)[1])
+            price = re.search(r"CHF\s*(\d+(?:\.\d+)?)", clean(t))
+            pics = re.findall(r'<img[^>]*\ssrc="([^"]+product-zoom[^"]+)"', t)
+            img = next((x for x in pics if "-01?" in x), pics[0] if pics else None)
+            if KEINE.search(name) or not price:
+                continue
+            rows[u[1]] = {"src": "Otto's", "url": "https://www.ottos.ch" + u[1], "name": name, "land": "", "prod": "", "price": num(price[1]), "size": size_of(name),
+                          "abv": None, "img": html.unescape(img) if img else None, "note": u[1].split("/")[4]}
+        p += 1
+    return list(rows.values())
+
+
 rows = []
-for f in (moevenpick, schuler, denner):
+for f in (moevenpick, schuler, denner, manor, ottos):
     try:
         r = f(); print(f.__name__, len(r), flush=True); rows += r
     except Exception as e:  # eine Quelle darf ausfallen, die anderen laufen weiter
         print(f.__name__, "abgebrochen:", repr(e), flush=True)
 for r in rows:
-    r["id"] = {"M": "mp", "S": "sc", "D": "dn"}[r["src"][0]] + "-" + hashlib.sha1(r["url"].encode()).hexdigest()[:8]
+    r["id"] = {"Mö": "mp", "Sc": "sc", "De": "dn", "Ma": "mn", "Ot": "ot"}[r["src"][:2]] + "-" + hashlib.sha1(r["url"].encode()).hexdigest()[:8]
     if r.get("img"):
-        u = r["img"].split("?")[0]
-        if "imgix" in u:
-            u += "?h=900&fm=png"
+        u = r["img"] if "api.ottos.ch" in r["img"] else r["img"].split("?")[0]  # Otto's braucht den Zusatz im Link
+        u += "?h=900&fm=png" if "imgix" in u else "?w=900" if "amplience" in u else ""
         try:
             r["file"] = os.path.join(IMG, r["id"]); get(u, r["file"])
         except Exception as e:

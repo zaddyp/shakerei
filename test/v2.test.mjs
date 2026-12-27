@@ -37,3 +37,7 @@ test('Bilder finden die richtige Flasche', () => {
   const pool = [{ id: 'mp-1', name: 'Lagavulin 16 Years Islay', ing: 'scotch-islay', size: 700, url: 'https://a.ch/1' }, { id: 'mp-2', name: 'Lagavulin 8 Years Islay', ing: 'scotch-islay', size: 700, url: 'https://a.ch/2' }], keys = ['mp-1', 'mp-2', 'Campari', 'Laphroaig 10'], B = (name, o = {}) => ({ name, ing: 'scotch-islay', size: 700, ...o });
   assert.equal(matchKey(B('Meine', { url: 'https://a.ch/2' }), keys, pool), 'mp-2'); assert.equal(matchKey(B('Lagavulin 16'), keys, pool), 'mp-1'); assert.equal(matchKey(B('Lagavulin 12'), keys, pool), null); assert.equal(matchKey(B('Campari Bitter', { ing: 'campari' }), keys, pool), 'Campari'); assert.equal(matchKey(B('Laphroaig 25'), keys, pool), null); assert.equal(matchKey(B('Gin', { ing: 'gin' }), keys, pool), null);
 });
+test('Bilder: andere Grösse als Ersatz, Gattungswort allein trifft keine Marke', () => {
+  const pool = [{ id: 'a', name: 'Campari', ing: 'campari', size: 1000 }, { id: 'b', name: 'Jameson Black Barrel', ing: 'irish', size: 700 }, { id: 'c', name: 'Jameson Irish Whisky', ing: 'irish', size: 700 }, { id: 'd', name: 'Berta Bimba Grappa', ing: 'grappa', size: 700 }], keys = ['a', 'b', 'c', 'd'], m = (name, ing) => matchKey({ name, ing, size: 700 }, keys, pool);
+  assert.equal(m('Campari', 'campari'), 'a'); assert.equal(m('Jameson', 'irish'), 'c'); assert.equal(m('Grappa', 'grappa'), null); assert.equal(m('Berta Grappa', 'grappa'), 'd');
+});

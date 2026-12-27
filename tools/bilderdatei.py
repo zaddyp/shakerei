@@ -30,9 +30,9 @@ def allowed(url):
 
 
 os.makedirs(os.path.join(OUT, "b"), exist_ok=True)
-rows = [r for r in json.load(open(KAT, encoding="utf-8")) if r.get("pic")]
+rows = [r for r in json.load(open(KAT, encoding="utf-8")) if r.get("pic") and r.get("form")]  # ohne gemessene Form zeigt das Foto meist noch die Geschenkpackung
 for r in rows:
-    url = r["pic"] + ("?h=900&fm=png" if "imgix" in r["pic"] else "")
+    url = r["pic"] + ("?h=900&fm=png" if "imgix" in r["pic"] else "?w=900" if "amplience" in r["pic"] else "")
     host = urllib.parse.urlsplit(url).netloc
     if host in blocked:
         continue

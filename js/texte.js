@@ -1,19 +1,21 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '2.3';
+export const VERSION = '2.4';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '2.4', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: '631 Flaschen im Verzeichnis', x: 'Neu mit dabei sind bekannte Marken wie Chivas Regal, Campari, Jim Beam, Jameson, Baileys und Cointreau, mit Preis und eigener 3D-Form. Deine private Bilddatei kann damit bis zu 513 Originalbilder enthalten.', go: 'add', b: 'Flasche suchen' },
   { v: '2.3', ic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', t: 'Private Bilddatei', x: 'Lies deine Originalbilder als ZIP ein. Die App ordnet sie den Flaschen zu und legt Etikett und Form auf das 3D-Render. Ohne Datei bleiben die Standardbilder.', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '2.2', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Originalbild direkt vom Händler', x: 'Bei Flaschen aus dem Verzeichnis öffnest du das Originalbild mit einem Tipp, kopierst es und fügst es in der App ein. Du findest es in der Flasche unter «Originaletikett».' },
   { v: '2.1', ic: 'M10 2.500h4v2.700h-4zM8.300 8.700l1.700-3.500h4l1.700 3.500zM7 8.700h10l-1.500 12.800h-7zM7.500 12.500h9', t: 'Aus Schnapsregal wird Shakerei', x: 'Die App hat einen neuen Namen. Flaschen, Rezepte und Einträge bleiben, wie sie sind. Einen eigenen Namen kannst du unter «Mehr» setzen.' },
   { v: '2.0', ic: 'M4 20h16M4 11h16M7 11V5h2v6M12 11V4h2v7M7 20v-6h2v6', t: 'Was dein Regal wert ist', x: 'Oben im Regal siehst du Flaschen, Restwert, Inhalt und mögliche Cocktails. Tippe auf den Wert für die Aufteilung.', go: 'regal', b: 'Zum Regal' },
-  { v: '2.0', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: 'Flaschenverzeichnis mit Preisen', x: 'Beim Erfassen durchsuchst du 201 Flaschen von Mövenpick Wein, Schuler und Denner oder live das Angebot von Galaxus. Form, Farbe und Preis kommen mit.', go: 'add', b: 'Flasche suchen' },
+  { v: '2.0', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: 'Flaschenverzeichnis mit Preisen', x: 'Beim Erfassen durchsuchst du das Verzeichnis mit Flaschen von Schweizer Händlern oder live das Angebot von Galaxus. Form, Farbe und Preis kommen mit.', go: 'add', b: 'Flasche suchen' },
   { v: '2.0', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Dein Etikett auf der 3D-Flasche', x: 'Lade ein Foto oder Produktbild. Bei einem Bild mit ruhigem Hintergrund liest die App auch Umriss und Farben der Flasche.' },
   { v: '2.0', ic: 'M12 21.500V9M12 9C8.500 8 8.500 4 12 2c3.500 2 3.500 6 0 7zM12 14.500c-4 1-6.500-1.500-6.500-5C9.500 9 12 11 12 14.500zM12 14.500c4 1 6.500-1.500 6.500-5C14.500 9 12 11 12 14.500z', t: 'Alle Zutaten in 3D', x: 'Ingwer, Basilikum, Limette und Co. stehen im Regal, aufgeteilt in Spirituosen, Liköre, Bitter und Zutaten.', go: 'zutaten', b: 'Zutaten ansehen' },
   { v: '2.0', ic: 'M12 15a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500L17 21l-1.500-7', t: 'Abzeichen und eigenes App-Icon', x: 'Unter «Mehr» findest du 22 Abzeichen, das Icon zum Gestalten, Listen für Excel, den Rundgang und die Anleitung. Den Reiter «Leute» gibt es nicht mehr, Namen trägst du beim Mixen ein.', go: 'mehr', b: 'Zu «Mehr»' },
 ];
 export const VERLAUF = [
+  { v: '2.4', d: '27. Dezember 2026', t: ['Verzeichnis von 201 auf 631 Flaschen erweitert, neu mit Manor und Otto’s', '«Private Bilddatei erstellen» holt auch die Bilder der neuen Flaschen'] },
   { v: '2.3', d: '27. Dezember 2026', t: ['Private Bilddatei: Originalbilder als ZIP oder einzeln einlesen, automatisch den Flaschen zugeordnet', 'Beim Erfassen aus dem Verzeichnis kommt das passende Originalbild gleich mit'] },
   { v: '2.2', d: '27. Dezember 2026', t: ['Originalbild beim Händler öffnen, kopieren und auf die 3D-Flasche einfügen', 'Knopf «Originaletikett» direkt in der Flasche'] },
   { v: '2.1', d: '27. Dezember 2026', t: ['Neuer Name: Shakerei', 'Neuigkeiten zeigen alles, was seit deinem letzten Besuch dazugekommen ist', 'Sicherungen aus Schnapsregal lassen sich weiterhin einlesen'] },
@@ -87,4 +89,4 @@ export const LIZENZEN = [
   ['three.js 0.170', 'MIT-Lizenz, © 2010–2024 three.js authors. 3D-Darstellung.', 'https://github.com/mrdoob/three.js/blob/dev/LICENSE'],
   ['SheetJS Community Edition 0.20.3', 'Apache-Lizenz 2.0, © 2012–heute SheetJS LLC. Lesen und Schreiben von Excel-Dateien.', 'https://docs.sheetjs.com/docs/miscellany/license/'],
 ];
-export const QUELLEN = 'Name, Preis, Grösse, Alkoholgehalt und Herkunft im Verzeichnis stammen von den öffentlichen Seiten von Mövenpick Wein, Schuler und Denner, Stand ';
+export const QUELLEN = 'Name, Preis, Grösse, Alkoholgehalt und Herkunft im Verzeichnis stammen von den öffentlichen Seiten von Mövenpick Wein, Schuler, Denner, Manor und Otto’s, Stand ';
