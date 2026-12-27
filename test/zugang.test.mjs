@@ -18,6 +18,6 @@ test('Offline-Liste ist vollständig und trägt die Version', () => {
 test('Englisch und Französisch: Platzhalter stimmen, Bestimmungen und Neuigkeiten sind übersetzt', async () => {
   for (const [l] of LANGS.slice(1)) {
     const d = (await import(`../js/texte.${l}.js`)).default; for (const [k, v] of Object.entries(d)) for (const p of ['#', '{}']) assert.equal(v.split(p).length, k.split(p).length, `${l}: ${k}`);
-    const has = s => assert.ok(d[s.replace(/\d[\d.,:’'%]*\d%?|\d%?/g, '#')], `${l}: ${s}`); BEDINGUNGEN.flat(3).forEach(has); NEWS.filter(n => n.v === VERSION).forEach(n => { has(n.t); has(n.x); });
+    const has = s => assert.ok(d[s] || d[s.replace(/\d[\d.,:’'%]*\d%?|\d%?/g, '#')], `${l}: ${s}`); BEDINGUNGEN.flat(3).forEach(has); NEWS.filter(n => n.v === VERSION).forEach(n => { has(n.t); has(n.x); });
   }
 });

@@ -1,6 +1,8 @@
 // Feste Kataloge: Zutatenindex, klassische Rezepte, Flaschenvorlagen.
 // Persönliche Daten (eigene Flaschen, Rezepte, Leute, Trinkbuch) stehen nie hier, sondern im Speicher (store.js).
 
+import { NEU } from './rezepte2.js';
+
 export const GROUPS = [
   ['spirit', 'Spirituosen'], ['liqueur', 'Liköre'], ['bitter', 'Bitter & Aperitif'], ['wine', 'Wermut & Schaumwein'],
   ['mixer', 'Filler & Säfte'], ['sweet', 'Sirup & Süsses'], ['fresh', 'Frisches'], ['other', 'Weiteres'],
@@ -31,6 +33,9 @@ const ING = [
   ['sugar-syrup', 'Zuckersirup', 'sweet'], ['sugar', 'Zucker', 'sweet'], ['honey-syrup', 'Honigsirup', 'sweet'], ['honey-ginger', 'Honig-Ingwer-Sirup', 'sweet'], ['agave', 'Agavensirup', 'sweet'], ['orgeat', 'Orgeat (Mandelsirup)', 'sweet'], ['grenadine', 'Grenadine', 'sweet'], ['elder-syrup', 'Holunderblütensirup', 'sweet'],
   ['lime', 'Limettensaft', 'fresh'], ['lemon', 'Zitronensaft', 'fresh'], ['mint', 'Minze', 'fresh'], ['orange', 'Orange', 'fresh'], ['egg-white', 'Eiweiss', 'fresh'], ['cream', 'Rahm', 'fresh'], ['ginger', 'Ingwer', 'fresh'], ['cucumber', 'Gurke', 'fresh'], ['basil', 'Basilikum', 'fresh'],
   ['ice', 'Eis', 'other'], ['coconut-cream', 'Kokosnusscreme', 'other'], ['salt', 'Salz', 'other'], ['cherries', 'Cocktailkirschen', 'other'], ['olives', 'Oliven', 'other'], ['tabasco', 'Tabasco', 'other'], ['worcester', 'Worcestersauce', 'other'],
+  ['blackberry', 'Brombeerlikör', 'liqueur'], ['raspberry-liqueur', 'Himbeerlikör', 'liqueur'], ['cherry-liqueur', 'Kirschlikör', 'liqueur'], ['pimms', 'Pimm’s No. 1', 'liqueur'], ['gentian', 'Enzian-Aperitif', 'bitter'], ['red-wine', 'Rotwein', 'wine'],
+  ['grapefruit', 'Grapefruitsaft', 'mixer'], ['apple', 'Apfelsaft', 'mixer'], ['lemonade', 'Zitronenlimonade', 'mixer'], ['ginger-ale', 'Ginger Ale', 'mixer'], ['tea', 'Schwarztee', 'mixer'], ['peach-puree', 'Pfirsichpüree', 'mixer'], ['passion-puree', 'Passionsfruchtpüree', 'mixer'],
+  ['aperitif-0', 'Alkoholfreier Aperitif', 'mixer'], ['sparkling-0', 'Alkoholfreier Schaumwein', 'mixer'], ['raspberry-syrup', 'Himbeersirup', 'sweet'], ['vanilla-syrup', 'Vanillesirup', 'sweet'], ['raspberry', 'Himbeeren', 'fresh'], ['rosemary', 'Rosmarin', 'fresh'],
 ];
 export const INGREDIENTS = ING.map(([id, l, g, p]) => ({ id, l, g, p: p || null }));
 
@@ -40,7 +45,7 @@ export const UNIT_LABEL = { cl: 'cl', ml: 'ml', dash: 'Dash', bl: 'Barlöffel', 
 
 // Kurzform «zutat:menge+einheit», «?» am Ende = darf fehlen
 const slots = s => s.trim().split(/\s+/).map(x => {
-  const m = x.match(/^([a-z-]+):([\d.]+)([a-z]+)(\?)?$/);
+  const m = x.match(/^([a-z0-9-]+):([\d.]+)([a-z]+)(\?)?$/);
   if (!m) throw new Error('Rezeptzeile: ' + x);
   return { ing: m[1], n: +m[2], u: m[3], ...(m[4] ? { opt: true } : {}) };
 });
@@ -91,6 +96,7 @@ export const RECIPES = [
   R('hugo', 'Hugo', 'Weinglas', 'Im Glas', 'prosecco:12cl elder-syrup:2cl soda:4cl mint:4blatt', 'Limettenscheibe', 'Minze leicht andrücken, Eis, Sirup, Prosecco und Soda dazu.'),
   R('amaretto-sour', 'Amaretto Sour', 'Tumbler', 'Geschüttelt', 'amaretto:4.5cl bourbon:2cl? lemon:3cl sugar-syrup:0.5cl egg-white:1stk?', 'Kirsche', 'Zuerst ohne Eis, dann mit Eis schütteln, abseihen.'),
   R('garibaldi', 'Garibaldi', 'Longdrink', 'Im Glas', 'campari:4.5cl orange-juice:12cl', 'Orangenscheibe', 'Orangensaft schaumig aufschlagen, über Campari und Eis geben.'),
+  ...NEU.map(([id, name, glass, method, s, garnish, d]) => R(id, name, glass, method, s, garnish, d.s.join('\n'))),
 ];
 export const GLASSES = [...new Set(RECIPES.map(r => r.glass))].sort();
 export const METHODS = [...new Set(RECIPES.map(r => r.method))].sort();

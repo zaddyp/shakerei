@@ -1,5 +1,7 @@
 // Zu jedem mitgelieferten Cocktail: Beschrieb, Geschmack und Anleitung in Schritten. c = Farbe von unten nach oben fürs 3D-Bild.
 // Herkunft ist bei vielen Klassikern Überlieferung und deshalb so formuliert.
+import { NEU } from './rezepte2.js';
+
 const HART = 'Shaker verschliessen und 10 bis 12 Sekunden kräftig schütteln, bis das Metall beschlägt.', TROCKEN = 'Mit Eiweiss: zuerst alles ohne Eis 10 Sekunden schütteln, damit fester Schaum entsteht.', KALT = 'Coupette 10 Minuten ins Tiefkühlfach stellen oder mit Eis vorkühlen.', FEIN = 'Doppelt abseihen: Barsieb auf den Shaker, Feinsieb über das Glas halten.';
 export const DRINKS = {
   negroni: { t: ['bitter', 'kräftig', 'herb-süss'], c: ['#a81c14', '#c23a22'], b: 'Drei gleiche Teile Gin, Campari und roter Wermut. Der Gin bringt Wacholder und Kraft, der Wermut Süsse und Gewürz, der Campari die Bitterkeit. Der Überlieferung nach liess sich Graf Camillo Negroni um 1919 in Florenz seinen Americano mit Gin statt Soda verstärken. Klassischer Aperitif, der auf Eis mit jeder Minute milder wird.', s: ['Tumbler mit grossen Eiswürfeln füllen.', 'Gin, Campari und Wermut direkt ins Glas messen.', 'Mit dem Barlöffel 20 bis 30 Sekunden rühren, bis das Glas aussen beschlägt.', 'Bei Bedarf einen Eiswürfel nachlegen und die Orangenscheibe ins Glas stecken.'] },
@@ -47,6 +49,7 @@ export const DRINKS = {
   'amaretto-sour': { t: ['süss-sauer', 'nussig', 'cremig'], c: ['#d08a3a', '#e0a558'], b: 'Mandelige Süsse gegen viel Zitrone. Ein Schuss Bourbon gibt Rückgrat, diese Fassung hat der Barkeeper Jeffrey Morgenthaler bekannt gemacht. Mit Eiweiss wird der Drink samtig.', s: ['Amaretto, nach Wunsch Bourbon und Eiweiss, Zitronensaft und Zuckersirup in den Shaker geben.', TROCKEN, 'Eis dazugeben. ' + HART, 'In den Tumbler auf frisches Eis abseihen.', 'Kirsche aufsetzen.'], foam: '#f7ecd4' },
   garibaldi: { t: ['fruchtig', 'bitter', 'leicht'], c: ['#e4481c', '#f49a3c'], b: 'Campari und Orangensaft, benannt nach dem Freiheitskämpfer, der Italien einte: Campari aus dem Norden, Orangen aus dem Süden. Entscheidend ist luftig aufgeschlagener Saft, dann wird aus zwei Zutaten ein richtiger Drink.', s: ['Orangen frisch pressen und den Saft im Mixer oder mit dem Milchschäumer schaumig aufschlagen.', 'Longdrinkglas mit Eis füllen und den Campari dazugeben.', 'Einen Teil des Safts zugiessen und verrühren.', 'Mit dem restlichen Schaum auffüllen und Orangenscheibe an den Rand stecken.'], foam: '#f9c27a' },
 };
+for (const [id, , , , , , d] of NEU) DRINKS[id] = d;
 /** Schritte eines Rezepts: mitgelieferte aus der Liste, eigene zeilenweise. */
 export const stepsOf = r => DRINKS[r.id]?.s || String(r.steps || '').split(/\n+/).map(s => s.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
 export const descOf = r => DRINKS[r.id]?.b || r.desc || '';

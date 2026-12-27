@@ -1,6 +1,6 @@
 // 3D-Bilder der Drinks: Glas, Inhalt mit Farbverlauf, Eis, Schaum und Garnitur. Alles berechnet, ohne Bilddateien.
 import * as THREE from '../lib/three.module.min.js';
-import { mat, mesh, group, tube, leaf, bumpy, rnd, citrusFace, iceMat, box, wrap } from './zutat3d.js';
+import { mat, mesh, group, tube, leaf, bumpy, rnd, citrusFace, iceMat, box, wrap, raspberries, passionHalf } from './zutat3d.js';
 import { glassMat, liquidMat, metal, srgb } from './material.js';
 import { DRINKS } from './drinks.js';
 
@@ -32,7 +32,7 @@ function zest(kind) { // gedrehtes Schalenband
 function sprig(color, n, len, wide, jag) { const g = group(); for (let i = 0; i < n; i++) { const l = leaf(len * (i > 3 ? .7 : 1), wide, color, jag, .5); l.rotation.order = 'YXZ'; l.rotation.y = i * 1.65 + .4; l.rotation.x = i > 3 ? .35 : .95; l.position.y = i > 3 ? .04 : 0; g.add(l); } return g; }
 
 // Garnitur aus dem Text lesen, damit auch eigene Rezepte ein passendes Bild bekommen
-const GAR = [[/salz/i, 'salt'], [/(orange\w*zeste|orangenschale)/i, 'zest:orange'], [/(zitrone\w*zeste|zitronenschale)/i, 'zest:lemon'], [/(limette\w*zeste)/i, 'zest:lime'], [/orange(?!\w*(zeste|schale))/i, 'wheel:orange'], [/zitrone(?!\w*(zeste|schale))/i, 'wheel:lemon'], [/limette(?!\w*(zeste|stück))/i, 'wheel:lime'], [/grapefruit/i, 'wheel:grapefruit'], [/gurke/i, 'wheel:cucumber'], [/minz/i, 'mint'], [/basilikum/i, 'basil'], [/rosmarin|thymian/i, 'mint'], [/kirsche/i, 'cherry'], [/olive/i, 'olive'], [/kaffeebohne/i, 'beans'], [/ingwer/i, 'ginger'], [/sellerie/i, 'celery'], [/ananas/i, 'pineapple']];
+const GAR = [[/salz/i, 'salt'], [/(orange\w*zeste|orangenschale)/i, 'zest:orange'], [/(zitrone\w*zeste|zitronenschale)/i, 'zest:lemon'], [/(limette\w*zeste)/i, 'zest:lime'], [/orange(?!\w*(zeste|schale))/i, 'wheel:orange'], [/zitrone(?!\w*(zeste|schale))/i, 'wheel:lemon'], [/limette(?!\w*(zeste|stück))/i, 'wheel:lime'], [/grapefruit/i, 'wheel:grapefruit'], [/gurke/i, 'wheel:cucumber'], [/minz/i, 'mint'], [/basilikum/i, 'basil'], [/rosmarin|thymian/i, 'rosemary'], [/himbeer/i, 'raspberry'], [/passionsfrucht/i, 'passion'], [/kirsche/i, 'cherry'], [/olive/i, 'olive'], [/kaffeebohne/i, 'beans'], [/ingwer/i, 'ginger'], [/sellerie/i, 'celery'], [/ananas/i, 'pineapple']];
 export function garnish(text) { const out = []; for (const part of String(text || '').split(/,|\+| und /i)) { const one = part.split(/ oder /i)[0]; for (const [re, k] of GAR) if (re.test(one) && !out.includes(k)) { out.push(k); break; } } return out.slice(0, 3); }
 
 const mixRGB = l => { let R = 0, G = 0, B = 0, W = 0; for (const [c, w] of l) { const k = srgb(c); R += k.r * w; G += k.g * w; B += k.b * w; W += w; } const h = v => Math.round(Math.max(0, Math.min(1, W ? v / W : .9)) * 255).toString(16).padStart(2, '0'); return `#${h(R)}${h(G)}${h(B)}`; };
@@ -74,6 +74,9 @@ export function buildDrink(k) {
     if (t === 'wheel') { o = wheel(kind, k.glass === 'Longdrink' || k.glass === 'Flöte' ? .19 : .22); o.position.set(px, top + .05, pz); o.rotation.y = side * -.35; }
     if (t === 'zest') { o = zest(kind); o.position.set(side * (R + .02), top + .02, pz * .8); }
     if (t === 'mint' || t === 'basil') { o = t === 'mint' ? sprig('#3f8f3c', 7, .3, .2, .16) : sprig('#58a838', 5, .34, .27, 0); o.position.set(-side * R * .3, Math.max(lv, top - .08), .08); if (k.ice === 'crushed') o.position.y = top + .06; }
+    if (t === 'rosemary') { const st = [[0, -.35, 0], [.02, .1, 0], [.09, .52, 0]]; o = group(tube(st, .012, mat('#7a6a45', .8))); for (let i = 0; i < 26; i++) { const t = i / 26, l = leaf(.15 * (1.1 - t * .4), .035, '#5f7f5a', 0, .8); l.position.set(.02 + t * .07, -.05 + t * .56, 0); l.rotation.order = 'YXZ'; l.rotation.y = i * 2.4; l.rotation.x = .75; o.add(l); } o.position.set(-side * R * .3, Math.max(lv, top - .1), .08); }
+    if (t === 'raspberry') { o = raspberries(.085); o.position.set(-side * R * .25, lv - .03, R * .3); }
+    if (t === 'passion') { o = passionHalf(); o.scale.setScalar(.42); o.position.set(.04, lv + .03, .06); }
     if (t === 'cherry') { o = cherry(); if (k.ice || k.foam) o.position.set(-side * R * .3, lv + .07, R * .35); else o.position.set(-side * .1, lv + .03, .06); }
     if (t === 'olive') { const m = mat('#8a9a3a', .35), y = lv - .02; o = group(mesh(bumpy(.075, .01, 5, 1.25), m, -.05, y, .06), mesh(new THREE.SphereGeometry(.026, 10, 8), mat('#c4341c', .5), .04, y + .005, .06)); const s = mesh(new THREE.CylinderGeometry(.008, .008, .95, 8), mat('#c9a86a', .7), .12, y + .075, .06); s.rotation.z = -1.2; o.add(s); }
     if (t === 'beans') { o = group(); for (let i = 0; i < 3; i++) { const b = mesh(new THREE.SphereGeometry(.05, 16, 10), mat('#2b1409', .4), Math.sin(i * 2.09) * .075, lv + .03, Math.cos(i * 2.09) * .075 + .04); b.scale.set(.75, .5, 1.15); b.rotation.y = i * 2.09; o.add(b); } }

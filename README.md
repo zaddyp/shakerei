@@ -3,7 +3,7 @@
 Private App für Hausbar und Cocktails. Reines HTML, CSS und JavaScript ohne Build-Schritt.
 
 - **Regal**: Flaschen als 3D-Render mit Füllstand aus dem Volumen der Form, Übersicht mit Restwert, Inhalt und möglichen Cocktails
-- **Cocktails**: 44 Klassiker, eigene Rezepte und Varianten, «Reicht noch für», Lieblinge
+- **Cocktails**: 96 Klassiker, 14 Mocktails, Filter nach Anlass, Essen und Geschmack, Hintergrund und Lernvideos, eigene Rezepte und Varianten, «Reicht noch für», Lieblinge
 - **Zutaten**: Spirituosen, Liköre, Bitter und Zutaten in 3D, Einkaufsliste
 - **Trinkbuch**: Einträge aus Mixen und Einschenken, Namen freiwillig
 - **Mehr**: Icon und Name, Abzeichen, Darstellung, Excel, CSV, Sicherung, Rundgang, Anleitung, Patch Notes, Datenschutz, Lizenzen

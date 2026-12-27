@@ -1,9 +1,14 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '2.7';
+export const VERSION = '3.0';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.0', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Die Cocktail-Bibel', x: 'Geschichte, Familien, Formeln, Eis, Sirupe und Hilfe bei misslungenen Drinks. Dazu stehen bei jedem Cocktail Hintergrund, Varianten und ein Kniff.', go: 'trinkbuch', b: 'Zum Barbuch' },
+  { v: '3.0', ic: 'M4 5h16l-8 8zM12 13v7M8 20h8', t: '110 Cocktails, 14 davon ohne Alkohol', x: '52 weitere Klassiker und 14 Mocktails, alle mit 3D-Bild, Beschrieb, Schritten und Lernvideos.', go: 'cocktails', b: 'Zu den Cocktails' },
+  { v: '3.0', ic: 'M4 6h16M7 12h10M10 18h4', t: 'Den passenden Drink finden', x: 'Filtere nach Anlass, Essen, Geschmack, Stärke und Glas. Mit «Möglich mit» suchst du Drinks zu einer bestimmten Flasche.', go: 'cocktails', b: 'Zu den Cocktails' },
+  { v: '3.0', ic: 'M3 4h3l2.5 11h9L20 8H7M10 20h.01M17 20h.01', t: 'Einkaufen in Stück statt in cl', x: 'Die Einkaufsliste rechnet aus, wie viele Limetten, Zitronen und Flaschen du brauchst. Bei Cola, Tonic und Säften steht, welche Sorte passt.', go: 'trinkbuch', b: 'Zum Barbuch' },
+  { v: '3.0', ic: 'M11 3h2v5l3 3v10H8V11l3-3zM8 15h8', t: 'Was in der Flasche steckt', x: 'Jede Flasche zeigt Inhalt, Geschmack, Aromen und wofür sie am besten passt.', go: 'regal', b: 'Zum Regal' },
   { v: '2.7', ic: 'M12 4v11M7 10l5 5 5-5M5 20h14', t: 'Shakerei als richtige App', x: 'Lade die App auf iPhone, Android, Windows oder Mac. Sie erkennt dein Gerät, zeigt die passenden Schritte und nimmt dein eigenes Icon mit. Installiert läuft sie auch ohne Internet.', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '2.7', ic: 'M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', t: 'Deutsch, Englisch, Französisch', x: 'Wechsle die Sprache jederzeit unter «Mehr».', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '2.6', ic: 'M11 3h2v5l3 3v10H8V11l3-3zM8 15h8', t: 'Stand setzen und zusehen', x: 'Der Schieber liegt jetzt direkt unter der 3D-Flasche. Beim Schieben siehst du Füllhöhe und Menge zugleich.', go: 'regal', b: 'Zum Regal' },
@@ -23,6 +28,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.0', d: '27. Dezember 2026', t: ['Cocktail-Bibel', '66 neue Drinks, davon 14 alkoholfrei', 'Cocktail-Filter', 'Stückzahlen in Rezept und Einkaufsliste', 'Sortenberatung für Filler und Säfte', 'Beschriebe zu Flaschen', 'Lernvideos', 'Design- und Stilanpassungen'] },
   { v: '2.7', d: '27. Dezember 2026', t: ['App-Download mit Anleitung für dein Gerät', 'Eigenes Icon auf dem Home-Bildschirm', 'Deutsch, Englisch und Französisch', 'Bestimmungen beim ersten Start', 'Offline nutzbar', 'Sicherung mit Etikettbildern'] },
   { v: '2.6', d: '27. Dezember 2026', t: ['Fehlende 3D-Bilder behoben', 'Schieber mit Mengenangabe direkt bei der Flasche', 'Wissensbasis und Messbecher-Finder neu im «Barbuch»'] },
   { v: '2.5', d: '27. Dezember 2026', t: ['3D-Bild, Beschrieb und Schritt-für-Schritt-Anleitung zu jedem Drink', 'Wissensbasis', 'Messbecher-Finder', 'Einkaufsliste und Trinkbuch neu im Reiter «Barbuch»', 'Design- und Stilanpassungen'] },
@@ -40,10 +46,11 @@ export const INFO = {
   uebersicht: 'Der Wert rechnet mit dem Rest in der Flasche: Kaufpreis mal Füllstand. Flaschen ohne Preis zählen nicht mit. Tippe auf eine Kachel für mehr.',
   regal: 'Tippe eine Flasche an, um einzuschenken, den Stand zu setzen oder zu sehen, wofür sie noch reicht. Die Füllhöhe ist aus der Flaschenform berechnet.',
   cocktails: 'Die Zahl rechts sagt, wie viele Drinks dein Vorrat noch hergibt. Fehlt etwas, steht dort, was. Mit dem Herz merkst du dir Lieblinge.',
+  filter: 'Alle gewählten Punkte müssen zutreffen. «Möglich mit» zeigt Drinks, in denen die Zutat vorkommt. Die Stärke ist aus üblichen Volumenprozenten geschätzt: leicht heisst unter 14 g Alkohol, kräftig ab 19 g.',
   zutaten: 'Farbig heisst vorhanden, blass heisst fehlt. Flaschen kommen automatisch aus dem Regal. Bei allem anderen tippst du auf das Zeichen oben rechts, sobald du es zu Hause hast.',
   naechstes: 'Hier steht, welche einzelne Zutat am meisten zusätzliche Cocktails möglich macht.',
   trinkbuch: 'Jeder Eintrag zieht die Menge aus der Flasche ab. Löschst du ihn, kommt sie zurück. Die Gramm Alkohol sind aus Menge und Volumenprozent geschätzt.',
-  einkauf: 'Tippe auf den Kreis, sobald etwas gekauft ist. Zutaten gelten danach als vorhanden, Flaschen erfasst du im Regal. Freie Einträge wie «Servietten» gehen auch.',
+  einkauf: 'Tippe auf den Kreis, sobald etwas gekauft ist. Zutaten gelten danach als vorhanden, Flaschen erfasst du im Regal. Freie Einträge wie «Servietten» gehen auch. Die Mengen sind Richtwerte: aus dem Rezept, über das du die Zutat hinzugefügt hast, sonst aus einer üblichen Menge pro Drink.',
   wissen: 'Eigene Texte zum Nachschlagen. Herkunftsgeschichten sind oft Überlieferung. Alkoholgehalt, Haltbarkeit und Allergene stehen verbindlich auf der Flasche.',
   jigger: 'Fülle den Becher beim Messen immer bis zum Rand, so ist er gedacht. Üblich sind Doppelbecher mit 4 und 2, 3 und 1.5 oder 5 und 2.5 cl. Die App vergleicht beide Becher miteinander, das ist zuverlässiger als einer allein.',
   einschenken: 'Zieht die Menge aus der Flasche ab und schreibt einen Eintrag ins Trinkbuch. Direkt danach lässt sich das rückgängig machen.',
@@ -68,9 +75,9 @@ export const TOUR = [
   ['regal', '.tiles', 'Dein Regal auf einen Blick', 'Anzahl Flaschen, Restwert, Inhalt und wie viele Cocktails gerade möglich sind. Antippen zeigt mehr.'],
   ['regal', '.shelf', 'Flaschen mit echtem Füllstand', 'Tippe auf eine Flasche, um sie zu drehen, einzuschenken oder zu sehen, wofür sie noch reicht.'],
   ['regal', '#fab', 'Flasche erfassen', 'Suche im Händlerverzeichnis oder bei Galaxus. Mit einem Foto kommt das Originaletikett auf die Flasche.'],
-  ['cocktails', '#body .chips', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Jeder Drink hat Bild, Beschrieb und Schritte. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
+  ['cocktails', '#body .chips', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Jeder Drink hat Bild, Beschrieb und Schritte. Mit «Filter» suchst du nach Anlass, Essen, Geschmack oder Zutat. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
   ['zutaten', '.seg', 'Zutaten in vier Fächern', 'Spirituosen, Liköre und Bitter kommen aus deinem Regal. Frisches, Säfte und Sirup markierst du selbst als vorhanden.'],
-  ['trinkbuch', '#body', 'Barbuch: Einkauf und Drinks', 'Wissensbasis, Messbecher-Finder, Einkaufsliste und Trinkbuch an einem Ort. Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen.'],
+  ['trinkbuch', '#body', 'Barbuch: Einkauf und Drinks', 'Cocktail-Bibel, Wissensbasis, Messbecher-Finder, Einkaufsliste und Trinkbuch an einem Ort. Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen.'],
   ['mehr', '#body .list', 'Alles Weitere', 'Abzeichen, eigenes Icon, Excel-Listen, Sicherung und Anleitung. Die kleinen «i» erklären jede Funktion an Ort und Stelle.'],
 ];
 
@@ -81,8 +88,10 @@ export const ANLEITUNG = [
   ['Private Bilddatei', ['Unter «Mehr» liest du eine ZIP mit Originalbildern ein. Wie du sie erstellst, steht dort.', 'Mit «Auf die Flaschen legen» bekommen alle passenden Flaschen im Regal Etikett, Form und Farben vom Original. Bei neuen Flaschen aus dem Verzeichnis passiert das automatisch.', 'Öffne die ZIP auf dem iPhone nicht vorher, sonst wird sie entpackt.']],
   ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein und tippst auf «Mixen und eintragen». Die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.']],
   ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.']],
+  ['Cocktails filtern', ['Tippe bei den Cocktails auf «Filter». Du wählst Anlass, Essen, Geschmack, Stärke, Glas und Zutaten. Aktive Filter stehen über der Liste und lassen sich einzeln entfernen.', 'Unter «Ohne» schliesst du Drinks mit Ei, Milch, Mandeln oder Koffein aus. Verbindlich ist bei Allergien immer das Etikett.', 'Im Cocktail selbst führt «Passt zu» direkt zu ähnlichen Drinks.']],
   ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Schreib bei der Zubereitung einen Schritt pro Zeile. Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.']],
-  ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Barbuch». Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Im Barbuch schreibst du auch freie Einträge auf die Liste. Der Kreis hakt sie ab.']],
+  ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Barbuch». Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Im Barbuch schreibst du auch freie Einträge auf die Liste. Der Kreis hakt sie ab.', 'Stell über der Liste ein, für wie viele Drinks pro Cocktail du einkaufst. Die App rechnet daraus Früchte, Packungen und Flaschen aus.']],
+  ['Cocktail-Bibel und Lernvideos', ['Die Bibel im Reiter «Barbuch» erklärt Geschichte, Familien, Grundformeln, Eis, Sirupe, Vorbereitung für Gäste und vieles mehr.', 'Bei Cocktails und Techniken stehen Lernvideos. Sie öffnen sich bei YouTube, in der App selbst wird nichts von dort geladen.']],
   ['Wissen und Messbecher', ['Die Wissensbasis im Reiter «Barbuch» erklärt Drinks, Spirituosen, Bitters, Zutaten, Technik, Gläser und Werkzeuge. Die Texte stehen auch direkt in jeder Zutat.', 'Der Messbecher-Finder bestimmt den Inhalt unbeschrifteter Becher: mit der Waage, dem Lineal oder einem Messlöffel. Speicherst du deinen Becher, steht im Rezept bei jeder Menge die passende Füllung.']],
   ['Wert des Regals', ['Gerechnet wird Kaufpreis mal Füllstand. Trag fehlende Preise in der Flasche nach, dort hilft auch die Suche bei Galaxus.']],
   ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
@@ -102,12 +111,14 @@ export const DATENSCHUTZ = cloud => [
   'Es gibt keine Werbung, keine Statistik und keine Weitergabe an Dritte durch diese App.',
   'Fotos werden auf deinem Gerät ausgewertet. Gespeichert wird nur der zugeschnittene Ausschnitt des Etiketts.',
   'Bei der Suche bei Galaxus geht dein Suchbegriff über den Claude-Connector an Galaxus. Das passiert nur, wenn du auf den Knopf tippst.',
+  'Lernvideos sind gewöhnliche Links. Erst wenn du einen antippst, öffnet sich YouTube und erhält deine Verbindungsdaten.',
   'Trägst du Namen von Gästen ein, sag es ihnen am besten. Du kannst Einträge jederzeit löschen.',
   'Teilst du die App oder eine Sicherung, sehen andere auch das Trinkbuch.',
 ];
 export const RECHT = {
   haftung: ['Haftung', ['Mengen, Alkoholgehalt, Preise und Werte sind Richtwerte ohne Gewähr. Massgebend sind Etikett und Händler.', 'Die Angabe in Gramm Alkohol ist eine Schätzung. Sie sagt nichts über Fahrtüchtigkeit oder Gesundheit aus. Wer trinkt, fährt nicht.', 'Achte bei Gästen auf Allergien, etwa bei Eiweiss, Nüssen oder Milch. Spirituosen sind ab 18 Jahren.']],
   nutzung: ['Copyright und Nutzung', ['© 2026 @zaddyp. Alle Rechte an Programm, Gestaltung, Zeichnungen und eigenen Texten vorbehalten.', 'Die App ist für den privaten, nicht kommerziellen Gebrauch gedacht. Jede andere Nutzung braucht das Einverständnis von @zaddyp.']],
+  videos: ['Lernvideos', ['Die Videos stammen von unabhängigen Kanälen auf YouTube. Die Rechte liegen bei ihnen. Die App verlinkt nur und bettet nichts ein.', 'Es besteht keine Verbindung zu den Kanälen. Auf Inhalt, Werbung und Verfügbarkeit der Videos hat die App keinen Einfluss.']],
   marken: ['Marken und Etiketten', ['Marken- und Produktnamen gehören ihren Inhabern und stehen hier nur zur Beschreibung. Es besteht keine Verbindung zu Herstellern oder Händlern.', 'Etiketten und Produktfotos sind meist urheberrechtlich geschützt. Die App liefert deshalb keine mit. Im Verzeichnis stehen nur Angaben und gemessene Umrisse und Farben.', 'Bilder, die du selbst lädst, sind für deinen privaten Gebrauch. Gib sie nicht öffentlich weiter, auch nicht über eine geteilte App.']],
 };
 export const LIZENZEN = [
