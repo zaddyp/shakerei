@@ -65,8 +65,10 @@ const MODELS = {
   mint: () => herb('#3f8f3c', .34, .16, .75), basil: () => herb('#58a838', .62, 0, .34), ginger, cucumber, 'egg-white': egg, sugar, ice, salt: () => bowl('#ffffff', 1), cherries, olives, 'coconut-cream': coconut, espresso: () => cup(false), coffee: () => cup(true), ...FRUIT,
 };
 export const hasModel = id => id in MODELS;
+/** Textur samt Zeichenfläche freigeben. Auf dem iPhone ist der Speicher für Zeichenflächen knapp, danach blieben Bilder leer. */
+export const freeTex = t => { if (!t) return; t.dispose(); const c = t.image; if (c?.getContext) c.width = c.height = 0; };
 /** Fasst ein Modell für die Kamera ein: mittig, mit Höhe und Breite in userData. */
-export function wrap(o) { const g = new THREE.Group(); g.add(o); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; g.userData.h = b.max.y - Math.min(0, b.min.y); g.userData.w = b.max.x - b.min.x; g.userData.fill = () => {}; g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } }); return g; }
+export function wrap(o) { const g = new THREE.Group(); g.add(o); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; g.userData.h = b.max.y - Math.min(0, b.min.y); g.userData.w = b.max.x - b.min.x; g.userData.fill = () => {}; g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { freeTex(m.map); freeTex(m.alphaMap); m.dispose(); } } }); return g; }
 export const buildZutat = id => wrap(MODELS[id]());
 
 // Was in eine Flasche oder ein Glas gehört, zeichnet die Flaschen-Engine: [Form, Inhalt, Etikett, Verschluss, Glas]

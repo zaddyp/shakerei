@@ -1,7 +1,7 @@
 // 3D-Flaschen. Jede Form ist ein Profil (Radius, Höhe); Glas, Inhalt und Etikett entstehen daraus.
 // Die Füllhöhe wird über das Volumen des Profils berechnet, nicht linear über die Höhe.
 import * as THREE from '../lib/three.module.min.js';
-import { buildZutat, hasModel, bottled } from './zutat3d.js';
+import { buildZutat, hasModel, bottled, freeTex } from './zutat3d.js';
 import { glassMat, liquidMat, lum } from './material.js';
 import { buildDrink } from './drink3d.js';
 import { buildTool } from './geraete3d.js';
@@ -134,7 +134,7 @@ function build(b, photo) {
   const ring = add(new THREE.CylinderGeometry(cr + .006, cr + .006, .035, 48), new THREE.MeshStandardMaterial({ color: '#c9b083', roughness: .35, metalness: .3 }), 5); ring.position.y = sh.top - .1 + .05;
   g.userData.fill = f => { liq.geometry.dispose(); liq.visible = f > .002; if (liq.visible) liq.geometry = liquidGeo(sh, f); };
   g.userData.fill(clamp((b.ml ?? 0) / (b.size || 700), 0, 1));
-  g.userData.dispose = () => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); };
+  g.userData.dispose = () => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); freeTex(o.material.map); o.material.dispose(); } }); };
   void front; return g;
 }
 function world() {
@@ -146,15 +146,25 @@ function renderer(canvas) { const r = new THREE.WebGLRenderer({ canvas, alpha: t
 
 // ---------- Vorschaubilder ----------
 const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="6" r="3" fill="#8fb59c"/></svg>');
-let T3 = null, failed = false; const cache = new Map(), queue = []; let busy = false;
+let T3 = null, failed = false, tries = 0; const cache = new Map(), queue = []; let busy = false;
 const TW = 176, TH = Math.round(TW * VIEW_H / (HALF_W * 2));
 const keyOf = b => JSON.stringify([b.drink, b.tool, b.zutat, b.shape, b.form, b.cut, b.glass, b.liquid, b.label, b.cap, b.name, b.abv, b.size, b.photo, Math.round(clamp((b.ml ?? 0) / (b.size || 700), 0, 1) * 200)]);
 const ZW = 200, zview = g => Math.max(1.35, g.userData.h + .5, g.userData.w * 1.12);
+/** Rechner für die Vorschaubilder. Das iPhone verwirft ihn manchmal, etwa im Hintergrund. Dann entsteht hier ein neuer. */
+function ready3() {
+  if (T3 && T3.r.getContext().isContextLost()) { try { T3.r.dispose(); } catch { /* schon weg */ } T3 = null; }
+  if (!T3 && !failed) try {
+    const r = renderer(); r.setSize(TW, TH, false); T3 = { r, ...world() }; frame(T3.cam, TW, TH, VIEW_H);
+    const pin = [build({ shape: 'round', ml: 1, size: 2 }), buildDrink({ glass: 'Tumbler', c: ['#a81c14', '#c23a22'], ice: 'cubes', foam: '#ffffff', gar: ['wheel:orange'] }), buildTool('messbecher')]; // bleibt bestehen, damit die Shader nicht für jedes Bild neu übersetzt werden
+    T3.s.add(...pin); r.render(T3.s, T3.cam); T3.s.remove(...pin); T3.pin = pin; tries = 0;
+  } catch (e) { T3 = null; if (++tries >= 3) { failed = true; console.warn('WebGL nicht verfügbar', e); } }
+  return T3;
+}
+/** Bild als Daten-URL, oder null, wenn es später nochmals versucht werden soll */
 function draw(b, photo) {
-  if (!failed && !T3) try { const r = renderer(); r.setSize(TW, TH, false); T3 = { r, ...world() }; frame(T3.cam, TW, TH, VIEW_H); } catch (e) { failed = true; console.warn('WebGL nicht verfügbar', e); }
-  if (failed) return solid(b) ? BLANK : flat(b);
-  const z = solid(b), g = z ? model(b) : build(b, photo), sq = z; g.rotation.y = z ? .25 : -.16; T3.s.add(g);
-  try { const w = sq ? ZW : TW, h = sq ? ZW : TH; T3.r.setSize(w, h, false); frame(T3.cam, w, h, z ? zview(g) : VIEW_H, z ? .3 : .075, z ? .24 : .1); T3.r.render(T3.s, T3.cam); return T3.r.domElement.toDataURL('image/png'); } catch (e) { console.warn(e); return solid(b) ? BLANK : flat(b); } finally { T3.s.remove(g); g.userData.dispose(); }
+  if (!ready3()) return failed ? (solid(b) ? BLANK : flat(b)) : null;
+  const z = solid(b), g = z ? model(b) : build(b, photo), w = z ? ZW : TW, h = z ? ZW : TH; g.rotation.y = z ? .25 : -.16; T3.s.add(g);
+  try { T3.r.setSize(w, h, false); frame(T3.cam, w, h, z ? zview(g) : VIEW_H, z ? .3 : .075, z ? .24 : .1); T3.r.render(T3.s, T3.cam); const url = T3.r.domElement.toDataURL('image/png'); return T3.r.getContext().isContextLost() ? null : url; } finally { T3.s.remove(g); g.userData.dispose(); }
 }
 /** Bild einer Zutat: eigenes Modell, sonst eine neutrale Flasche mit dem Namen der Zutat. */
 export function zutatLook(i, liquid, shapeOf) {
@@ -169,13 +179,17 @@ export function thumb(img, b) {
   queue.push([img, { ...b }, k]); if (!busy) { busy = true; requestAnimationFrame(work); }
 }
 async function work() {
-  const t = performance.now();
-  while (queue.length && performance.now() - t < 14) {
+  const t = performance.now(); let wait = 0;
+  while (queue.length && performance.now() - t < 14 && !wait) {
     for (let i = queue.length; i--;) if (!queue[i][0].isConnected) queue.splice(i, 1); // Seite inzwischen gewechselt
-    if (!queue.length) break; const at = queue.findIndex(([i]) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), [img, b, k] = queue.splice(Math.max(0, at), 1)[0]; if (!cache.has(k)) { const ph = b.photo ? await loadPhoto(b.photo) : null; if (cache.size > 400) cache.delete(cache.keys().next().value); cache.set(k, draw(b, ph)); }
-    img.src = cache.get(k);
+    if (!queue.length) break; const at = queue.findIndex(([i]) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), job = queue.splice(Math.max(0, at), 1)[0], [img, b, k, n = 0] = job; let url = cache.get(k);
+    if (!url) { // ein misslungenes Bild darf die übrigen nie aufhalten
+      try { url = draw(b, b.photo ? await loadPhoto(b.photo) : null); } catch (e) { console.warn('Bild', b.name || b.zutat || '', e); url = null; }
+      if (url) { if (cache.size > 400) cache.delete(cache.keys().next().value); cache.set(k, url); } else if (n < 4) { queue.push([img, b, k, n + 1]); wait = 120 * (n + 1); } else url = solid(b) ? BLANK : flat(b);
+    }
+    if (url) img.src = url;
   }
-  if (queue.length) requestAnimationFrame(work); else busy = false;
+  if (wait) setTimeout(() => requestAnimationFrame(work), wait); else if (queue.length) requestAnimationFrame(work); else busy = false;
 }
 /** Ersatzbild ohne WebGL: gleiche Silhouette, gleicher Stand. */
 function flat(b) {
@@ -188,24 +202,30 @@ function flat(b) {
 
 // ---------- Grosse, drehbare Flasche ----------
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SR = null; // Rechner der drehbaren Ansicht, wird von Blatt zu Blatt weitergereicht (das iPhone erlaubt nur wenige)
+function stageRenderer() { if (SR && SR.getContext().isContextLost()) { try { SR.dispose(); } catch { /* schon weg */ } SR = null; } if (!SR) SR = renderer(document.createElement('canvas')); return SR; }
 export class Stage {
   /** el: Behälter mit Position relativ. onScale(f => px): wird nach jeder Grössenänderung aufgerufen. */
   constructor(el, b, onScale) {
     this.el = el; this.b = { ...b }; this.onScale = onScale; this.z = solid(b); this.f = this.to = clamp((b.ml ?? 1) / (b.size || 1), 0, 1); this.rot = calm() ? -.16 : -1.1; this.vel = 0; this.aim = -.16; this.raf = 0; this.dead = false;
     this.viewH = this.z ? 1.9 : shape(b).top + shape(b).def.cap[1] + .18;
-    const cv = this.cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `3D-Ansicht ${b.name}`); el.prepend(cv);
-    try { this.r = renderer(cv); } catch { cv.remove(); this.img = new Image(); this.img.alt = b.name; this.img.src = this.z ? BLANK : flat(b); el.prepend(this.img); }
+    this.off = new AbortController();
+    try { this.attach(); } catch { this.img = new Image(); this.img.alt = b.name; this.img.src = this.z ? BLANK : flat(b); el.prepend(this.img); }
     if (this.r) { Object.assign(this, world()); this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.drag();
   }
+  attach() { // Leinwand einsetzen; geht sie verloren, kommt gleich eine neue
+    this.r = stageRenderer(); const cv = this.cv = this.r.domElement, o = { signal: this.off.signal }; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `3D-Ansicht ${this.b.name}`); this.el.prepend(cv);
+    cv.addEventListener('webglcontextlost', () => { this.off.abort(); this.off = new AbortController(); cv.remove(); const again = n => { if (this.dead) return; try { this.attach(); this.drag(); this.size(); } catch { if (n) setTimeout(() => again(n - 1), 600); } }; setTimeout(() => again(4), 200); }, o);
+  }
   y(f) { const h = this.el.clientHeight, y = levelY(this.b, f); if (!this.r) return h * (1 - (y + .1) / VIEW_H); const p = new THREE.Vector3(0, y, 0).project(this.cam); return (1 - p.y) / 2 * h; }
   size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; if (this.r) { this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); frame(this.cam, w, h, Math.max(this.viewH, this.z ? this.g.userData.w * 1.2 * h / w : 0), this.z ? .3 : .075, this.z ? .34 : .1); } this.onScale?.(f => this.y(f)); this.kick(); }
-  set(ml) { this.to = clamp(ml / this.b.size, 0, 1); this.b.ml = ml; if (!this.r) { this.img.src = flat(this.b); return; } if (calm()) this.f = this.to + 1e-4; this.kick(); }
+  set(ml) { this.to = clamp(ml / this.b.size, 0, 1); this.b.ml = ml; if (!this.r) { this.img.src = flat(this.b); return; } if (calm()) { this.f = this.to; this.g.userData.fill(this.f); } this.kick(); }
   drag() {
-    let x = null; const c = this.r ? this.cv : null; if (!c) return; c.style.touchAction = 'pan-y'; c.style.cursor = 'grab';
-    c.addEventListener('pointerdown', e => { x = e.clientX; this.aim = null; this.vel = 0; c.setPointerCapture(e.pointerId); });
-    c.addEventListener('pointermove', e => { if (x == null) return; const d = (e.clientX - x) * .011; x = e.clientX; this.rot += d; this.vel = d; this.kick(); });
-    const up = () => { x = null; if (calm()) this.vel = 0; this.kick(); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); this.held = () => x != null;
+    let x = null; const c = this.r ? this.cv : null, o = { signal: this.off.signal }; if (!c) return; c.style.touchAction = 'pan-y'; c.style.cursor = 'grab';
+    c.addEventListener('pointerdown', e => { x = e.clientX; this.aim = null; this.vel = 0; c.setPointerCapture(e.pointerId); }, o);
+    c.addEventListener('pointermove', e => { if (x == null) return; const d = (e.clientX - x) * .011; x = e.clientX; this.rot += d; this.vel = d; this.kick(); }, o);
+    const up = () => { x = null; if (calm()) this.vel = 0; this.kick(); }; c.addEventListener('pointerup', up, o); c.addEventListener('pointercancel', up, o); this.held = () => x != null;
   }
   kick() { if (this.r && !this.raf && !this.dead) this.raf = requestAnimationFrame(() => this.tick()); }
   tick() {
@@ -214,5 +234,5 @@ export class Stage {
     if (this.aim != null) { const d = this.aim - this.rot; if (Math.abs(d) > .002) { this.rot += d * .07; more = true; } } else if (!this.held() && Math.abs(this.vel) > .0006) { this.rot += this.vel; this.vel *= .94; more = true; }
     this.g.rotation.y = this.rot; this.r.render(this.s, this.cam); if (more) this.kick();
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); if (this.r) { this.g.userData.dispose(); this.r.dispose(); this.r.forceContextLoss(); } }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.off.abort(); if (this.r) { this.g.userData.dispose(); if (this.cv.parentNode === this.el) this.cv.remove(); } }
 }
