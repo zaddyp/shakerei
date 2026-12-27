@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.6.1';
+export const VERSION = '3.6.2';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -44,6 +44,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.6.2', d: '27. Dezember 2026', t: ['Design- und Stilanpassungen'] },
   { v: '3.6.1', d: '27. Dezember 2026', t: ['Speisen vor und während der Runde eintragen', 'Design- und Stilanpassungen'] },
   { v: '3.6', d: '27. Dezember 2026', t: ['Personen nur mit Name erfassen', 'Personen nachträglich bearbeiten und umbenennen', 'Design- und Stilanpassungen'] },
   { v: '3.5.2', d: '27. Dezember 2026', t: ['3D-Flaschen: Spiegelung dreht mit, Etikett von hinten gedämpft'] },
