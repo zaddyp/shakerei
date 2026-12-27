@@ -41,3 +41,8 @@ test('Bilder: andere Grösse als Ersatz, Gattungswort allein trifft keine Marke'
   const pool = [{ id: 'a', name: 'Campari', ing: 'campari', size: 1000 }, { id: 'b', name: 'Jameson Black Barrel', ing: 'irish', size: 700 }, { id: 'c', name: 'Jameson Irish Whisky', ing: 'irish', size: 700 }, { id: 'd', name: 'Berta Bimba Grappa', ing: 'grappa', size: 700 }], keys = ['a', 'b', 'c', 'd'], m = (name, ing) => matchKey({ name, ing, size: 700 }, keys, pool);
   assert.equal(m('Campari', 'campari'), 'a'); assert.equal(m('Jameson', 'irish'), 'c'); assert.equal(m('Grappa', 'grappa'), null); assert.equal(m('Berta Grappa', 'grappa'), 'd');
 });
+test('Jedes Regaldesign hat ein Aussehen, die Einkaufsliste steht bei den Zutaten', () => {
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  for (const id of ['vitrine', 'schrank', 'kabinett', 'keller', 'marmor']) { assert.ok(app.includes(id), id); assert.ok(css.includes(`.shelf[data-r=${id}]`), id); }
+  assert.equal(app.split('shopping()').length, 3);
+});
