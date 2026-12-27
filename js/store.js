@@ -1,0 +1,82 @@
+// Speicher. In claude.ai: Datenbank des Artifacts, auf allen Geräten gleich. Sonst: IndexedDB im Browser.
+// Ein Dokument pro Eintrag. Änderungen erscheinen sofort und werden bei einem Fehler zurückgenommen.
+export const COLLS = ['bottles', 'recipes', 'people', 'log', 'pantry', 'ingredients'];
+
+const base = {}, pending = {}; // zuletzt gespeicherter Stand / noch nicht bestätigte Schreibvorgänge
+for (const c of COLLS) { base[c] = new Map(); pending[c] = new Map(); }
+let backend = null, assets = null, onChange = () => {}, onError = () => {};
+export let kind = 'local';
+
+export function list(c) {
+  const m = new Map(base[c]);
+  for (const [id, p] of pending[c]) p.v === null ? m.delete(id) : m.set(id, p.v);
+  return [...m].map(([id, d]) => ({ ...d, id }));
+}
+export const get = (c, id) => { const p = pending[c].get(id); const d = p ? p.v : base[c].get(id); return d ? { ...d, id } : null; };
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const plain = o => { const c = JSON.parse(JSON.stringify(o)); delete c.id; return c; };
+const chains = new Map();
+/** Schreibt nacheinander pro Dokument; v === null löscht. */
+function write(c, id, v) {
+  const token = { v }; pending[c].set(id, token); onChange();
+  const key = c + '/' + id, prev = chains.get(key) || Promise.resolve();
+  const run = prev.catch(() => {}).then(async () => {
+    try { await (v === null ? backend.del(c, id) : backend.set(c, id, v)); v === null ? base[c].delete(id) : base[c].set(id, v); }
+    catch (e) { console.warn(e); onError(e); throw e; }
+    finally { if (pending[c].get(id) === token) pending[c].delete(id); onChange(); }
+  });
+  chains.set(key, run); run.finally(() => { if (chains.get(key) === run) chains.delete(key); }).catch(() => {});
+  return run;
+}
+export const put = (c, o) => { const id = o.id || uid(); return write(c, id, plain(o)).then(() => id); };
+export const del = (c, id) => write(c, id, null);
+
+// ---------- IndexedDB ----------
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open('schnapsregal', 1); r.onupgradeneeded = () => COLLS.forEach(c => r.result.createObjectStore(c)); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function local() {
+  const db = await idb(); const tx = (c, m, f) => new Promise((res, rej) => { const t = db.transaction(c, m), q = f(t.objectStore(c)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); });
+  for (const c of COLLS) { const keys = await tx(c, 'readonly', s => s.getAllKeys()), vals = await tx(c, 'readonly', s => s.getAll()); base[c] = new Map(keys.map((k, i) => [k, vals[i]])); }
+  return { set: (c, id, v) => tx(c, 'readwrite', s => s.put(v, id)), del: (c, id) => tx(c, 'readwrite', s => s.delete(id)) };
+}
+
+// ---------- claude.ai ----------
+async function cloud(db) {
+  await Promise.all(COLLS.map(c => new Promise((res, rej) => {
+    let first = true;
+    db.collection(c).onSnapshot(s => {
+      if (s.metadata?.fromCache && !s.docs.length) return; // leerer Zwischenspeicher heisst nicht «nichts gespeichert»
+      base[c] = new Map(s.docs.map(d => [d.id, { ...d.data() }])); if (first) { first = false; res(); } else onChange();
+    }, e => { if (first) rej(e); else onError(e); });
+  })));
+  return { set: (c, id, v) => db.collection(c).doc(id).set(v), del: (c, id) => db.collection(c).doc(id).delete() };
+}
+const limit = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('Zeitüberschreitung')), ms))]);
+
+export async function open(change, error) {
+  if (window.claude?.use) {
+    kind = 'cloud';
+    const db = await limit(window.claude.use('db'), 20000); if (!db) throw new Error('Die Datenbank ist in dieser Ansicht nicht verfügbar.');
+    backend = await limit(cloud(db), 20000); window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
+  } else backend = await local();
+  onChange = change; onError = error;
+}
+
+/** Etikettfoto verkleinern und ablegen; liefert die URL für das Dokument. */
+export async function savePhoto(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  if (kind === 'local') return c.toDataURL('image/jpeg', .82);
+  if (!assets) throw new Error('Foto-Ablage nicht verfügbar');
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); return '/_blob/' + (await assets.upload(blob)).id;
+}
+export async function dropPhoto(url) { if (assets && String(url).startsWith('/_blob/')) try { await assets.delete(url.slice(7)); } catch (e) { console.warn(e); } }
+
+/** Datei anbieten: in claude.ai über die Download-Funktion, sonst als normaler Download. */
+export async function saveFile(name, text) {
+  const data = new Blob([text], { type: 'application/json' });
+  if (kind === 'cloud') { const d = await window.claude.use('downloads'); if (!d) throw new Error('Speichern ist hier nicht möglich.'); return d.save({ filename: name, data }); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

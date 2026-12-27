@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Schnapsregal</title>
+<meta name="claude:search" content="Hausbar-App für Spirituosen, Liköre und Bitter. Flaschen stehen als 3D-Render mit echtem Füllstand im Regal, dazu ein Cocktailbuch mit eigenen Varianten, das zeigt, für wie viele Drinks der Vorrat reicht. Mit Zutatenindex, Einkaufsliste, Vorlieben der Gäste und Trinkbuch. Home bar inventory and cocktail tracker, petrolfarbene Regalwand mit Holzbrettern.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header><h1 id="title">Schnapsregal</h1><button class="round" data-act="settings" aria-label="Einstellungen und Sicherung"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></header>
+<main id="main"><p class="load" id="load">Regal wird geladen …</p></main>
+<button class="fab" id="fab" data-act="add" aria-label="Hinzufügen" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="tabs" aria-label="Bereiche">
+<button data-act="tab" data-id="regal"><svg viewBox="0 0 24 24"><path d="M10 3h4v4l2 3v11H8V10l2-3zM8 14h8"/></svg>Regal</button>
+<button data-act="tab" data-id="cocktails"><svg viewBox="0 0 24 24"><path d="M4 5h16l-8 8zM12 13v7M8 20h8"/></svg>Cocktails</button>
+<button data-act="tab" data-id="zutaten"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Zutaten</button>
+<button data-act="tab" data-id="leute"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.400M18 14.5c2.200.8 3.5 2.700 3.5 5.5"/></svg>Leute</button>
+<button data-act="tab" data-id="trinkbuch"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/></svg>Trinkbuch</button>
+</nav>
+<dialog id="sheet"><div class="bar"><button class="round" data-act="back" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="stitle"></b><button class="round" data-act="close" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="sbody"></div></dialog>
+<dialog id="ask"><p id="askmsg"></p><div class="row"><button class="btn ghost" id="askno">Abbrechen</button><button class="btn" id="askyes">OK</button></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
