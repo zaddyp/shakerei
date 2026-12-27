@@ -1,4 +1,4 @@
-// Abzeichen. ok(x) bekommt { bottles, live, log, own, value, liters, possible, groups, people, done } ohne Beispieldaten.
+// Abzeichen. ok(x) bekommt { bottles, live, log, own, value, liters, possible, groups, people, fotos, done } ohne Beispieldaten.
 const mixes = x => x.log.filter(e => e.recipe), sum = l => l.reduce((s, e) => s + (e.n || 0), 0), kinds = x => new Set(mixes(x).map(e => e.recipe)), had = (x, ...ids) => ids.every(id => kinds(x).has(id)), hour = e => new Date(e.at).getHours();
 export const BADGES = [
   { id: 'first', ic: 'M10 3h4v4l2 3v11H8V10l2-3zM8 14h8', c: ['#c9a24a', '#8a6420'], t: 'Erste Flasche', x: 'Die erste eigene Flasche ins Regal gestellt.', ok: x => x.bottles.length >= 1 },
@@ -19,6 +19,8 @@ export const BADGES = [
   { id: 'empty', ic: 'M9 3h6M10 3v5l-3 4v9h10v-9l-3-4V3M9 17l6-3', c: ['#bcaaa4', '#5d4037'], t: 'Bis zum letzten Tropfen', x: 'Eine Flasche ganz geleert.', ok: x => x.bottles.some(b => b.ml <= 0) },
   { id: 'backup', ic: 'M12 3v12M7 10l5 5 5-5M4 20h16', c: ['#90a4ae', '#37474f'], t: 'Auf Nummer sicher', x: 'Die erste Sicherung gespeichert.', ok: x => x.done.backup },
   { id: 'label', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', c: ['#ce93d8', '#6a1b9a'], t: 'Etikettiert', x: 'Ein Originaletikett auf eine 3D-Flasche gelegt.', ok: x => x.bottles.some(b => b.photo) },
+  { id: 'foto', ic: 'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M8 8h8l-4 5zM12 13v4M9.500 17h5', c: ['#f6b26b', '#b45f06'], t: 'Schokoladenseite', x: 'Das erste eigene Foto eines Cocktails hinzugefügt.', ok: x => x.fotos >= 1 },
+  { id: 'galerie', ic: 'M3 5h18v14H3zM7 9h.01M4 18l5-6 4 4 3-3 4 5', c: ['#76d7c4', '#0e6655'], t: 'Eigene Galerie', x: '10 verschiedene Cocktails fotografiert.', ok: x => x.fotos >= 10 },
   { id: 'swiss', ic: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', c: ['#e8565c', '#a3161d'], t: 'Heimvorteil', x: 'Kirsch, Williams oder Appenzeller im Regal.', ok: x => x.live.some(b => ['kirsch', 'williams'].includes(b.ing) || /appenzeller/i.test(b.name)) },
   { id: 'smoke', ic: 'M8 21c-5-6 4-7 0-13M13 21c-5-7 5-8 0-16M18 21c-4-5 3-6 0-11', c: ['#a1887f', '#3e2723'], secret: true, t: 'Rauchzeichen', x: 'Ein Islay-Scotch und ein Mezcal stehen gleichzeitig im Regal.', ok: x => x.live.some(b => b.ing === 'scotch-islay') && x.live.some(b => b.ing === 'mezcal') },
   { id: 'night', ic: 'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z', c: ['#7986cb', '#1a237e'], secret: true, t: 'Letzte Runde', x: 'Zwischen 2 und 5 Uhr morgens noch etwas eingetragen.', ok: x => x.log.some(e => hour(e) >= 2 && hour(e) < 5) },

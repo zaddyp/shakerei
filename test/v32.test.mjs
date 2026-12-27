@@ -1,3 +1,4 @@
+import { BADGES } from '../js/abzeichen.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -6,7 +7,6 @@ import * as W from '../js/wissen.js';
 import * as P from '../js/promille.js';
 import * as X from '../js/listen.js';
 import { KAPITEL, BEREICHE, VIDEOS } from '../js/bibel.js';
-import { FOTOS } from '../js/fotos.js';
 
 const H = 36e5, frau = { sex: 'w', kg: 60, cm: 165, age: 35 }, mann = { sex: 'm', kg: 80, cm: 180, age: 35 };
 
@@ -43,12 +43,9 @@ test('Excel: Geschenk übersteht Export und Import', () => {
   assert.ok(X.B_HEAD.includes('Geschenk von'));
 });
 
-test('Cocktailfotos: Datei, Urheber, Lizenz und Quelle sind vollständig', () => {
-  const frei = /^(CC0|Public domain|CC BY(-SA)? \d)/;
-  for (const [id, f] of Object.entries(FOTOS)) {
-    assert.ok(D.RECIPES.some(r => r.id === id), id); assert.ok(existsSync(new URL('../' + f[0], import.meta.url)), f[0]);
-    assert.ok(f[1], id); assert.match(f[2], frei, id); assert.match(f[3], /^https:\/\/(creativecommons\.org|commons\.wikimedia\.org)\//, id); assert.match(f[4], /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
-  }
+test('Cocktailbilder: keine mitgelieferten Fotos, eigene zählen für die Abzeichen', () => {
+  assert.ok(!existsSync(new URL('../fotos', import.meta.url))); const f = id => BADGES.find(b => b.id === id);
+  assert.ok(!f('foto').ok({ fotos: 0 }) && f('foto').ok({ fotos: 1 })); assert.ok(!f('galerie').ok({ fotos: 9 }) && f('galerie').ok({ fotos: 10 }));
 });
 
 test('Keine Slider-Leisten und keine Wissensbasis mehr in der Oberfläche', () => {
