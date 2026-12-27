@@ -3,6 +3,7 @@ import * as L from './logic.js';
 import * as S from './store.js';
 import * as V from './verzeichnis.js';
 import * as X from './listen.js';
+import * as B from './bilder.js';
 import * as T from './texte.js';
 import * as I from './symbol.js';
 import { BADGES, badgeSvg } from './abzeichen.js';
@@ -136,7 +137,7 @@ const PAGES = {
     return `<div class="list"><button class="item" data-act="sheet" data-id="icon"><img class="appic" src="${I.svgUrl(appIcon())}" alt=""><div><b>${esc(A.name)}</b><small>Icon und Name anpassen</small></div>${icon(NEXT)}</button>
       <button class="item" data-act="sheet" data-id="abzeichen"><span class="three">${(BADGES.filter(b => got[b.id]).slice(-3).map(b => badgeSvg(b)).join('')) || badgeSvg(BADGES[0], true)}</span><div><b>Abzeichen</b><small>${n} von ${BADGES.length} freigeschaltet</small></div>${icon(NEXT)}</button></div>
     ${head('Darstellung', 'darstellung')}<div class="seg three3" role="group" aria-label="Darstellung">${[['', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-act="theme" data-id="${v}" aria-pressed="${(A.set.theme || '') === v}">${l}</button>`).join('')}</div>
-    <h2>Daten</h2><div class="list">${row('sheet', 'daten', 'Listen und Sicherung', 'Excel, CSV und Sicherung speichern oder einlesen', 'M12 3v12M7 10l5 5 5-5M4 20h16')}${row('sheet', 'quellen', 'Flaschenverzeichnis', `${V.all().length || 201} Flaschen${S.list('sources').length ? `, ${plural(new Set(S.list('sources').map(s => s.name)).size, 'eigene Liste', 'eigene Listen')}` : ''}`, 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6')}${A.bottles.some(b => b.demo) ? row('undemo', '', 'Beispiele entfernen', 'Beispielflaschen und ihre Einträge', TRASH) : A.bottles.length ? '' : row('demo', '', 'Beispielregal laden', 'Zum Ausprobieren', PLUS)}</div>
+    <h2>Daten</h2><div class="list">${row('sheet', 'daten', 'Listen und Sicherung', 'Excel, CSV und Sicherung speichern oder einlesen', 'M12 3v12M7 10l5 5 5-5M4 20h16')}${row('sheet', 'quellen', 'Flaschenverzeichnis', `${V.all().length || 201} Flaschen${S.list('sources').length ? `, ${plural(new Set(S.list('sources').map(s => s.name)).size, 'eigene Liste', 'eigene Listen')}` : ''}`, 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6')}${row('sheet', 'bilder', 'Private Bilddatei', B.state() ? `${plural(B.state().n, 'Originalbild', 'Originalbilder')} auf diesem Gerät` : 'Originalbilder als ZIP einlesen', 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01')}${A.bottles.some(b => b.demo) ? row('undemo', '', 'Beispiele entfernen', 'Beispielflaschen und ihre Einträge', TRASH) : A.bottles.length ? '' : row('demo', '', 'Beispielregal laden', 'Zum Ausprobieren', PLUS)}</div>
     <h2>Hilfe</h2><div class="list">${row('tour', '', 'Rundgang starten', 'In einer Minute durch alle Funktionen', 'M8 5l11 7-11 7z')}${row('sheet', 'anleitung', 'Anleitung', 'Schritt für Schritt nachlesen', 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14')}${row('news', '', 'Neuigkeiten', `Neu in Version ${T.VERSION}`, 'M12 3l2.600 5.600 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z')}${row('sheet', 'patch', 'Patch Notes', 'Alle Änderungen pro Version', 'M4 6h16M4 12h16M4 18h10')}</div>
     <h2>Rechtliches</h2><div class="list">${row('sheet', 'datenschutz', 'Datenschutz')}${Object.entries(T.RECHT).map(([k, r]) => row('recht', k, r[0])).join('')}${row('sheet', 'lizenzen', 'Lizenzen und Quellen')}</div>
     <p class="foot">© 2026 @zaddyp · Version ${T.VERSION}<br>Für den Privatgebrauch</p>`;
@@ -147,6 +148,8 @@ const zTile = i => {
   const bs = A.live.filter(b => b.ing === i.id), on = bs.length || A.pantry.has(i.id), cart = A.pantryDocs.get(i.id)?.buy;
   return `<div class="bot z ${on ? '' : 'off'}"><button class="hit" data-act="ing" data-id="${esc(i.id)}" aria-label="${esc(i.l)}, ${on ? 'vorhanden' : 'fehlt'}"><i></i>${bs.length ? img(bs[0]) : zimg(i.id)}<span>${esc(i.l)}</span><em>${bs.length ? L.fmtCl(bs.reduce((s, b) => s + b.ml, 0)) : cart ? 'auf der Liste' : ''}</em></button>${bs.length ? '' : `<button class="tick" data-act="have" data-id="${esc(i.id)}" aria-label="${esc(i.l)} vorhanden" aria-pressed="${!!on}">${icon(on ? CHECK : PLUS)}</button>`}</div>`;
 };
+const labelFits = () => A.bottles.filter(b => !b.photo && !b.gone).map(b => [b, B.matchKey({ ...b, id: '' }, B.keys(), V.all())]).filter(x => x[1]);
+let busy = '';
 const pricePool = () => [...D.TEMPLATES, ...V.all(), ...S.list('sources').flatMap(s => s.rows || [])];
 const picOf = b => https(b.pic) || (b.url && https(V.all().find(r => r.url === b.url)?.pic)) || '';
 const bRow = (b, n) => `<button class="item" data-act="bottle" data-id="${esc(b.id)}"><span class="minis">${img(b)}</span><div><b>${esc(b.name)}</b><small>${esc(ingName(b.ing))}, ${L.fmtCl(b.ml)}</small></div><span class="n sm">${n}</span></button>`;
@@ -174,11 +177,11 @@ function close() { stack = []; draft = shot = gx = null; $('#sheet').close(); }
 function back() { stack.pop(); draft = null; stack.length ? show() : $('#sheet').close(); }
 function show() {
   derive(); stage?.dispose(); stage = null; const v = view(), d = $('#sheet'), r = SHEETS[v.kind](v); if (!r) { back(); return; }
-  $('#stitle').textContent = r.title; d.dataset.kind = v.kind; $('#sbody').innerHTML = r.html; $('#back').style.visibility = stack.length > 1 ? '' : 'hidden'; if (!d.open) d.showModal(); d.scrollTop = 0; r.after?.(); paint(d); v.form = r.form;
+  $('#stitle').textContent = r.title; d.dataset.kind = v.kind; $('#sbody').innerHTML = v.html = r.html; $('#back').style.visibility = stack.length > 1 ? '' : 'hidden'; if (!d.open) d.showModal(); d.scrollTop = 0; r.after?.(); paint(d); v.form = r.form;
 }
 function refresh() { // nach Datenänderung: Formulare in Ruhe lassen, 3D-Ansicht weiterlaufen lassen
   const v = view(); if (!v || v.form) return; const d = $('#sheet'), y = d.scrollTop, r = SHEETS[v.kind](v); if (!r) { back(); return; }
-  if (stage && v.kind === 'ing') { const t = document.createElement('div'); t.innerHTML = r.html; $('#bt').replaceWith($('#bt', t)); } else if (stage && v.kind === 'bottle') { const t = document.createElement('div'); t.innerHTML = r.html; $('#bt').replaceWith($('#bt', t)); const b = bottle(v.arg); stage.set(b.ml); mark(b.ml); } else { $('#sbody').innerHTML = r.html; r.after?.(); }
+  if (stage && v.kind === 'ing') { const t = document.createElement('div'); t.innerHTML = r.html; $('#bt').replaceWith($('#bt', t)); } else if (stage && v.kind === 'bottle') { const t = document.createElement('div'); t.innerHTML = r.html; $('#bt').replaceWith($('#bt', t)); const b = bottle(v.arg); stage.set(b.ml); mark(b.ml); } else if (v.html !== r.html) { $('#sbody').innerHTML = v.html = r.html; r.after?.(); } // unverändert stehen lassen, sonst geht eine offene Dateiauswahl verloren
   paint(d); d.scrollTop = y;
 }
 $('#sheet').addEventListener('close', () => { if ($('#sheet').open) return; /* gleich wieder geöffnet */ stage?.dispose(); stage = null; stack = []; draft = shot = gx = null; document.body.append($('#toast')); });
@@ -258,6 +261,13 @@ const SHEETS = {
       ${head('Liste einlesen', 'import')}<label class="lab">Excel oder CSV mit Flaschen oder Rezepten<input type="file" id="implist" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><button class="btn ghost" data-act="vorlage" style="margin-top:10px">Leere Vorlage speichern</button>
       ${head('Sicherung', 'sicherung')}<p class="mut">${A.set.backup ? 'Zuletzt am ' + new Date(A.set.backup).toLocaleDateString('de-CH') : 'Noch keine Sicherung gespeichert'}</p><div class="row" style="margin-top:12px"><button class="btn" data-act="export">Sicherung speichern</button></div><label class="lab" style="margin-top:14px">Sicherung einlesen<input type="file" id="imp" accept="application/json,.json"></label>` };
   },
+  bilder() {
+    const st = B.state(), fit = st ? labelFits() : [];
+    return { title: 'Private Bilddatei', html: `${head(st ? `${plural(st.n, 'Bild', 'Bilder')} eingelesen` : 'Noch keine Bilder', 'bilder')}<p class="mut">${st ? `${esc(st.name)}, ${new Date(st.at).toLocaleDateString('de-CH')}. ${B.lasting ? 'Nur auf diesem Gerät gespeichert.' : 'Dieses Gerät erlaubt hier kein dauerhaftes Speichern, die Bilder bleiben nur bis zum Schliessen.'}` : 'Ohne Bilddatei zeigt die App ihre Standardbilder.'}</p>
+      ${busy ? `<p class="sect" role="status">${esc(busy)}</p>` : `${fit.length ? `<div class="sect"><p>Für ${plural(fit.length, 'Flasche', 'Flaschen')} in deinem Regal gibt es ein Originalbild: ${esc(fit.slice(0, 6).map(([b]) => b.name).join(', '))}${fit.length > 6 ? ' und weitere' : ''}.</p><button class="btn" style="margin-top:12px" data-act="applypics">Auf die Flaschen legen</button></div>` : ''}
+      <label class="btn ${st ? 'ghost' : ''} wide" style="margin-top:14px">${st ? 'Weitere Datei einlesen' : 'ZIP oder Bilder wählen'}<input type="file" id="pics" class="vh" multiple accept=".zip,application/zip,image/*"></label>${st ? '<button class="btn bad" data-act="clearpics">Bilddatei entfernen</button>' : ''}`}
+      <h2>So bekommst du eine</h2><ol><li>Öffne in deinem privaten Repo <a href="https://github.com/zaddyp/schnapsregal/actions/workflows/bilderdatei.yml" target="_blank" rel="noopener noreferrer">«Private Bilddatei erstellen»</a> und tippe auf «Run workflow».</li><li>Nach ein paar Minuten liegt beim fertigen Lauf unter «Artifacts» die Datei «shakerei-bilder». Lade sie herunter.</li><li>Lies die ZIP hier ein, ohne sie vorher zu öffnen.</li></ol><p class="mut">Oder stell selbst eine zusammen: Bilder wie die Flasche benennen, etwa «Campari.jpg», und als ZIP oder einzeln wählen. Die Bilder sind für dich privat, gib die Datei nicht weiter.</p>` };
+  },
   liste() {
     const f = listFile; if (!f) return null; const part = (t, r, l) => r && (r.items.length || r.skipped.length) ? `<h2>${plural(r.items.length, t, l)} erkannt</h2>${r.items.length ? `<div class="list">${r.items.slice(0, 12).map(b => `<div class="item"><div><b>${esc(b.name)}</b><small>${esc(b.slots ? b.slots.map(s => ingName(s.ing)).join(', ') : [ingName(b.ing), L.fmtCl(b.size), b.price ? chf(b.price) : ''].filter(Boolean).join(', '))}</small></div></div>`).join('')}</div>${r.items.length > 12 ? `<p class="mut" style="margin-top:8px">und ${r.items.length - 12} weitere</p>` : ''}` : ''}${r.unsure?.length ? `<p class="mut" style="margin-top:8px">Bei ${r.unsure.length} ist die Zutat aus dem Namen geschätzt. Kontrolliere sie nachher in der Flasche.</p>` : ''}${r.skipped.length ? `<p class="mut" style="margin-top:8px">Nicht erkannt und weggelassen: ${esc(r.skipped.slice(0, 15).join(', '))}${r.skipped.length > 15 ? ' und weitere' : ''}</p>` : ''}` : '';
     return { title: 'Liste einlesen', form: true, html: `<p class="mut">${esc(f.name)}</p>${part('Flasche', f.b, 'Flaschen')}${part('Rezept', f.r, 'Rezepte')}<div class="row" style="margin-top:20px"><button class="btn" data-act="listin">${f.b?.items.length ? 'Ins Regal stellen' : 'Rezepte übernehmen'}</button>${f.b?.items.length ? '<button class="btn ghost" data-act="listsrc">Nur als Verzeichnis ablegen</button>' : ''}</div>` };
@@ -320,9 +330,13 @@ function tpls() {
 const baseShape = ing => D.TEMPLATES.find(t => t.ing === ing)?.shape || 'round';
 
 // ---------- Etikett aus einem Bild ----------
-async function takePhoto(file) {
-  const d = draft; let bmp; try { bmp = await createImageBitmap(file); } catch { const i = new Image(); i.src = URL.createObjectURL(file); await i.decode(); bmp = i; }
+async function bitmap(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch { const i = new Image(); i.src = URL.createObjectURL(file); await i.decode(); bmp = i; }
   if (bmp.width * bmp.height > 4e6) { const k = Math.sqrt(4e6 / (bmp.width * bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp = c; }
+  return bmp;
+}
+async function takePhoto(file) {
+  const d = draft, bmp = await bitmap(file);
   if (draft !== d) return; read(); const a = analyse(bmp, typicalLiquid(d.ing)); shot = { bmp, box: a?.box || [.12, .12, .76, .76], found: !!a, name: 'neu' };
   if (a) Object.assign(d, { form: a.form, shape: 'foto', glass: a.glass, liquid: a.liquid, label: a.label, cap: a.cap }); d.photo = labelUrl(); reform(); $('#photobox')?.scrollIntoView({ block: 'start' });
 }
@@ -360,6 +374,12 @@ const toggle = (l, id) => { const i = l.indexOf(id); i < 0 ? l.push(id) : l.spli
 const ACT = {
   tab(id) { ui.tab = id; saveUi(); scrollTo(0, 0); render(); }, back, close, sheet: id => open(id), recht: id => open('recht', id), value: () => open('value'), mixable() { ui.cf = 'jetzt'; ACT.tab('cocktails'); },
   info(k) { openInfo.has(k) ? openInfo.delete(k) : openInfo.add(k); document.querySelectorAll(`[data-note="${k}"]`).forEach(e => { e.hidden = !openInfo.has(k); }); document.querySelectorAll(`.i[data-id="${k}"]`).forEach(e => e.setAttribute('aria-expanded', openInfo.has(k))); },
+  async applypics() {
+    if (busy) return; const l = labelFits(); let n = 0, bad = 0; const say = t => { busy = t; if (view()?.kind === 'bilder') refresh(); };
+    for (const [b, k] of l) { say(`Etikett ${n + bad + 1} von ${l.length}: ${b.name}`); try { const bmp = await bitmap(await B.blob(k)), a = analyse(bmp, typicalLiquid(b.ing)), url = await S.savePhoto(crop(bmp, a?.box || [.12, .12, .76, .76])), now = S.get('bottles', b.id); if (!now || now.photo) { S.dropPhoto(url); continue; } await S.put('bottles', { ...now, photo: url, ...(a ? { form: a.form, shape: 'foto', glass: a.glass, liquid: a.liquid, label: a.label, cap: a.cap } : {}) }); n++; } catch (e) { console.warn(e); bad++; } }
+    say(''); toast(`${plural(n, 'Flasche trägt', 'Flaschen tragen')} jetzt das Originalbild${bad ? `, bei ${bad} hat es nicht geklappt` : ''}`);
+  },
+  async clearpics() { if (await ask('Bilddatei von diesem Gerät entfernen? Etiketten, die schon auf Flaschen liegen, bleiben.', 'Entfernen')) { try { await B.clear(); } catch (e) { console.warn(e); } refresh(); render(); } },
   fillprice() { let n = 0; for (const b of A.live) if (!(b.price > 0)) { const r = V.priceFor(b, pricePool()); if (r) { n++; save(S.put('bottles', { ...b, price: r.price, ...(https(r.url) ? { url: r.url } : {}) })); } } toast(`${plural(n, 'Preis', 'Preise')} übernommen`); },
   theme(v) { setMeta('settings', { theme: v }); }, fav(id) { const s = new Set(A.favs); s.has(id) ? s.delete(id) : s.add(id); setMeta('favs', { ids: [...s] }); }, badge(id) { view().sel = view().sel === id ? '' : id; refresh(); $('#sheet').scrollTop = 0; },
   zs(id) { ui.zs = id; ui.zg = ''; ui.q.zutaten = ''; $('#q').value = ''; if (ui.zf === 'kaufen') ui.zf = 'alle'; render(); }, zg(id) { ui.zg = id; render(); }, bought() { for (const p of A.pantryDocs.values()) if (p.buy) pantrySet(p.id, { buy: false, ...(['spirit', 'liqueur', 'bitter', 'wine'].includes(A.index.get(p.id)?.g) ? {} : { have: true }) }); toast('Eingekauft. Flaschen erfasst du im Regal.'); },
@@ -381,6 +401,7 @@ const ACT = {
   tpl(k) { const t = found[+k]; if (!t) return; read(); const { id, src, ca, land, prod, url, pic, ...o } = t, keep = !!draft.id;
     if (keep) Object.assign(draft, { price: t.price || draft.price, url: url || draft.url, pic: https(pic) || draft.pic || '', ...(draft.photo || draft.form ? {} : { ...(t.form ? { form: t.form, shape: 'foto', glass: t.glass, liquid: t.liquid, label: t.label, cap: t.cap } : {}) }), tq: '' });
     else { for (const x of ['form', 'cut', 'photo', 'price', 'prod', 'land', 'url', 'pic']) delete draft[x]; shot = null; Object.assign(draft, { glass: '#e4efee', label: '#f1ead6', cap: '#1b1d22' }, o, { shape: t.form ? 'foto' : t.shape || baseShape(t.ing), size: t.size / 10, ml: t.size / 10, price: t.price ?? '', prod: prod || '', land: land || '', url: https(url), pic: https(pic), tq: '' }); }
+    const pic1 = !draft.photo && B.matchKey({ ...t, id }, B.keys(), V.all()), me = draft; if (pic1) B.blob(pic1).then(f => f && draft === me && usePhoto(f));
     show(); toast(keep ? 'Preis und Link übernommen' : t.ca ? 'Übernommen. Alkoholgehalt ist ein Richtwert, prüfe das Etikett.' : 'Übernommen'); },
   more8() { view().more = true; tpls(); },
   async galaxus() { read(); const q = draft.tq.trim(); if (!q) return; const me = gx = { q, busy: true }; tpls(); try { me.rows = await V.galaxus(q, i => A.index.get(i)?.g); } catch (e) { console.warn(e); me.err = V.why(e); } me.busy = false; if (gx === me) tpls(); },
@@ -425,7 +446,7 @@ ACT.popok = () => $('#pop').close();
 
 // ---------- Neuigkeiten und Rundgang ----------
 let nI = 0;
-function news(auto) { const l = T.NEWS.filter(n => !auto || !(parseFloat(n.v) <= parseFloat(A.set.seen))), d = $('#pop'); nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
+function news(auto) { const l = T.NEWS.filter(n => !auto || !A.set.seen || n.v.localeCompare(A.set.seen, 'de', { numeric: true }) > 0), d = $('#pop'); nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
   d.innerHTML = `<div class="popin"><small>Neuigkeiten, Version ${T.VERSION}</small><span class="nic">${icon(n.ic)}</span><h2>${n.t}</h2><p>${n.x}</p>${n.go ? `<button class="chip" data-act="newsgo" data-id="${n.go}">${n.b}</button>` : ''}<div class="dots" aria-label="${nI + 1} von ${l.length}">${l.map((_, i) => `<i class="${i === nI ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn ghost" data-act="newsend">Schliessen</button><button class="btn" data-act="${last ? 'newsend' : 'newsnext'}">${last ? 'Fertig' : 'Weiter'}</button></div></div>`; };
   ACT.newsnext = () => { nI = Math.min(l.length - 1, nI + 1); draw(); }; draw(); d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); setTimeout(popBadge, 250); }; d.showModal(); }
 ACT.newsend = () => $('#pop').close(); ACT.newsgo = id => { $('#pop').close(); if ($('#sheet').open) close(); if (id === 'add') { ACT.tab('regal'); ACT.add(); } else ACT.tab(id); };
@@ -467,6 +488,7 @@ document.addEventListener('change', async e => {
   else if (t.name === 'shape' || t.name === 'ing' && t.form?.dataset.form === 'bottle') { read(); reform(); }
   else if (/^s\d+ing$/.test(t.name || '')) { read(); draft.slots[+t.name.match(/\d+/)[0]].bottle = ''; reform(); }
   else if (t.id === 'imp' && t.files[0]) { await importFile(t.files[0]); t.value = ''; }
+  else if (t.id === 'pics' && t.files.length) { const f = [...t.files]; t.value = ''; busy = 'Bilder werden eingelesen …'; refresh(); try { await V.load(); const n = await B.add(f); toast(`${plural(n, 'Bild', 'Bilder')} eingelesen`); } catch (x) { console.warn(x); toast(x.message || 'Die Datei konnte nicht gelesen werden.'); } busy = ''; if (view()?.kind === 'bilder') refresh(); render(); }
   else if (t.id === 'photo' && t.files[0]) { const f = t.files[0]; t.value = ''; await usePhoto(f); }
 });
 const usePhoto = async f => { try { toast('Bild wird ausgewertet …'); await takePhoto(f); toast('Etikett liegt auf der Flasche'); } catch (x) { console.warn(x); toast('Das Bild konnte nicht gelesen werden.'); } };
@@ -482,7 +504,7 @@ hot?.snapshot?.(() => { if (view()?.form) read(); return { tab: ui.tab, stack: s
 let kept = null; const take = d => { kept = d || null; }; hot?.ready ? hot.ready(take) : take(hot?.data);
 let queued = false; const changed = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); refresh(); }); };
 try {
-  await S.open(changed, () => toast('Speichern hat nicht geklappt. Bitte prüfe die Verbindung und versuche es nochmals.')); ready = true;
+  await S.open(changed, () => toast('Speichern hat nicht geklappt. Bitte prüfe die Verbindung und versuche es nochmals.')); ready = true; B.load().then(() => { if (B.state()) { V.load(); if (ui.tab === 'mehr') render(); if (view()?.kind === 'bilder') refresh(); } });
   if (kept?.tab in TITLES) ui.tab = kept.tab; render();
   if (kept?.stack?.length && kept.stack.every(v => SHEETS[v.kind])) { stack = kept.stack; draft = kept.draft || null; show(); } else setTimeout(hello, 500);
 } catch (e) { console.error(e); $('#main').innerHTML = `<div class="none"><p style="margin-bottom:16px">Das Regal konnte nicht geladen werden. ${esc(e.message)}</p><button class="btn" data-act="reload">Nochmals versuchen</button></div>`; }

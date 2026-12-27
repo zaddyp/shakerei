@@ -36,6 +36,11 @@ In Claude liegen die Daten im Speicher des Artifacts, sonst in der IndexedDB des
 
 Produktbilder und Etiketten gehören nicht ins Repo, sie sind meist geschützt.
 
+## Private Bilddatei
+
+Die App zeigt Standardbilder. Originalbilder liest man privat unter «Mehr» ein. Erstellen: Workflow «Private Bilddatei erstellen» von Hand starten oder `python3 tools/bilderdatei.py aus`.
+Format: ZIP mit `bilder.json` (`{"app":"shakerei","art":"bilder","v":1,"name":"…"}`) und `b/<id aus js/katalog.json>.png|jpg|webp`. Ohne `bilder.json` gehen auch Bilder, die wie die Flasche heissen. Die Datei gehört nie ins Repo.
+
 ## Rechte
 
 © 2026 @zaddyp, alle Rechte vorbehalten. Enthalten sind three.js (MIT) und SheetJS CE (Apache 2.0), Lizenztexte in `lib/`.

@@ -1,0 +1,18 @@
+# Nur von Hand starten. Erstellt die private Bilddatei, sie bleibt einen Tag als Download beim Lauf liegen.
+name: Private Bilddatei erstellen
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  bilder:
+    if: github.event.repository.private # in einem öffentlichen Repo könnten andere die Datei laden
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/bilderdatei.py aus && rm aus/shakerei-bilder.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shakerei-bilder
+          path: aus/
+          retention-days: 1

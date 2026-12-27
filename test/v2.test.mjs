@@ -25,3 +25,15 @@ test('Abzeichen: leer gibt keines, Texte und Icons sind vollständig', () => {
   assert.ok(T.NEWS.some(n => n.v === T.VERSION)); assert.equal(T.VERLAUF[0].v, T.VERSION); const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const k of Object.keys(T.INFO)) assert.ok(app.includes(`'${k}'`), 'Info ohne Knopf: ' + k);
   for (const s of SYM) for (const b of BG) assert.ok(!/undefined|NaN/.test(appSvg({ sym: s[0], bg: b[0], lab: 'name' }, 'Bar <x>')));
 });
+import { readZip, matchKey } from '../js/bilder.js'; import { execFileSync } from 'node:child_process';
+test('Private Bilddatei: ZIP mit und ohne Kompression, Fremdes bleibt draussen', async () => {
+  for (const mode of ['ZIP_STORED', 'ZIP_DEFLATED']) {
+    const b = execFileSync('python3', ['-c', `import zipfile,io,sys\nf=io.BytesIO()\nwith zipfile.ZipFile(f,"w",zipfile.${mode}) as z:\n z.writestr("bilder.json",'{"app":"shakerei","name":"Test"}');z.writestr("b/mp-1.png","PNG"*50);z.writestr("Höhe 10.jpg","J");z.writestr("__MACOSX/b/x.png","n");z.writestr("a.exe","n")\nsys.stdout.buffer.write(f.getvalue())`]), r = await readZip(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+    assert.equal(r.name, 'Test'); assert.deepEqual(r.items.map(x => [x.key, x.type, x.data.length]), [['mp-1', 'image/png', 150], ['Höhe 10', 'image/jpeg', 1]]);
+  }
+  await assert.rejects(readZip(new ArrayBuffer(50))); await assert.rejects(readZip(new ArrayBuffer(3)));
+});
+test('Bilder finden die richtige Flasche', () => {
+  const pool = [{ id: 'mp-1', name: 'Lagavulin 16 Years Islay', ing: 'scotch-islay', size: 700, url: 'https://a.ch/1' }, { id: 'mp-2', name: 'Lagavulin 8 Years Islay', ing: 'scotch-islay', size: 700, url: 'https://a.ch/2' }], keys = ['mp-1', 'mp-2', 'Campari', 'Laphroaig 10'], B = (name, o = {}) => ({ name, ing: 'scotch-islay', size: 700, ...o });
+  assert.equal(matchKey(B('Meine', { url: 'https://a.ch/2' }), keys, pool), 'mp-2'); assert.equal(matchKey(B('Lagavulin 16'), keys, pool), 'mp-1'); assert.equal(matchKey(B('Lagavulin 12'), keys, pool), null); assert.equal(matchKey(B('Campari Bitter', { ing: 'campari' }), keys, pool), 'Campari'); assert.equal(matchKey(B('Laphroaig 25'), keys, pool), null); assert.equal(matchKey(B('Gin', { ing: 'gin' }), keys, pool), null);
+});
