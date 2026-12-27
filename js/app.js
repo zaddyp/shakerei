@@ -478,5 +478,5 @@ let queued = false; const changed = () => { if (queued) return; queued = true; q
 try {
   await S.open(changed, () => toast('Speichern hat nicht geklappt. Bitte prüfe die Verbindung und versuche es nochmals.')); ready = true;
   if (kept?.tab in TITLES) ui.tab = kept.tab; render();
-  if (kept?.stack?.length && kept.stack.every(v => SHEETS[v.kind])) { stack = kept.stack; draft = kept.draft || null; show(); } else if (!kept) setTimeout(hello, 500);
+  if (kept?.stack?.length && kept.stack.every(v => SHEETS[v.kind])) { stack = kept.stack; draft = kept.draft || null; show(); } else setTimeout(hello, 500);
 } catch (e) { console.error(e); $('#main').innerHTML = `<div class="none"><p style="margin-bottom:16px">Das Regal konnte nicht geladen werden. ${esc(e.message)}</p><button class="btn" data-act="reload">Nochmals versuchen</button></div>`; }
