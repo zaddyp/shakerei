@@ -1231,5 +1231,6 @@ export default {
  "Umriss vom Original": "Contour de l’original",
  "Im ungünstigen Fall": "Dans le pire des cas",
  "bis # ‰": "jusqu’à # ‰",
- "«{}» löschen?": "Supprimer «{}»?"
+ "«{}» löschen?": "Supprimer «{}»?",
+ "Sprachauswahl nur noch beim ersten Start": "Choix de la langue uniquement au premier démarrage"
 };

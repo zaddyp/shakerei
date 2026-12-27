@@ -22,7 +22,7 @@ test('Alle Rezepte überstehen Export und Import', () => { const t = X.tables({ 
 test('Richtpreis nur bei gleichem Produkt und gleicher Grösse', () => { const p = [...TEMPLATES, ...kat]; assert.equal(priceFor({ name: 'Laphroaig 10', ing: 'scotch-islay', size: 700 }, p).price, 56.7); assert.ok(priceFor({ name: 'Chartreuse verte', ing: 'chartreuse-green', size: 700 }, p)); assert.equal(priceFor({ name: 'Laphroaig 25', ing: 'scotch-islay', size: 700 }, p), null); assert.equal(priceFor({ name: 'Campari', ing: 'campari', size: 123 }, p), null); });
 test('Abzeichen: leer gibt keines, Texte und Icons sind vollständig', () => {
   const x = { bottles: [], live: [], log: [], own: [], value: 0, possible: 0, groups: new Set(), people: 0, done: {} }; assert.equal(BADGES.filter(b => b.ok(x)).length, 0); assert.equal(new Set(BADGES.map(b => b.id)).size, BADGES.length);
-  assert.ok(T.NEWS.some(n => n.v === T.VERSION)); assert.equal(T.VERLAUF[0].v, T.VERSION); const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const k of Object.keys(T.INFO)) assert.ok(app.includes(`'${k}'`), 'Info ohne Knopf: ' + k);
+  assert.ok(T.NEWS.some(n => T.VERSION === n.v || T.VERSION.startsWith(n.v + '.'))); assert.equal(T.VERLAUF[0].v, T.VERSION); const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const k of Object.keys(T.INFO)) assert.ok(app.includes(`'${k}'`), 'Info ohne Knopf: ' + k);
   for (const s of SYM) for (const b of BG) assert.ok(!/undefined|NaN/.test(appSvg({ sym: s[0], bg: b[0], lab: 'name' }, 'Bar <x>')));
 });
 import { readZip, matchKey } from '../js/bilder.js'; import { execFileSync } from 'node:child_process';

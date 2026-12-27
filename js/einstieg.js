@@ -66,7 +66,8 @@ export const ACTIONS = {
   async glang(l) { await setLang(l); H.save({ lang: l }); if (end) draw(); },
   gterms() { H.save({ terms: FASSUNG }); at + 1 < steps.length ? go(at + 1) : finish(); },
   gpick(v) { own = v === 'own'; draw(); },
-  gnext() { let n = at + 1; if (steps[at] === 'wahl' && !own) { if (H.set().icon) H.save({ icon: null }); n = steps.indexOf('laden'); } n < steps.length ? go(n) : finish(); },
+  gnext() { let n = at + 1; if (steps[at] === 'sprache') H.save({ lang }); // auch ohne Tipp auf eine Sprache gilt die vorgewählte
+    if (steps[at] === 'wahl' && !own) { if (H.set().icon) H.save({ icon: null }); n = steps.indexOf('laden'); } n < steps.length ? go(n) : finish(); },
   gback() { let n = at - 1; if (steps[at] === 'laden' && !own) n = steps.indexOf('wahl'); go(Math.max(0, n)); },
   gdev(k) { other = k; end ? draw() : H?.refresh?.(); },
   gend: finish, gdone() { H.save({ setup: 1 }); go(steps.indexOf('fertig')); },

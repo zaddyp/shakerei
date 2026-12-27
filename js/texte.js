@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.2';
+export const VERSION = '3.2.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -37,6 +37,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.2.1', d: '27. Dezember 2026', t: ['Sprachauswahl nur noch beim ersten Start'] },
   { v: '3.2', d: '27. Dezember 2026', t: ['Cocktail-Bibel und Wissensbasis vereint', 'Einkauf direkt aus «Die erste Hausbar»', 'Alkoholrechner', 'Flaschenverzeichnis mit Suche und wählbaren Quellen', 'Echte Cocktailfotos, eigene Fotos und Bewertungen', 'Messbecherformen in 3D', 'Flaschen als Geschenk', 'Neue Flaschenformen', 'Kräuter, Gewürze, Gin-Zutaten und Tonics', 'Design- und Stilanpassungen'] },
   { v: '3.1', d: '27. Dezember 2026', t: ['Drinks und Wissensbasis auf Englisch und Französisch'] },
   { v: '3.0', d: '27. Dezember 2026', t: ['Cocktail-Bibel', '66 neue Drinks, davon 14 alkoholfrei', 'Cocktail-Filter', 'Stückzahlen in Rezept und Einkaufsliste', 'Sortenberatung für Filler und Säfte', 'Beschriebe zu Flaschen', 'Lernvideos', 'Design- und Stilanpassungen'] },

@@ -1231,5 +1231,6 @@ export default {
  "Umriss vom Original": "Outline of the original",
  "Im ungünstigen Fall": "In the worst case",
  "bis # ‰": "up to # ‰",
- "«{}» löschen?": "Delete «{}»?"
+ "«{}» löschen?": "Delete «{}»?",
+ "Sprachauswahl nur noch beim ersten Start": "Language choice only on first start"
 };

@@ -702,7 +702,8 @@ function news(auto) { const l = T.NEWS.filter(n => (lang === 'de' || tr(n.t) !==
   ACT.newsnext = () => { nI = Math.min(l.length - 1, nI + 1); draw(); }; draw(); d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); setTimeout(popBadge, 250); }; d.showModal(); }
 ACT.newsend = () => $('#pop').close(); ACT.newsgo = id => { $('#pop').close(); if ($('#sheet').open) close(); if (id === 'add') { ACT.tab('regal'); ACT.add(); } else if (id === 'verzeichnis') ACT.verz(''); else if (SHEETS[id]) open(id); else ACT.tab(id); };
 function hello() { // neue Leute bekommen den Rundgang angeboten, bestehende die Neuigkeiten
-  if (A.set.seen === T.VERSION || $('#sheet').open) return; if (A.bottles.length || A.log.length) { news(true); return; }
+  const minor = v => String(v || '').split('.').slice(0, 2).join('.'); // Fehlerbehebungen wie 3.2.1 melden sich nicht
+  if (minor(A.set.seen) === minor(T.VERSION) || $('#sheet').open) return; if (A.set.seen || A.bottles.length || A.log.length) { news(true); return; }
   const d = $('#pop'); d.innerHTML = `<div class="popin"><img class="appic big1" src="${I.svgUrl(appIcon())}" alt=""><h2>Willkommen</h2><p>Magst du dir die wichtigsten Funktionen in einer Minute zeigen lassen?</p><div class="row"><button class="btn ghost" data-act="popok">Später</button><button class="btn" data-act="tour">Rundgang starten</button></div><label class="lab2">Schon eine Sicherung? <u>Einlesen</u><input type="file" id="imp" class="vh" accept="application/json,.json"></label></div>`; d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); }; d.showModal();
 }
 function tour(i) {
@@ -766,6 +767,7 @@ async function entry() {
   if (got && (first || got.g)) { host.save({ ...(got.l ? { lang: got.l } : {}), ...(got.t ? { terms: got.t } : {}), ...(got.n ? { name: got.n } : {}), ...(got.i ? { icon: got.i } : {}) }); if (got.l) await setLang(got.l); }
   if (!G.inClaude && location.hash.includes('start=')) history.replaceState(null, '', location.pathname + location.search);
   if (A.set.lang && A.set.lang !== lang) await setLang(A.set.lang);
+  if (!A.set.lang && (A.set.setup || A.set.terms)) host.save({ lang }); // schon eingerichtet: nicht nochmals fragen
   render(); const terms = A.set.terms === T.FASSUNG, list = [...(A.set.lang ? [] : ['sprache']), ...(terms ? [] : ['recht']), ...(!app && (first || got?.g) ? ['wahl', 'icon', 'laden', 'fertig'] : [])];
   if (list.length) await E.run(host, list, got?.g === 'laden' && terms ? 'laden' : ''); else if (first) host.save({ setup: 1 });
   identity(); setTimeout(hello, 400);
