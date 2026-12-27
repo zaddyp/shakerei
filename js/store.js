@@ -1,6 +1,7 @@
 // Speicher. In claude.ai: Datenbank des Artifacts, auf allen Geräten gleich. Sonst: IndexedDB im Browser.
 // Ein Dokument pro Eintrag. Änderungen erscheinen sofort und werden bei einem Fehler zurückgenommen.
-export const COLLS = ['bottles', 'recipes', 'people', 'log', 'pantry', 'ingredients'];
+export const COLLS = ['bottles', 'recipes', 'people', 'log', 'pantry', 'ingredients', 'meta', 'sources'];
+const EXTRA = new Set(['meta', 'sources']); // fehlen sie einmal, soll das Regal trotzdem aufgehen
 
 const base = {}, pending = {}; // zuletzt gespeicherter Stand / noch nicht bestätigte Schreibvorgänge
 for (const c of COLLS) { base[c] = new Map(); pending[c] = new Map(); }
@@ -34,7 +35,7 @@ export const del = (c, id) => write(c, id, null);
 
 // ---------- IndexedDB ----------
 function idb() {
-  return new Promise((res, rej) => { const r = indexedDB.open('schnapsregal', 1); r.onupgradeneeded = () => COLLS.forEach(c => r.result.createObjectStore(c)); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return new Promise((res, rej) => { const r = indexedDB.open('schnapsregal', 2); r.onupgradeneeded = () => COLLS.forEach(c => { if (!r.result.objectStoreNames.contains(c)) r.result.createObjectStore(c); }); r.onblocked = () => rej(new Error('Schliesse die App in anderen Tabs und lade neu.')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
 async function local() {
   const db = await idb(); const tx = (c, m, f) => new Promise((res, rej) => { const t = db.transaction(c, m), q = f(t.objectStore(c)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); });
@@ -49,7 +50,7 @@ async function cloud(db) {
     db.collection(c).onSnapshot(s => {
       if (s.metadata?.fromCache && !s.docs.length) return; // leerer Zwischenspeicher heisst nicht «nichts gespeichert»
       base[c] = new Map(s.docs.map(d => [d.id, { ...d.data() }])); if (first) { first = false; res(); } else onChange();
-    }, e => { if (first) rej(e); else onError(e); });
+    }, e => { if (first && EXTRA.has(c)) { console.warn(e); res(); } else if (first) rej(e); else onError(e); });
   })));
   return { set: (c, id, v) => db.collection(c).doc(id).set(v), del: (c, id) => db.collection(c).doc(id).delete() };
 }
@@ -64,19 +65,17 @@ export async function open(change, error) {
   onChange = change; onError = error;
 }
 
-/** Etikettfoto verkleinern und ablegen; liefert die URL für das Dokument. */
-export async function savePhoto(file) {
-  const img = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  if (kind === 'local') return c.toDataURL('image/jpeg', .82);
+/** Etikettbild (Canvas, höchstens 640 px) ablegen; liefert die URL für das Dokument. */
+export async function savePhoto(canvas) {
+  if (kind === 'local') return canvas.toDataURL('image/jpeg', .85);
   if (!assets) throw new Error('Foto-Ablage nicht verfügbar');
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); return '/_blob/' + (await assets.upload(blob)).id;
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', .88)); return '/_blob/' + (await assets.upload(blob)).id;
 }
 export async function dropPhoto(url) { if (assets && String(url).startsWith('/_blob/')) try { await assets.delete(url.slice(7)); } catch (e) { console.warn(e); } }
 
-/** Datei anbieten: in claude.ai über die Download-Funktion, sonst als normaler Download. */
-export async function saveFile(name, text) {
-  const data = new Blob([text], { type: 'application/json' });
+/** Datei anbieten: in claude.ai über die Download-Funktion, sonst als normaler Download. data: Blob oder Text */
+export async function saveFile(name, data, type = 'application/json') {
+  if (!(data instanceof Blob)) data = new Blob([data], { type });
   if (kind === 'cloud') { const d = await window.claude.use('downloads'); if (!d) throw new Error('Speichern ist hier nicht möglich.'); return d.save({ filename: name, data }); }
   const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

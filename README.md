@@ -1,32 +1,41 @@
 # Schnapsregal
 
-Web-App für die eigene Schnaps-, Likör- und Bittersammlung mit Füllständen, 3D-Flaschen und Cocktailbuch. Schwester der Weinkeller-App.
+Private App für Hausbar und Cocktails. Reines HTML, CSS und JavaScript ohne Build-Schritt.
 
-- **Regal:** Flaschen als 3D-Render mit echtem Füllstand, einschenken, Stand von Hand abgleichen, Etikettfoto auf die Flasche legen.
-- **Cocktails:** klassische Rezepte, eigene Rezepte und Varianten. Zeigt pro Rezept und pro Flasche, für wie viele Drinks der Vorrat reicht.
-- **Zutaten:** Index mit Vorrat, Einkaufsliste und Hinweis, welche Zutat die meisten Cocktails möglich macht.
-- **Leute und Trinkbuch:** wer was mag, wer wann wie viel hatte. Löschen eines Eintrags gibt die Menge zurück in die Flasche.
+- **Regal**: Flaschen als 3D-Render mit Füllstand aus dem Volumen der Form, Übersicht mit Restwert, Inhalt und möglichen Cocktails
+- **Cocktails**: 44 Klassiker, eigene Rezepte und Varianten, «Reicht noch für», Lieblinge
+- **Zutaten**: Spirituosen, Liköre, Bitter und Zutaten in 3D, Einkaufsliste
+- **Trinkbuch**: Einträge aus Mixen und Einschenken, Namen freiwillig
+- **Mehr**: Icon und Name, Abzeichen, Darstellung, Excel, CSV, Sicherung, Rundgang, Anleitung, Patch Notes, Datenschutz, Lizenzen
+
+## Starten
+
+`npm start`, dann http://localhost:8080. Tests: `npm test`.
+In Claude liegen die Daten im Speicher des Artifacts, sonst in der IndexedDB des Browsers.
 
 ## Aufbau
 
-Kein Build-Schritt. `index.html` lädt ES-Module.
-
 | Datei | Inhalt |
 | --- | --- |
-| `js/data.js` | Zutatenindex, Rezepte, Flaschenvorlagen, Formen und Farben |
-| `js/logic.js` | Rechnen: passende Flaschen, Anzahl Drinks, Alkohol |
-| `js/bottle3d.js` | Flaschenprofile, Füllhöhe über das Volumen, Vorschaubilder, drehbare Ansicht |
-| `js/store.js` | Speicher: Datenbank des claude.ai-Artifacts, sonst IndexedDB im Browser |
-| `js/app.js` | Oberfläche |
-| `lib/` | three.js 0.170.0 (MIT) |
+| `js/app.js` | Oberfläche und Aktionen |
+| `js/data.js`, `js/logic.js`, `js/store.js` | Kataloge, Berechnung, Speicher |
+| `js/bottle3d.js`, `js/zutat3d.js` | 3D-Flaschen und 3D-Zutaten |
+| `js/foto.js`, `js/erkennen.js` | Umriss, Farben und Etikett aus einem Bild, Zuordnung von Handelsnamen |
+| `js/verzeichnis.js`, `js/katalog.json` | Händlerverzeichnis und Galaxus-Suche über den Claude-Connector |
+| `js/listen.js` | CSV und Excel |
+| `js/texte.js` | Neuigkeiten, Patch Notes, Rundgang, Anleitung, Rechtliches |
+| `js/abzeichen.js`, `js/symbol.js` | Abzeichen und App-Icon |
 
-Mengen sind intern in ml. Eine Flasche erfüllt auch die Oberbegriffe ihrer Zutat (Bourbon zählt als Whisky, nicht umgekehrt).
+**Bei jeder Änderung an Funktionen** in `js/texte.js` Version, Neuigkeiten, Patch Notes, Rundgang und Anleitung nachführen.
 
-## Entwickeln
+## Verzeichnis auffrischen
 
-```
-npm start   # http://localhost:8080
-npm test
-```
+1. `python3 tools/katalog.py` lädt Angaben und Produktbilder in einen Arbeitsordner ausserhalb des Repos.
+2. `node tools/formen.mjs <arbeitsordner>` misst Umriss und Farben und schreibt `js/katalog.json`.
+3. `STAND` in `js/verzeichnis.js` anpassen.
 
-Im Repository stehen keine persönlichen Daten. Neue Rezepte und Vorlagen kommen als Zeile in `js/data.js`.
+Produktbilder und Etiketten gehören nicht ins Repo, sie sind meist geschützt.
+
+## Rechte
+
+© 2026 @zaddyp, alle Rechte vorbehalten. Enthalten sind three.js (MIT) und SheetJS CE (Apache 2.0), Lizenztexte in `lib/`.

@@ -1,0 +1,82 @@
+// Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
+// Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
+export const VERSION = '2.0';
+
+/** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
+export const NEWS = [
+  { v: '2.0', ic: 'M4 20h16M4 11h16M7 11V5h2v6M12 11V4h2v7M7 20v-6h2v6', t: 'Was dein Regal wert ist', x: 'Oben im Regal siehst du Flaschen, Restwert, Inhalt und mögliche Cocktails. Tippe auf den Wert für die Aufteilung.', go: 'regal', b: 'Zum Regal' },
+  { v: '2.0', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: 'Flaschenverzeichnis mit Preisen', x: 'Beim Erfassen durchsuchst du 201 Flaschen von Mövenpick Wein, Schuler und Denner oder live das Angebot von Galaxus. Form, Farbe und Preis kommen mit.', go: 'add', b: 'Flasche suchen' },
+  { v: '2.0', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Dein Etikett auf der 3D-Flasche', x: 'Lade ein Foto oder Produktbild. Bei einem Bild mit ruhigem Hintergrund liest die App auch Umriss und Farben der Flasche.' },
+  { v: '2.0', ic: 'M12 21.500V9M12 9C8.500 8 8.500 4 12 2c3.500 2 3.500 6 0 7zM12 14.500c-4 1-6.500-1.500-6.500-5C9.500 9 12 11 12 14.500zM12 14.500c4 1 6.500-1.500 6.500-5C14.500 9 12 11 12 14.500z', t: 'Alle Zutaten in 3D', x: 'Ingwer, Basilikum, Limette und Co. stehen im Regal, aufgeteilt in Spirituosen, Liköre, Bitter und Zutaten.', go: 'zutaten', b: 'Zutaten ansehen' },
+  { v: '2.0', ic: 'M12 15a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500L17 21l-1.500-7', t: 'Abzeichen und eigenes App-Icon', x: 'Unter «Mehr» findest du 22 Abzeichen, das Icon zum Gestalten, Listen für Excel, den Rundgang und die Anleitung. Den Reiter «Leute» gibt es nicht mehr, Namen trägst du beim Mixen ein.', go: 'mehr', b: 'Zu «Mehr»' },
+];
+export const VERLAUF = [
+  { v: '2.0', d: '27. Dezember 2026', t: ['Regal-Übersicht mit Anzahl, Restwert, Inhalt und möglichen Cocktails, dazu die Aufteilung nach Gruppen', 'Verzeichnis mit 201 Flaschen samt Preis, Live-Suche bei Galaxus und eigene Listen als Verzeichnis', 'Etikett, Umriss und Farben aus einem Foto direkt auf die 3D-Flasche, Ausschnitt von Hand verschiebbar', 'Alle Zutaten in 3D, Unterreiter Spirituosen, Liköre, Bitter und Zutaten', 'Neuer Reiter «Mehr» mit Darstellung, Icon, Listen, Sicherung, Anleitung und rechtlichen Hinweisen', 'Rundgang, Neuigkeiten beim Start, Info-Knöpfe und 22 Abzeichen', 'Import und Export als Excel und CSV', 'Lieblingscocktails mit Herz', 'Der Reiter «Leute» ist weg. Namen gibst du beim Mixen frei ein, bisherige Einträge bleiben'] },
+  { v: '1.0', d: '27. Dezember 2026', t: ['Regal mit 3D-Flaschen und genauem Füllstand', '44 klassische Cocktails, eigene Rezepte und Varianten', '«Reicht noch für» pro Flasche und pro Cocktail', 'Zutatenindex mit Einkaufsliste, Trinkbuch und Sicherung'] },
+];
+
+/** Kurztexte hinter den «i»-Knöpfen */
+export const INFO = {
+  uebersicht: 'Der Wert rechnet mit dem Rest in der Flasche: Kaufpreis mal Füllstand. Flaschen ohne Preis zählen nicht mit. Tippe auf eine Kachel für mehr.',
+  regal: 'Tippe eine Flasche an, um einzuschenken, den Stand zu setzen oder zu sehen, wofür sie noch reicht. Die Füllhöhe ist aus der Flaschenform berechnet.',
+  cocktails: 'Die Zahl rechts sagt, wie viele Drinks dein Vorrat noch hergibt. Fehlt etwas, steht dort, was. Mit dem Herz merkst du dir Lieblinge.',
+  zutaten: 'Farbig heisst vorhanden, blass heisst fehlt. Flaschen kommen automatisch aus dem Regal. Bei allem anderen tippst du auf das Zeichen oben rechts, sobald du es zu Hause hast.',
+  naechstes: 'Hier steht, welche einzelne Zutat am meisten zusätzliche Cocktails möglich macht.',
+  trinkbuch: 'Jeder Eintrag zieht die Menge aus der Flasche ab. Löschst du ihn, kommt sie zurück. Die Gramm Alkohol sind aus Menge und Volumenprozent geschätzt.',
+  einschenken: 'Zieht die Menge aus der Flasche ab und schreibt einen Eintrag ins Trinkbuch. Direkt danach lässt sich das rückgängig machen.',
+  stand: 'Zum Abgleichen mit der echten Flasche. Das wird nicht als getrunken gezählt.',
+  reicht: 'Gerechnet mit dieser Flasche und allen anderen Zutaten, die du hast. Steht «Begrenzt durch», geht etwas anderes zuerst aus.',
+  mixen: 'Die App nimmt offene Flaschen zuerst. Bei mehreren passenden kannst du unter der Zutat eine bestimmte wählen.',
+  wer: 'Freiwillig. Mehrere Namen trennst du mit einem Komma, die Drinks werden gleichmässig aufgeteilt. Frühere Namen erscheinen als Vorschlag.',
+  suche: 'Durchsucht die Vorlagen, das Händlerverzeichnis und deine eigenen Listen. Übernommen werden Name, Grösse, Volumenprozent, Preis, Form und Farben. Steht «ca.» beim Alkohol, ist es ein üblicher Richtwert, prüfe ihn auf dem Etikett.',
+  etikett: 'Am besten klappt ein Produktbild mit einfarbigem Hintergrund und einer einzelnen, geraden Flasche. Dann übernimmt die App auch Umriss und Farben. Bei anderen Fotos ziehst du den Rahmen selbst um das Etikett. Verarbeitet wird das Bild auf deinem Gerät, gespeichert wird nur der Ausschnitt.',
+  zaehlt: 'Bestimmt, in welchen Rezepten die Flasche passt. Ein Bourbon zählt auch als Whisky, umgekehrt nicht.',
+  darstellung: 'Automatisch folgt dem Gerät. Die Wahl gilt auf allen deinen Geräten.',
+  icon: 'Das Icon erscheint hier in der App. Auf dem Home-Bildschirm zeigt eine App innerhalb von Claude immer das Symbol von Claude. Du kannst dein Icon als Bild speichern und zum Beispiel in einem Kurzbefehl verwenden.',
+  sicherung: 'Die Sicherung enthält alles ausser den Etikettbildern und ist zum Zurückspielen gedacht. Einträge mit gleicher Kennung werden überschrieben, alle anderen bleiben.',
+  export: 'Excel enthält drei Blätter: Flaschen, eigene Rezepte und Trinkbuch. CSV enthält die Flaschen und öffnet sich in jedem Tabellenprogramm.',
+  import: 'Nötig ist eine Kopfzeile mit «Name» und einer weiteren Spalte wie Zutat, Grösse, Preis oder Alkohol. Vor dem Übernehmen siehst du, was erkannt wurde. Eine Händlerliste kannst du auch nur als Verzeichnis ablegen, dann steht sie bei der Flaschensuche bereit.',
+  abzeichen: 'Abzeichen gibt es fürs Sammeln, Mixen und Ausprobieren. Beispielflaschen zählen nicht. Einige sind geheim.',
+};
+
+/** Rundgang: Reiter, hervorgehobenes Element, Titel, Text */
+export const TOUR = [
+  ['regal', '', 'Willkommen', 'In einer Minute kennst du die wichtigsten Funktionen. Du kannst jederzeit abbrechen und den Rundgang unter «Mehr» neu starten.'],
+  ['regal', '.tiles', 'Dein Regal auf einen Blick', 'Anzahl Flaschen, Restwert, Inhalt und wie viele Cocktails gerade möglich sind. Antippen zeigt mehr.'],
+  ['regal', '.shelf', 'Flaschen mit echtem Füllstand', 'Tippe auf eine Flasche, um sie zu drehen, einzuschenken oder zu sehen, wofür sie noch reicht.'],
+  ['regal', '#fab', 'Flasche erfassen', 'Suche im Händlerverzeichnis oder bei Galaxus. Mit einem Foto kommt das Originaletikett auf die Flasche.'],
+  ['cocktails', '#body .chips', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
+  ['zutaten', '.seg', 'Zutaten in vier Fächern', 'Spirituosen, Liköre und Bitter kommen aus deinem Regal. Frisches, Säfte und Sirup markierst du selbst als vorhanden.'],
+  ['trinkbuch', '#body', 'Wer hatte was?', 'Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen.'],
+  ['mehr', '#body .list', 'Alles Weitere', 'Abzeichen, eigenes Icon, Excel-Listen, Sicherung, Anleitung und Patch Notes. Die kleinen «i» erklären jede Funktion an Ort und Stelle.'],
+];
+
+export const ANLEITUNG = [
+  ['Flaschen erfassen', ['Tippe im Regal auf das Plus und such den Namen. Vorschläge kommen aus den Vorlagen, dem Händlerverzeichnis und deinen Listen.', 'Mit «Bei Galaxus suchen» fragst du das aktuelle Angebot samt Preis ab. Dafür muss der Galaxus-Connector in Claude verbunden sein, beim ersten Mal fragt Claude nach deiner Erlaubnis.', 'Alles lässt sich vor dem Speichern anpassen, auch Form, Farben und Preis.']],
+  ['Originaletikett übernehmen', ['Öffne die Produktseite des Händlers, sichere das Bild auf deinem Gerät und wähle es bei «Bild oder Foto». Ein eigenes Foto geht ebenso.', 'Die App liest aus einem Produktbild Umriss, Glas, Inhalt, Verschluss und Etikett. Den Ausschnitt verschiebst du an den Ecken.', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.']],
+  ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein und tippst auf «Mixen und eintragen». Die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.']],
+  ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.']],
+  ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.']],
+  ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese öffnest du oben im Reiter «Zutaten».']],
+  ['Wert des Regals', ['Gerechnet wird Kaufpreis mal Füllstand. Trag fehlende Preise in der Flasche nach, dort hilft auch die Suche bei Galaxus.']],
+  ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
+];
+
+export const DATENSCHUTZ = cloud => [
+  cloud ? 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen im Speicher dieser App in deinem Claude-Konto. Sie sind privat, solange du die App nicht teilst.' : 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen nur in diesem Browser auf diesem Gerät.',
+  'Es gibt keine Werbung, keine Statistik und keine Weitergabe an Dritte durch diese App.',
+  'Fotos werden auf deinem Gerät ausgewertet. Gespeichert wird nur der zugeschnittene Ausschnitt des Etiketts.',
+  'Bei der Suche bei Galaxus geht dein Suchbegriff über den Claude-Connector an Galaxus. Das passiert nur, wenn du auf den Knopf tippst.',
+  'Trägst du Namen von Gästen ein, sag es ihnen am besten. Du kannst Einträge jederzeit löschen.',
+  'Teilst du die App oder eine Sicherung, sehen andere auch das Trinkbuch.',
+];
+export const RECHT = {
+  haftung: ['Haftung', ['Mengen, Alkoholgehalt, Preise und Werte sind Richtwerte ohne Gewähr. Massgebend sind Etikett und Händler.', 'Die Angabe in Gramm Alkohol ist eine Schätzung. Sie sagt nichts über Fahrtüchtigkeit oder Gesundheit aus. Wer trinkt, fährt nicht.', 'Achte bei Gästen auf Allergien, etwa bei Eiweiss, Nüssen oder Milch. Spirituosen sind ab 18 Jahren.']],
+  nutzung: ['Copyright und Nutzung', ['© 2026 @zaddyp. Alle Rechte an Programm, Gestaltung, Zeichnungen und eigenen Texten vorbehalten.', 'Die App ist für den privaten, nicht kommerziellen Gebrauch gedacht. Jede andere Nutzung braucht das Einverständnis von @zaddyp.']],
+  marken: ['Marken und Etiketten', ['Marken- und Produktnamen gehören ihren Inhabern und stehen hier nur zur Beschreibung. Es besteht keine Verbindung zu Herstellern oder Händlern.', 'Etiketten und Produktfotos sind meist urheberrechtlich geschützt. Die App liefert deshalb keine mit. Im Verzeichnis stehen nur Angaben und gemessene Umrisse und Farben.', 'Bilder, die du selbst lädst, sind für deinen privaten Gebrauch. Gib sie nicht öffentlich weiter, auch nicht über eine geteilte App.']],
+};
+export const LIZENZEN = [
+  ['three.js 0.170', 'MIT-Lizenz, © 2010–2024 three.js authors. 3D-Darstellung.', 'https://github.com/mrdoob/three.js/blob/dev/LICENSE'],
+  ['SheetJS Community Edition 0.20.3', 'Apache-Lizenz 2.0, © 2012–heute SheetJS LLC. Lesen und Schreiben von Excel-Dateien.', 'https://docs.sheetjs.com/docs/miscellany/license/'],
+];
+export const QUELLEN = 'Name, Preis, Grösse, Alkoholgehalt und Herkunft im Verzeichnis stammen von den öffentlichen Seiten von Mövenpick Wein, Schuler und Denner, Stand ';

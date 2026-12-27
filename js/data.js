@@ -17,13 +17,13 @@ const ING = [
   ['scotch-islay', 'Islay-Scotch (rauchig)', 'spirit', 'scotch'], ['irish', 'Irish Whiskey', 'spirit', 'whisky'], ['whisky-jp', 'Japanischer Whisky', 'spirit', 'whisky'], ['tennessee', 'Tennessee Whiskey', 'spirit', 'whisky'],
   ['tequila', 'Tequila', 'spirit'], ['tequila-reposado', 'Tequila Reposado', 'spirit', 'tequila'], ['mezcal', 'Mezcal', 'spirit'],
   ['brandy', 'Weinbrand', 'spirit'], ['cognac', 'Cognac', 'spirit', 'brandy'], ['calvados', 'Calvados', 'spirit'], ['pisco', 'Pisco', 'spirit'],
-  ['grappa', 'Grappa', 'spirit'], ['kirsch', 'Kirsch', 'spirit'], ['williams', 'Williams', 'spirit'], ['obstbrand', 'Obstbrand', 'spirit'], ['absinthe', 'Absinth', 'spirit'], ['aquavit', 'Aquavit', 'spirit'],
+  ['grappa', 'Grappa', 'spirit'], ['kirsch', 'Kirsch', 'spirit'], ['williams', 'Williams', 'spirit'], ['obstbrand', 'Obstbrand', 'spirit'], ['absinthe', 'Absinth', 'spirit'], ['pastis', 'Pastis', 'spirit'], ['armagnac', 'Armagnac', 'spirit', 'brandy'], ['rum-spiced', 'Spiced Rum', 'spirit', 'rum'], ['aquavit', 'Aquavit', 'spirit'],
   ['triple-sec', 'Triple Sec / Orangenlikör', 'liqueur'], ['cointreau', 'Cointreau', 'liqueur', 'triple-sec'], ['curacao', 'Orange Curaçao', 'liqueur', 'triple-sec'],
   ['maraschino', 'Maraschino', 'liqueur'], ['violette', 'Crème de Violette', 'liqueur'], ['elderflower', 'Holunderblütenlikör', 'liqueur'],
   ['chartreuse-green', 'Chartreuse verte', 'liqueur'], ['chartreuse-yellow', 'Chartreuse jaune', 'liqueur'], ['benedictine', 'Bénédictine', 'liqueur'], ['drambuie', 'Drambuie', 'liqueur'],
   ['coffee-liqueur', 'Kaffeelikör', 'liqueur'], ['amaretto', 'Amaretto', 'liqueur'], ['cream-liqueur', 'Rahmlikör', 'liqueur'], ['limoncello', 'Limoncello', 'liqueur'], ['cassis', 'Crème de Cassis', 'liqueur'],
-  ['cacao', 'Crème de Cacao', 'liqueur'], ['mint-liqueur', 'Crème de Menthe', 'liqueur'], ['peach', 'Pfirsichlikör', 'liqueur'], ['sambuca', 'Sambuca', 'liqueur'], ['herbal', 'Kräuterlikör', 'liqueur'],
-  ['campari', 'Campari', 'bitter'], ['aperol', 'Aperol', 'bitter'], ['amaro', 'Amaro', 'bitter'], ['amaro-nonino', 'Amaro Nonino', 'bitter', 'amaro'], ['cynar', 'Cynar', 'bitter', 'amaro'], ['fernet', 'Fernet', 'bitter', 'amaro'],
+  ['cacao', 'Crème de Cacao', 'liqueur'], ['mint-liqueur', 'Crème de Menthe', 'liqueur'], ['peach', 'Pfirsichlikör', 'liqueur'], ['sambuca', 'Sambuca', 'liqueur'], ['passionfruit', 'Passionsfruchtlikör', 'liqueur'], ['nut', 'Nusslikör', 'liqueur'], ['liqueur-other', 'Anderer Likör', 'liqueur'], ['herbal', 'Kräuterlikör', 'liqueur'],
+  ['campari', 'Campari', 'bitter'], ['aperol', 'Aperol', 'bitter'], ['aperitivo', 'Anderer Aperitif', 'bitter'], ['amaro', 'Amaro', 'bitter'], ['amaro-nonino', 'Amaro Nonino', 'bitter', 'amaro'], ['cynar', 'Cynar', 'bitter', 'amaro'], ['fernet', 'Fernet', 'bitter', 'amaro'],
   ['angostura', 'Angostura Bitters', 'bitter'], ['orange-bitters', 'Orange Bitters', 'bitter'], ['peychauds', 'Peychaud’s Bitters', 'bitter'],
   ['vermouth-red', 'Roter Wermut', 'wine'], ['vermouth-dry', 'Trockener Wermut', 'wine'], ['vermouth-white', 'Weisser Wermut (bianco)', 'wine'], ['lillet', 'Lillet Blanc', 'wine'], ['prosecco', 'Prosecco', 'wine'], ['champagne', 'Champagner', 'wine'],
   ['soda', 'Sodawasser', 'mixer'], ['tonic', 'Tonic Water', 'mixer'], ['ginger-beer', 'Ginger Beer', 'mixer'], ['cola', 'Cola', 'mixer'], ['grapefruit-soda', 'Grapefruit-Limonade', 'mixer'],
@@ -122,7 +122,9 @@ const T = [
   ['Martini Rosso', 'vermouth-red', 14.4, 750, 'wine', G, DK, '#f3efe6', '#b3222b'], ['Carpano Antica Formula', 'vermouth-red', 16.5, 1000, 'wine', G, DK, '#f0e2c0', '#1b1d22'], ['Noilly Prat Original Dry', 'vermouth-dry', 18, 750, 'wine', G, '#f0dc9c', '#e5ecd2', '#2f6b45'], ['Lillet Blanc', 'lillet', 17, 750, 'wine', C, '#f0dc9c', '#f3efe0', '#c0a060'],
   ['Angostura Bitters', 'angostura', 44.7, 200, 'bitters', B, DK, '#f4efdf', '#e8c52a'], ['Peychaud’s Bitters', 'peychauds', 35, 148, 'bitters', C, '#c4161c', '#f3e8cf', '#1b1d22'], ['Orange Bitters', 'orange-bitters', 28, 148, 'bitters', B, AU, '#f0b765', '#1b1d22'],
 ];
-export const TEMPLATES = T.map(([name, ing, abv, size, shape, glass, liquid, label, cap]) => ({ name, ing, abv, size, shape, glass, liquid, label, cap }));
+// Preise in CHF bei Galaxus, abgefragt am 27.12.2026. Vorlagen ohne Preis bekommen keinen erfundenen.
+const PRICE = { 'Tanqueray London Dry': 25.5, 'Bulleit Bourbon': 46, 'Havana Club 3 Años': 24, 'Cointreau': 29.9, 'Angostura Bitters': 18, 'Appenzeller Alpenbitter': 37.4, 'Laphroaig 10': 56.7, 'Campari': 22 };
+export const TEMPLATES = T.map(([name, ing, abv, size, shape, glass, liquid, label, cap]) => ({ name, ing, abv, size, shape, glass, liquid, label, cap, ...(PRICE[name] ? { price: PRICE[name] } : {}) }));
 
 // Nur auf ausdrücklichen Tipp geladen, immer als Beispiel markiert und gesammelt entfernbar.
 export const DEMO = [['Tanqueray London Dry', 420], ['Campari', 210], ['Martini Rosso', 540], ['Bulleit Bourbon', 610], ['Havana Club 3 Años', 130], ['Cointreau', 350], ['Angostura Bitters', 160], ['Appenzeller Alpenbitter', 480], ['Laphroaig 10', 560], ['Chartreuse verte', 300]];
