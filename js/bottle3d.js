@@ -2,6 +2,13 @@
 // Die Füllhöhe wird über das Volumen des Profils berechnet, nicht linear über die Höhe.
 import * as THREE from '../lib/three.module.min.js';
 import { buildZutat, hasModel, bottled } from './zutat3d.js';
+import { glassMat, liquidMat, lum } from './material.js';
+import { buildDrink } from './drink3d.js';
+import { buildTool } from './geraete3d.js';
+
+// Eigene Modelle neben den Flaschen: Drink und Glas, Werkzeug, Zutat
+const solid = b => !!(b.drink || b.tool || (b.zutat && hasModel(b.zutat)));
+const model = b => b.drink ? buildDrink(b.drink) : b.tool ? buildTool(b.tool) : buildZutat(b.zutat);
 
 // pts: [Radius, Höhe, Rundung]; n: 2 = rund, grösser = eckiger; d: Tiefe im Verhältnis zur Breite
 // label: [von, bis, halber Winkel in Grad]; cap: [Radius, Höhe]; full: Füllhöhe einer vollen Flasche
@@ -90,28 +97,6 @@ function labelGeo(sh, sine) {
   const w = sh.point(sh.at((a + b) / 2), 0, A)[0] * 2 * (sh.def.n > 4 || sine ? 1 : 1.15); return { g, ratio: w / (b - a) };
 }
 
-const VERT = 'varying vec3 n,v;varying float y;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;y=position.y;gl_Position=projectionMatrix*p;}';
-const blend = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
-const srgb = c => { const k = new THREE.Color(c); k.convertLinearToSRGB(); return k; };
-const lum = c => { const k = srgb(c); return .3 * k.r + .59 * k.g + .11 * k.b; };
-function glassMat(color, back) {
-  const l = lum(color), clear = l > .75;
-  return new THREE.ShaderMaterial({ ...blend, side: back ? THREE.BackSide : THREE.FrontSide,
-    uniforms: { c: { value: srgb(color) }, a: { value: back ? (clear ? .1 : .5) : (clear ? .06 : l < .2 ? .5 : .34) }, hl: { value: back ? .12 : 1 } }, vertexShader: VERT,
-    fragmentShader: `varying vec3 n,v;varying float y;uniform vec3 c;uniform float a,hl;
-      float box(float x,float a,float b){return smoothstep(a,a+.07,x)*(1.-smoothstep(b-.07,b,x));}
-      void main(){vec3 N=normalize(n),V=normalize(v);if(!gl_FrontFacing)N=-N;float f=pow(1.-abs(dot(N,V)),2.2);vec3 R=reflect(-V,N);
-      float s=box(R.x,-.96,-.7)*box(R.y,-.6,.62)*.62+box(R.x,.74,.9)*box(R.y,-.6,.55)*.3;s=s*hl;
-      float al=clamp(a+f*.62,0.,.94);vec3 k=mix(c,c*.42,f);gl_FragColor=vec4(k*al+vec3(s),clamp(al+s,0.,1.));}` });
-}
-function liquidMat(color) {
-  const k = new THREE.Color(color), h = {}; k.getHSL(h, THREE.SRGBColorSpace); const water = h.l > .85 && h.s < .35;
-  return new THREE.ShaderMaterial({ ...blend, side: THREE.FrontSide, uniforms: { c: { value: srgb(color) }, a: { value: water ? .34 : .93 } }, vertexShader: VERT,
-    fragmentShader: `varying vec3 n,v;varying float y;uniform vec3 c;uniform float a;
-      void main(){vec3 N=normalize(n),V=normalize(v);float d=abs(dot(N,V));vec3 k=mix(c*.5,c*1.12,smoothstep(0.,.9,d));k+=c*.22*smoothstep(.7,0.,y);
-      float top=smoothstep(.8,.98,N.y);k=mix(k,min(c*1.25+.14,1.),top);float al=mix(min(a+.25,.96),a,smoothstep(.0,.6,d));al=mix(al,min(1.,a+.3),top);gl_FragColor=vec4(clamp(k,0.,1.)*al,al);}` });
-}
-
 function drawLabel(b, ratio, photo) {
   const W = 512, H = Math.round(clamp(W / ratio, 256, 900)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   if (photo) { const k = Math.max(W / photo.width, H / photo.height); x.drawImage(photo, (W - photo.width * k) / 2, (H - photo.height * k) / 2, photo.width * k, photo.height * k); return c; }
@@ -163,13 +148,13 @@ function renderer(canvas) { const r = new THREE.WebGLRenderer({ canvas, alpha: t
 const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="6" r="3" fill="#8fb59c"/></svg>');
 let T3 = null, failed = false; const cache = new Map(), queue = []; let busy = false;
 const TW = 176, TH = Math.round(TW * VIEW_H / (HALF_W * 2));
-const keyOf = b => JSON.stringify([b.zutat, b.shape, b.form, b.cut, b.glass, b.liquid, b.label, b.cap, b.name, b.abv, b.size, b.photo, Math.round(clamp((b.ml ?? 0) / (b.size || 700), 0, 1) * 200)]);
+const keyOf = b => JSON.stringify([b.drink, b.tool, b.zutat, b.shape, b.form, b.cut, b.glass, b.liquid, b.label, b.cap, b.name, b.abv, b.size, b.photo, Math.round(clamp((b.ml ?? 0) / (b.size || 700), 0, 1) * 200)]);
 const ZW = 200, zview = g => Math.max(1.35, g.userData.h + .5, g.userData.w * 1.12);
 function draw(b, photo) {
   if (!failed && !T3) try { const r = renderer(); r.setSize(TW, TH, false); T3 = { r, ...world() }; frame(T3.cam, TW, TH, VIEW_H); } catch (e) { failed = true; console.warn('WebGL nicht verfügbar', e); }
-  if (failed) return b.zutat && hasModel(b.zutat) ? BLANK : flat(b);
-  const z = b.zutat && hasModel(b.zutat), g = z ? buildZutat(b.zutat) : build(b, photo), sq = z; g.rotation.y = z ? .25 : -.16; T3.s.add(g);
-  try { const w = sq ? ZW : TW, h = sq ? ZW : TH; T3.r.setSize(w, h, false); frame(T3.cam, w, h, z ? zview(g) : VIEW_H, z ? .3 : .075, z ? .24 : .1); T3.r.render(T3.s, T3.cam); return T3.r.domElement.toDataURL('image/png'); } catch (e) { console.warn(e); return b.zutat && hasModel(b.zutat) ? BLANK : flat(b); } finally { T3.s.remove(g); g.userData.dispose(); }
+  if (failed) return solid(b) ? BLANK : flat(b);
+  const z = solid(b), g = z ? model(b) : build(b, photo), sq = z; g.rotation.y = z ? .25 : -.16; T3.s.add(g);
+  try { const w = sq ? ZW : TW, h = sq ? ZW : TH; T3.r.setSize(w, h, false); frame(T3.cam, w, h, z ? zview(g) : VIEW_H, z ? .3 : .075, z ? .24 : .1); T3.r.render(T3.s, T3.cam); return T3.r.domElement.toDataURL('image/png'); } catch (e) { console.warn(e); return solid(b) ? BLANK : flat(b); } finally { T3.s.remove(g); g.userData.dispose(); }
 }
 /** Bild einer Zutat: eigenes Modell, sonst eine neutrale Flasche mit dem Namen der Zutat. */
 export function zutatLook(i, liquid, shapeOf) {
@@ -206,11 +191,11 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Stage {
   /** el: Behälter mit Position relativ. onScale(f => px): wird nach jeder Grössenänderung aufgerufen. */
   constructor(el, b, onScale) {
-    this.el = el; this.b = { ...b }; this.onScale = onScale; this.z = !!b.zutat && hasModel(b.zutat); this.f = this.to = clamp((b.ml ?? 1) / (b.size || 1), 0, 1); this.rot = calm() ? -.16 : -1.1; this.vel = 0; this.aim = -.16; this.raf = 0; this.dead = false;
+    this.el = el; this.b = { ...b }; this.onScale = onScale; this.z = solid(b); this.f = this.to = clamp((b.ml ?? 1) / (b.size || 1), 0, 1); this.rot = calm() ? -.16 : -1.1; this.vel = 0; this.aim = -.16; this.raf = 0; this.dead = false;
     this.viewH = this.z ? 1.9 : shape(b).top + shape(b).def.cap[1] + .18;
     const cv = this.cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `3D-Ansicht ${b.name}`); el.prepend(cv);
     try { this.r = renderer(cv); } catch { cv.remove(); this.img = new Image(); this.img.alt = b.name; this.img.src = this.z ? BLANK : flat(b); el.prepend(this.img); }
-    if (this.r) { Object.assign(this, world()); this.g = this.z ? buildZutat(b.zutat) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
+    if (this.r) { Object.assign(this, world()); this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.drag();
   }
   y(f) { const h = this.el.clientHeight, y = levelY(this.b, f); if (!this.r) return h * (1 - (y + .1) / VIEW_H); const p = new THREE.Vector3(0, y, 0).project(this.cam); return (1 - p.y) / 2 * h; }

@@ -1,9 +1,13 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '2.4';
+export const VERSION = '2.5';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '2.5', ic: 'M4 5h16l-8 8zM12 13v7M8 20h8', t: 'Jeder Drink in 3D', x: 'Jeder Cocktail hat jetzt ein eigenes Bild mit Glas, Farbe, Eis und Garnitur. Dazu ein Beschrieb und die Zubereitung Schritt für Schritt. Eigene Rezepte bekommen ihr Bild automatisch.', go: 'cocktails', b: 'Zu den Cocktails' },
+  { v: '2.5', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Wissensbasis', x: 'Schlag nach, was hinter Spirituosen, Bitters und Zutaten steckt, wie Techniken gehen und wofür welches Werkzeug da ist. Du findest sie unter «Mehr».', go: 'mehr', b: 'Zu «Mehr»' },
+  { v: '2.5', ic: 'M6 3h12l-4 9 3 9H7l3-9z', t: 'Messbecher-Finder', x: 'Dein Messbecher ist nicht angeschrieben? Wäge oder miss ihn aus, die App nennt die passende Grösse. Danach steht in jedem Rezept, wie du die Menge damit abmisst.', go: 'mehr', b: 'Zu «Mehr»' },
+  { v: '2.5', ic: 'M3 4h3l2.5 11h9L20 8H7M10 20h.01M17 20h.01', t: 'Einkauf und Trinkbuch an einem Ort', x: 'Der Reiter heisst jetzt «Barbuch». Oben steht deine Einkaufsliste, auch mit freien Einträgen, darunter das Trinkbuch.', go: 'trinkbuch', b: 'Zum Barbuch' },
   { v: '2.4', ic: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5', t: '631 Flaschen im Verzeichnis', x: 'Neu mit dabei sind bekannte Marken wie Chivas Regal, Campari, Jim Beam, Jameson, Baileys und Cointreau, mit Preis und eigener 3D-Form. Deine private Bilddatei kann damit bis zu 513 Originalbilder enthalten.', go: 'add', b: 'Flasche suchen' },
   { v: '2.3', ic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', t: 'Private Bilddatei', x: 'Lies deine Originalbilder als ZIP ein. Die App ordnet sie den Flaschen zu und legt Etikett und Form auf das 3D-Render. Ohne Datei bleiben die Standardbilder.', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '2.2', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Originalbild direkt vom Händler', x: 'Bei Flaschen aus dem Verzeichnis öffnest du das Originalbild mit einem Tipp, kopierst es und fügst es in der App ein. Du findest es in der Flasche unter «Originaletikett».' },
@@ -14,13 +18,15 @@ export const NEWS = [
   { v: '2.0', ic: 'M12 21.500V9M12 9C8.500 8 8.500 4 12 2c3.500 2 3.500 6 0 7zM12 14.500c-4 1-6.500-1.500-6.500-5C9.500 9 12 11 12 14.500zM12 14.500c4 1 6.500-1.500 6.500-5C14.500 9 12 11 12 14.500z', t: 'Alle Zutaten in 3D', x: 'Ingwer, Basilikum, Limette und Co. stehen im Regal, aufgeteilt in Spirituosen, Liköre, Bitter und Zutaten.', go: 'zutaten', b: 'Zutaten ansehen' },
   { v: '2.0', ic: 'M12 15a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500L17 21l-1.500-7', t: 'Abzeichen und eigenes App-Icon', x: 'Unter «Mehr» findest du 22 Abzeichen, das Icon zum Gestalten, Listen für Excel, den Rundgang und die Anleitung. Den Reiter «Leute» gibt es nicht mehr, Namen trägst du beim Mixen ein.', go: 'mehr', b: 'Zu «Mehr»' },
 ];
+/** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
-  { v: '2.4', d: '27. Dezember 2026', t: ['Verzeichnis von 201 auf 631 Flaschen erweitert, neu mit Manor und Otto’s', '«Private Bilddatei erstellen» holt auch die Bilder der neuen Flaschen'] },
-  { v: '2.3', d: '27. Dezember 2026', t: ['Private Bilddatei: Originalbilder als ZIP oder einzeln einlesen, automatisch den Flaschen zugeordnet', 'Beim Erfassen aus dem Verzeichnis kommt das passende Originalbild gleich mit'] },
-  { v: '2.2', d: '27. Dezember 2026', t: ['Originalbild beim Händler öffnen, kopieren und auf die 3D-Flasche einfügen', 'Knopf «Originaletikett» direkt in der Flasche'] },
-  { v: '2.1', d: '27. Dezember 2026', t: ['Neuer Name: Shakerei', 'Neuigkeiten zeigen alles, was seit deinem letzten Besuch dazugekommen ist', 'Sicherungen aus Schnapsregal lassen sich weiterhin einlesen'] },
-  { v: '2.0', d: '27. Dezember 2026', t: ['Regal-Übersicht mit Anzahl, Restwert, Inhalt und möglichen Cocktails, dazu die Aufteilung nach Gruppen', 'Verzeichnis mit 201 Flaschen samt Preis, Live-Suche bei Galaxus und eigene Listen als Verzeichnis', 'Etikett, Umriss und Farben aus einem Foto direkt auf die 3D-Flasche, Ausschnitt von Hand verschiebbar', 'Alle Zutaten in 3D, Unterreiter Spirituosen, Liköre, Bitter und Zutaten', 'Neuer Reiter «Mehr» mit Darstellung, Icon, Listen, Sicherung, Anleitung und rechtlichen Hinweisen', 'Rundgang, Neuigkeiten beim Start, Info-Knöpfe und 22 Abzeichen', 'Import und Export als Excel und CSV', 'Lieblingscocktails mit Herz', 'Der Reiter «Leute» ist weg. Namen gibst du beim Mixen frei ein, bisherige Einträge bleiben'] },
-  { v: '1.0', d: '27. Dezember 2026', t: ['Regal mit 3D-Flaschen und genauem Füllstand', '44 klassische Cocktails, eigene Rezepte und Varianten', '«Reicht noch für» pro Flasche und pro Cocktail', 'Zutatenindex mit Einkaufsliste, Trinkbuch und Sicherung'] },
+  { v: '2.5', d: '27. Dezember 2026', t: ['3D-Bild, Beschrieb und Schritt-für-Schritt-Anleitung zu jedem Drink', 'Wissensbasis', 'Messbecher-Finder', 'Einkaufsliste und Trinkbuch neu im Reiter «Barbuch»', 'Design- und Stilanpassungen'] },
+  { v: '2.4', d: '27. Dezember 2026', t: ['Flaschenverzeichnis erweitert'] },
+  { v: '2.3', d: '27. Dezember 2026', t: ['Private Bilddatei'] },
+  { v: '2.2', d: '27. Dezember 2026', t: ['Originalbild vom Händler übernehmen'] },
+  { v: '2.1', d: '27. Dezember 2026', t: ['Neuer Name: Shakerei'] },
+  { v: '2.0', d: '27. Dezember 2026', t: ['Regalwert und Übersicht', 'Flaschenverzeichnis und Suche bei Galaxus', 'Originaletikett auf der 3D-Flasche', 'Zutaten in 3D', 'Listen als Excel und CSV, Sicherung', 'Abzeichen, Rundgang und Anleitung', 'Reiter «Mehr» statt «Leute»', 'Design- und Stilanpassungen'] },
+  { v: '1.0', d: '27. Dezember 2026', t: ['Erste Version mit Regal, Cocktails, Zutaten und Trinkbuch'] },
 ];
 
 /** Kurztexte hinter den «i»-Knöpfen */
@@ -32,6 +38,9 @@ export const INFO = {
   zutaten: 'Farbig heisst vorhanden, blass heisst fehlt. Flaschen kommen automatisch aus dem Regal. Bei allem anderen tippst du auf das Zeichen oben rechts, sobald du es zu Hause hast.',
   naechstes: 'Hier steht, welche einzelne Zutat am meisten zusätzliche Cocktails möglich macht.',
   trinkbuch: 'Jeder Eintrag zieht die Menge aus der Flasche ab. Löschst du ihn, kommt sie zurück. Die Gramm Alkohol sind aus Menge und Volumenprozent geschätzt.',
+  einkauf: 'Tippe auf den Kreis, sobald etwas gekauft ist. Zutaten gelten danach als vorhanden, Flaschen erfasst du im Regal. Freie Einträge wie «Servietten» gehen auch.',
+  wissen: 'Eigene Texte zum Nachschlagen. Herkunftsgeschichten sind oft Überlieferung. Alkoholgehalt, Haltbarkeit und Allergene stehen verbindlich auf der Flasche.',
+  jigger: 'Fülle den Becher beim Messen immer bis zum Rand, so ist er gedacht. Üblich sind Doppelbecher mit 4 und 2, 3 und 1.5 oder 5 und 2.5 cl. Die App vergleicht beide Becher miteinander, das ist zuverlässiger als einer allein.',
   einschenken: 'Zieht die Menge aus der Flasche ab und schreibt einen Eintrag ins Trinkbuch. Direkt danach lässt sich das rückgängig machen.',
   stand: 'Zum Abgleichen mit der echten Flasche. Das wird nicht als getrunken gezählt.',
   reicht: 'Gerechnet mit dieser Flasche und allen anderen Zutaten, die du hast. Steht «Begrenzt durch», geht etwas anderes zuerst aus.',
@@ -54,10 +63,10 @@ export const TOUR = [
   ['regal', '.tiles', 'Dein Regal auf einen Blick', 'Anzahl Flaschen, Restwert, Inhalt und wie viele Cocktails gerade möglich sind. Antippen zeigt mehr.'],
   ['regal', '.shelf', 'Flaschen mit echtem Füllstand', 'Tippe auf eine Flasche, um sie zu drehen, einzuschenken oder zu sehen, wofür sie noch reicht.'],
   ['regal', '#fab', 'Flasche erfassen', 'Suche im Händlerverzeichnis oder bei Galaxus. Mit einem Foto kommt das Originaletikett auf die Flasche.'],
-  ['cocktails', '#body .chips', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
+  ['cocktails', '#body .chips', 'Was kannst du mixen?', '«Jetzt möglich» zeigt alles, wofür dein Vorrat reicht. Jeder Drink hat Bild, Beschrieb und Schritte. Aus jedem Klassiker machst du mit «Eigene Variante» dein eigenes Rezept.'],
   ['zutaten', '.seg', 'Zutaten in vier Fächern', 'Spirituosen, Liköre und Bitter kommen aus deinem Regal. Frisches, Säfte und Sirup markierst du selbst als vorhanden.'],
-  ['trinkbuch', '#body', 'Wer hatte was?', 'Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen.'],
-  ['mehr', '#body .list', 'Alles Weitere', 'Abzeichen, eigenes Icon, Excel-Listen, Sicherung, Anleitung und Patch Notes. Die kleinen «i» erklären jede Funktion an Ort und Stelle.'],
+  ['trinkbuch', '#body', 'Barbuch: Einkauf und Drinks', 'Oben die Einkaufsliste, darunter das Trinkbuch. Beim Mixen und Einschenken entsteht automatisch ein Eintrag, auf Wunsch mit Namen.'],
+  ['mehr', '#body .list', 'Alles Weitere', 'Wissensbasis, Messbecher-Finder, Abzeichen, Excel-Listen, Sicherung und Anleitung. Die kleinen «i» erklären jede Funktion an Ort und Stelle.'],
 ];
 
 export const ANLEITUNG = [
@@ -66,8 +75,9 @@ export const ANLEITUNG = [
   ['Private Bilddatei', ['Unter «Mehr» liest du eine ZIP mit Originalbildern ein. Wie du sie erstellst, steht dort.', 'Mit «Auf die Flaschen legen» bekommen alle passenden Flaschen im Regal Etikett, Form und Farben vom Original. Bei neuen Flaschen aus dem Verzeichnis passiert das automatisch.', 'Öffne die ZIP auf dem iPhone nicht vorher, sonst wird sie entpackt.']],
   ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein und tippst auf «Mixen und eintragen». Die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.']],
   ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.']],
-  ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.']],
-  ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese öffnest du oben im Reiter «Zutaten».']],
+  ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Schreib bei der Zubereitung einen Schritt pro Zeile. Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.']],
+  ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Barbuch». Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Im Barbuch schreibst du auch freie Einträge auf die Liste. Der Kreis hakt sie ab.']],
+  ['Wissen und Messbecher', ['Die Wissensbasis unter «Mehr» erklärt Drinks, Spirituosen, Bitters, Zutaten, Technik, Gläser und Werkzeuge. Die Texte stehen auch direkt in jeder Zutat.', 'Der Messbecher-Finder bestimmt den Inhalt unbeschrifteter Becher: mit der Waage, dem Lineal oder einem Messlöffel. Speicherst du deinen Becher, steht im Rezept bei jeder Menge die passende Füllung.']],
   ['Wert des Regals', ['Gerechnet wird Kaufpreis mal Füllstand. Trag fehlende Preise in der Flasche nach, dort hilft auch die Suche bei Galaxus.']],
   ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
 ];

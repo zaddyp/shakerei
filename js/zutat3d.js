@@ -1,26 +1,28 @@
 // 3D-Modelle für Zutaten. Alles aus einfachen Körpern, ohne Bilddateien. Stehen auf y = 0 und sind höchstens etwa 1,5 hoch.
 import * as THREE from '../lib/three.module.min.js';
 
-const mat = (color, roughness = .6, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, ...o });
-const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.renderOrder = 4; return o; };
-const group = (...m) => { const g = new THREE.Group(); if (m.length) g.add(...m); return g; };
-const rnd = s => { s = Math.sin(s * 127.1) * 43758.5453; return s - Math.floor(s); }; // fester Zufall, damit jedes Bild gleich aussieht
-const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-function bumpy(r, amount, freq, sx = 1, sy = 1, sz = 1, seg = 48) { // Kugel mit unruhiger Oberfläche
+export const mat = (color, roughness = .6, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, ...o });
+export const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.renderOrder = 4; return o; };
+export const group = (...m) => { const g = new THREE.Group(); if (m.length) g.add(...m); return g; };
+export const rnd = s => { s = Math.sin(s * 127.1) * 43758.5453; return s - Math.floor(s); }; // fester Zufall, damit jedes Bild gleich aussieht
+export const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+export function bumpy(r, amount, freq, sx = 1, sy = 1, sz = 1, seg = 48) { // Kugel mit unruhiger Oberfläche
   const g = new THREE.SphereGeometry(r, seg, seg >> 1), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, n = Math.sin(x * freq + 1.3) * Math.sin(y * freq * 1.1) * Math.sin(z * freq + .7), k = r * (1 + n * amount); p.setXYZ(i, x * k * sx, y * k * sy, z * k * sz); }
   g.computeVertexNormals(); return g;
 }
-const tube = (pts, r, m) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 24, r, 8), m);
+export const tube = (pts, r, m) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 24, r, 8), m);
 
+/** Schnittfläche einer Zitrusfrucht */
+export const citrusFace = (skin, flesh) => canvas(256, 256, (c, w) => { const m = w / 2; c.fillStyle = skin; c.fillRect(0, 0, w, w); c.fillStyle = '#fbf6df'; c.beginPath(); c.arc(m, m, m * .93, 0, 7); c.fill(); c.fillStyle = flesh; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, b = a + Math.PI * 2 / 9 - .09; c.beginPath(); c.moveTo(m + Math.cos((a + b) / 2) * 9, m + Math.sin((a + b) / 2) * 9); c.arc(m, m, m * .82, a + .04, b); c.closePath(); c.fill(); } });
 function citrus(skin, flesh, nose) {
-  const face = canvas(256, 256, (c, w) => { const m = w / 2; c.fillStyle = skin; c.fillRect(0, 0, w, w); c.fillStyle = '#fbf6df'; c.beginPath(); c.arc(m, m, m * .93, 0, 7); c.fill(); c.fillStyle = flesh; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, b = a + Math.PI * 2 / 9 - .09; c.beginPath(); c.moveTo(m + Math.cos((a + b) / 2) * 9, m + Math.sin((a + b) / 2) * 9); c.arc(m, m, m * .82, a + .04, b); c.closePath(); c.fill(); } });
+  const face = citrusFace(skin, flesh);
   const whole = mesh(bumpy(.46, .012, 26, nose ? 1.16 : 1, 1, 1), mat(skin, .5), -.3, .46, -.18);
   if (nose) { const n = mesh(new THREE.SphereGeometry(.12, 16, 12), mat(skin, .5), -.83, .47, -.18); n.scale.set(1.2, .8, .8); whole.userData.n = n; }
   const half = mesh(new THREE.SphereGeometry(.42, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat(skin, .5)), cut = mesh(new THREE.CircleGeometry(.42, 48), mat('#fff', .4, { map: face })); cut.rotation.x = Math.PI / 2; cut.position.y = -.001; half.add(cut);
   const h = group(half); h.position.set(.36, .42, .32); h.rotation.set(-Math.PI / 2 + .22, 0, 0); return group(whole, h, ...(whole.userData.n ? [whole.userData.n] : []));
 }
-function leaf(len, wide, color, jag, gloss) {
+export function leaf(len, wide, color, jag, gloss) {
   const g = new THREE.PlaneGeometry(1, 1, 14, 20), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, t = p.getY(i) + .5, w = Math.sin(Math.PI * Math.min(1, t ** .8)) ** .75 * wide * (1 + jag * Math.abs(Math.sin(t * 30))); p.setXYZ(i, u * w / 2, t * len, Math.abs(u) * wide * .22 - (t ** 2) * len * .35 + Math.sin(t * 20) * .006); }
   g.computeVertexNormals(); const tex = canvas(64, 128, (c, w, h) => { c.fillStyle = color; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(235,255,200,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); c.lineWidth = 1.4; for (let i = 1; i < 8; i++) for (const s of [-1, 1]) { c.beginPath(); c.moveTo(w / 2, h - i * 14); c.lineTo(w / 2 + s * w / 2, h - i * 14 - 16); c.stroke(); } });
@@ -41,10 +43,11 @@ function cucumber() {
   for (let i = 0; i < 3; i++) { const s = mesh(new THREE.CylinderGeometry(.27, .27, .07, 40), [mat('#2f6a2c', .5), mat('#fff', .5, { map: face }), mat('#fff', .5, { map: face })], -.4 + i * .4, .25, .24 + i * .06); s.rotation.set(1.2, 0, -.15 + i * .15); g.add(s); } return g;
 }
 function egg() { const p = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI; p.push(new THREE.Vector2(Math.sin(a) * .4 * (1 + .13 * Math.cos(a)), .52 - Math.cos(a) * .52)); } const e = mesh(new THREE.LatheGeometry(p, 56), mat('#f3e4d2', .55)), f = mesh(new THREE.LatheGeometry(p, 56), mat('#faf6ee', .5)); e.position.set(-.3, 0, -.1); f.rotation.z = 1.35; f.position.set(.72, .4, .25); f.scale.setScalar(.9); return group(e, f); }
-const box = (s, m, x, y, z, a) => { const o = mesh(new THREE.BoxGeometry(s, s, s), m, x, y, z); o.rotation.y = a; return o; };
+export const box = (s, m, x, y, z, a) => { const o = mesh(new THREE.BoxGeometry(s, s, s), m, x, y, z); o.rotation.y = a; return o; };
 const sugar = () => { const grain = canvas(128, 128, (c, w) => { c.fillStyle = '#f7f5f0'; c.fillRect(0, 0, w, w); for (let i = 0; i < 1500; i++) { c.fillStyle = rnd(i) > .5 ? '#fff' : '#dedad0'; c.fillRect(rnd(i + .3) * w, rnd(i + .7) * w, 2, 2); } }), m = mat('#fff', .9, { map: grain }); return group(box(.4, m, -.34, .2, .05, .3), box(.4, m, .22, .2, .18, -.25), box(.4, m, .1, .2, -.38, .6), box(.4, m, -.08, .6, .02, .15)); };
+export const iceMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec3 n,v;varying vec2 q;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;q=uv;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n,v;varying vec2 q;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.6);vec2 e=abs(q-.5)*2.;float r=smoothstep(.8,1.,max(e.x,e.y));float c=smoothstep(.55,.0,length(q-.5))*.2;vec3 k=mix(vec3(.72,.88,.95),vec3(1.),r*.8+.25*N.y+c);gl_FragColor=vec4(k,clamp(.24+f*.35+r*.45+c,0.,.92));}' });
 function ice() { // helle Kanten, durchsichtige Flächen
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec3 n,v;varying vec2 q;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;q=uv;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n,v;varying vec2 q;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.6);vec2 e=abs(q-.5)*2.;float r=smoothstep(.8,1.,max(e.x,e.y));float c=smoothstep(.55,.0,length(q-.5))*.2;vec3 k=mix(vec3(.72,.88,.95),vec3(1.),r*.8+.25*N.y+c);gl_FragColor=vec4(k,clamp(.24+f*.35+r*.45+c,0.,.92));}' });
+  const m = iceMat();
   const g = group(); [[-.36, .27, .08, .35, .54], [.28, .26, .2, -.3, .52], [-.02, .77, .05, .1, .5]].forEach(([x, y, z, a, s]) => g.add(box(s, m, x, y, z, a))); return g;
 }
 function bowl(fill, heap) { const p = [[.12, 0], [.34, .03], [.52, .22], [.6, .46], [.565, .46], [.48, .24], [.3, .1], [0, .08]].map(a => new THREE.Vector2(...a)), h = [[.56, .4], [.42, .5], [.2, .62], [0, .66]].map(a => new THREE.Vector2(a[0], .4 + (a[1] - .4) * heap)); return group(mesh(new THREE.LatheGeometry(p, 56), mat('#2f5f66', .35, { side: THREE.DoubleSide })), mesh(new THREE.LatheGeometry(h, 56), mat(fill, .95, { side: THREE.DoubleSide }))); }
@@ -62,8 +65,9 @@ const MODELS = {
   mint: () => herb('#3f8f3c', .34, .16, .75), basil: () => herb('#58a838', .62, 0, .34), ginger, cucumber, 'egg-white': egg, sugar, ice, salt: () => bowl('#ffffff', 1), cherries, olives, 'coconut-cream': coconut, espresso: () => cup(false), coffee: () => cup(true), ...FRUIT,
 };
 export const hasModel = id => id in MODELS;
-/** Baut das Modell; die Maximalhöhe steht in userData.h für die Kamera. */
-export function buildZutat(id) { const g = new THREE.Group(); g.add(MODELS[id]()); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()); g.children[0].position.x -= c.x; g.userData.h = b.max.y - Math.min(0, b.min.y); g.userData.w = b.max.x - b.min.x; g.userData.fill = () => {}; g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } }); return g; }
+/** Fasst ein Modell für die Kamera ein: mittig, mit Höhe und Breite in userData. */
+export function wrap(o) { const g = new THREE.Group(); g.add(o); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; g.userData.h = b.max.y - Math.min(0, b.min.y); g.userData.w = b.max.x - b.min.x; g.userData.fill = () => {}; g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } }); return g; }
+export const buildZutat = id => wrap(MODELS[id]());
 
 // Was in eine Flasche oder ein Glas gehört, zeichnet die Flaschen-Engine: [Form, Inhalt, Etikett, Verschluss, Glas]
 const BOTTLED = {
