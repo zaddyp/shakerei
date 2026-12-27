@@ -18,7 +18,7 @@ export const BIBEL = {
   'corpse-reviver': { a: 'brunch apero feier', w: 'Lillet und Orangenlikör machen den Gin weich, der Absinth legt nur einen Schleier darüber.', v: 'Mit Cocchi Americano statt Lillet wird er herber. No. 1 ist ein anderer Drink mit Cognac, Calvados und Wermut.', x: 'Absinth ins kalte Glas geben, drehen und den Rest ausgiessen. Ein Zerstäuber ist noch sparsamer.' },
   'french-75': { a: 'feier apero brunch', w: 'Zitrone und Zucker spiegeln Säure und Süsse des Champagners. Der Gin gibt ihm ein Rückgrat.', v: 'In New Orleans mixt man ihn gern mit Cognac. Mit Holunderblütenlikör statt Sirup wird er blumig.', x: 'Ein trockener Schaumwein genügt völlig. Wichtiger ist, dass er eiskalt ist.' },
   'basil-smash': { a: 'sommer apero grill kaese', w: 'Beim Schütteln brechen die Eiswürfel das Basilikum auf. So kommt die Farbe ohne Bitterkeit in den Drink.', v: 'Statt Basilikum geht auch Minze, Koriander oder Shiso. Mit Tequila und Limette wird er mexikanisch.', x: 'Lieber zu viel als zu wenig Basilikum, und sofort servieren. Nach zehn Minuten wird das Grün braun.' },
-  'whiskey-sour': { a: 'abend grill winter apero', w: 'Säure macht den Whiskey frisch, Zucker bringt die Vanille zurück, Eiweiss glättet die Kanten.', v: 'Mit einem Schwimmer aus Rotwein wird er zum New York Sour, mit Scotch, Honig und Ingwer zum Penicillin.', x: 'Eiweiss lässt sich durch 2 cl Abtropfwasser von Kichererbsen ersetzen. Das schäumt gleich gut und ist vegan.' },
+  'whiskey-sour': { a: 'abend grill winter apero', w: 'Säure macht den Whiskey frisch, Zucker bringt die Vanille zurück, Eiweiss glättet die Kanten.', v: 'Mit einem Schwimmer aus Rotwein wird er zum New York Sour, mit Scotch, Honig und Ingwer zum Penicillin.', x: 'Eiweiss lässt sich durch 2 bis 3 cl Abtropfwasser von Kichererbsen ersetzen. Das schäumt gleich gut und ist vegan.' },
   penicillin: { a: 'winter abend scharf', w: 'Der Rauch liegt nur obenauf. Du riechst ihn bei jedem Schluck, schmeckst aber zuerst Honig und Ingwer.', v: 'Mit Mezcal obenauf, mit Tequila als Basis oder heiss mit Wasser aufgegossen.', x: 'Für den Sirup frischen Ingwer reiben, auspressen und mit Honig mischen. Hält eine Woche im Kühlschrank.' },
   'paper-plane': { a: 'apero abend danach', w: 'Aperol und Amaro teilen sich die Bitterkeit, dadurch bleibt sie weich. Die Zitrone spannt alles.', v: 'Mit Amaro Montenegro wird er blumiger, mit Averna dunkler und süsser.', x: 'Ein kräftiger Bourbon mit 45 % Vol. oder mehr setzt sich besser durch.' },
   'rusty-nail': { a: 'danach winter abend', w: 'Im Drambuie steckt bereits Scotch. Der Likör süsst also, ohne den Charakter zu wechseln.', v: 'Mit einem Spritzer Orange Bitters trockener. Mit rauchigem Scotch wird er zum Smoky Nail.', x: 'Viele alte Rezepte nehmen gleiche Teile. Heute schmeckt 2 zu 1 oder noch trockener meist besser.' },
@@ -78,7 +78,8 @@ export const KAPITEL = [
     'Mit diesen Verhältnissen liegst du fast immer nah am Ziel. Ein Teil sind zum Beispiel 3 cl.',
     { l: ['Sour: 2 Teile Spirituose, 1 Teil Zitrus, ¾ Teil Sirup', 'Daisy: 2 Teile Spirituose, 1 Teil Likör, ¾ Teil Zitrus', 'Collins: Sour plus 2 Teile Soda', 'Highball: 1 Teil Spirituose, 2 bis 3 Teile Filler', 'Martini: 5 bis 6 Teile Gin, 1 Teil trockener Wermut', 'Manhattan: 2 bis 2½ Teile Whiskey, 1 Teil roter Wermut, 2 Dash Bitters', 'Negroni: 1 zu 1 zu 1', 'Spritz: 3 Teile Schaumwein, 2 Teile Bitter, 1 Teil Soda', 'Old Fashioned: 5 bis 6 cl Spirituose, 1 Barlöffel Sirup, 2 Dash Bitters'] },
     { t: 'So entwickelst du einen eigenen Drink' }, { l: ['Nimm einen Klassiker, den du magst.', 'Tausche nur eine Zutat gegen eine verwandte, zum Beispiel Gin gegen Mezcal.', 'Mixe, probiere und ändere jeweils nur eine Menge um einen halben Zentiliter.', 'Halte die beste Fassung unter «Eigene Variante» fest.'] }], 'messbecher'],
-  ['retten', 'Drink retten', 'Zu süss, zu sauer, zu dünn?', [
+  ['retten', 'Balance und Drink retten', 'Zu süss, zu sauer, zu dünn?', [
+    'Ein Drink ist im Gleichgewicht, wenn Süsse, Säure und Stärke sich gegenseitig zügeln. Wie viel wovon, steht bei den Grundformeln.',
     { l: ['Zu sauer: einen Barlöffel Zuckersirup dazugeben.', 'Zu süss: 0.5 cl Zitrone oder Limette dazugeben. Bei gerührten Drinks helfen zwei Dash Bitters.', 'Zu stark: weiter rühren oder einen Schuss kaltes Wasser zugeben.', 'Zu dünn: 1 cl Spirituose nachgeben. Beim nächsten Mal mehr und grösseres Eis verwenden.', 'Flach: eine Prise Salz oder eine frisch ausgedrückte Zeste.', 'Zu bitter: eine Prise Salz und ein halber Barlöffel Sirup.', 'Kein Schaum: zuerst ohne Eis schütteln und frisches Eiweiss nehmen.', 'Geronnener Rahm: Zitrus und Rahm nur kurz und eiskalt zusammenbringen.'] },
     'Probiere mit einem Löffel, bevor du abseihst. Im Shaker lässt sich noch alles korrigieren, im Glas nur noch wenig.'], 'barloeffel'],
   ['eis', 'Eis', 'Die unterschätzte Zutat', [
@@ -98,20 +99,33 @@ export const KAPITEL = [
     'Frisch gepresster Saft ist der grösste Unterschied zwischen einem mittelmässigen und einem guten Sour. Saft aus der Flasche schmeckt gekocht.',
     { l: ['Früchte bei Raumtemperatur auf dem Tisch rollen, dann geben sie mehr Saft.', 'Schwere Früchte mit dünner, glatter Schale wählen.', 'Zesten zuerst abziehen, danach auspressen.', 'Limettensaft innert vier bis sechs Stunden brauchen, Zitronensaft innert eines Tages.', 'Reste in Eiswürfelformen einfrieren und für Limonade verwenden.'] },
     { t: 'Zitrone oder Limette?' }, 'Beide sind etwa gleich sauer. Zitrone ist heller und passt zu Gin, Whiskey und Cognac. Limette ist grüner und leicht bitter und passt zu Rum, Tequila und Vodka.'], 'presse'],
-  ['schaum', 'Eiweiss und Schaum', 'Samtig statt spitz', [
+  ['gin', 'Gin & Tonic kombinieren', 'Welcher Gin zu welchem Tonic', [
+    'Suche zuerst nach dem, was im Gin am lautesten ist, und wähle Tonic und Garnitur dazu. Zwei Gewürze im Glas sind genug.',
+    { t: 'Klassisch und trocken' }, 'Viel Wacholder, etwa ein London Dry. Dazu ein Indian Tonic, Zitronenzeste und zwei Wacholderbeeren.', { z: ['tonic-indian', 'juniper', 'citrus-peel'] },
+    { t: 'Zitrus und frisch' }, 'Gin mit Zitrone, Yuzu oder Orange. Zitrus- oder Holunderblüten-Tonic, dazu Verbene oder Thymian.', { z: ['tonic-citrus', 'tonic-elderflower', 'verbena', 'thyme'] },
+    { t: 'Blumig' }, 'Gin mit Rose, Gurke oder Lavendel. Mildes Gurken-Tonic, ein Gurkenband und eine Umdrehung Pfeffer.', { z: ['tonic-cucumber', 'cucumber', 'rose', 'lavender', 'black-pepper'] },
+    { t: 'Mediterran' }, 'Gin mit Oliven, Rosmarin oder Basilikum. Mediterranean Tonic, dazu ein Rosmarinzweig.', { z: ['tonic-mediterranean', 'rosemary', 'olives', 'basil', 'bay'] },
+    { t: 'Würzig' }, 'Gin mit viel Kardamom, Zimt oder Pfeffer. Trockenes Tonic lässt ihnen Platz.', { z: ['tonic-dry', 'cardamom', 'cinnamon', 'star-anise', 'pink-pepper'] },
+    { t: 'Fruchtig und rosa' }, 'Pink Gin oder Sloe Gin. Pink Tonic oder Bitter Lemon, dazu Beeren.', { z: ['tonic-pink', 'bitter-lemon', 'strawberry', 'blackberries', 'blueberry'] },
+    { t: 'So geht es' }, { l: ['Grosses Glas ganz mit Eis füllen, dann 5 cl Gin und 15 cl kaltes Tonic.', 'Kräuter kurz in der Hand klatschen, Beeren und Körner leicht andrücken.', 'Nach fünf Minuten probieren und starke Gewürze wieder herausnehmen.'] }], 'barloeffel'],
+  ['schaum', 'Eiweiss, Schaum und Dry Shake', 'Samtig statt spitz', [
     'Eiweiss bringt kaum Geschmack, aber Volumen, und es dämpft die Säure. Pro Drink reicht das Eiweiss eines kleinen Eis, etwa 2 bis 3 cl.',
     { l: ['Nur sehr frische, sauber aufgeschlagene Eier verwenden und sofort servieren.', 'Schwangere, kleine Kinder, ältere und immungeschwächte Menschen sollten auf rohes Ei verzichten.', 'Pasteurisiertes Eiweiss aus dem Kühlregal ist die sichere Wahl.', 'Vegan: 2 bis 3 cl Abtropfwasser von Kichererbsen aus der Dose.'] },
-    'Zuerst ohne Eis schütteln, dann mit Eis. Drei Tropfen Bitters auf dem Schaum überdecken einen leichten Eigeruch und sehen gut aus.'], 'shaker'],
-  ['garnitur', 'Garnituren', 'Duft vor dem ersten Schluck', [
+    { t: 'Dry Shake' }, 'Zuerst alles ohne Eis rund 10 Sekunden schütteln, dann Eis dazugeben und nochmals schütteln.', 'Halte den Deckel gut fest. Ohne Kälte saugt sich der Shaker weniger fest zu.', 'Drei Tropfen Bitters auf dem Schaum überdecken einen leichten Eigeruch und sehen gut aus.'], 'shaker'],
+  ['garnitur', 'Garnitur, Zeste und Rand', 'Duft vor dem ersten Schluck', [
     'Eine Garnitur soll riechen, nicht nur aussehen. Der grösste Teil dessen, was wir schmecken, kommt über die Nase.',
-    { l: ['Zeste: breiter Streifen Schale, über dem Glas ausgedrückt. Für gerührte Drinks.', 'Rad oder Schnitz: für Longdrinks, dort darf Saft nachkommen.', 'Minze: immer ein ganzer Büschel, kurz in der Hand klatschen.', 'Cocktailkirsche: dunkle, in Sirup eingelegte Kirschen statt leuchtend roter.', 'Rand: Salz oder Zucker nur aussen und nur am halben Glas.', 'Muskat: frisch gerieben auf Rahmdrinks.'] },
+    { l: ['Rad oder Schnitz: für Longdrinks, dort darf Saft nachkommen.', 'Minze: immer ein ganzer Büschel, kurz in der Hand klatschen.', 'Cocktailkirsche: dunkle, in Sirup eingelegte Kirschen statt leuchtend roter.', 'Muskat: frisch gerieben auf Rahmdrinks.'] },
+    { t: 'Zeste' }, 'Mit dem Sparschäler einen breiten Streifen ohne viel Weiss abziehen.', 'Über dem Glas mit der Aussenseite nach unten zusammendrücken, damit die Öle auf den Drink sprühen. Dann den Rand abreiben und die Zeste hineinlegen.',
+    { t: 'Salz- und Zuckerrand' }, 'Aussenkante mit Zitrone oder Limette befeuchten und in Salz oder Zucker drehen. Innen bleibt der Rand sauber.', 'Nur eine Hälfte bestreuen, dann kann jeder selbst wählen.',
+    { t: 'Kräuter und Gewürze' }, { z: ['mint', 'rosemary', 'thyme', 'nutmeg', 'cinnamon'] },
     'Zitrusfrüchte für Schale unbehandelt kaufen und heiss abwaschen.'], 'schaeler'],
   ['hausbar', 'Die erste Hausbar', 'Mit wenigen Flaschen viel mixen', [
-    { t: 'Stufe 1: fünf Flaschen' }, 'Gin, Bourbon, roter Wermut, Campari und Angostura. Damit gelingen Negroni, Boulevardier, Old Fashioned, Manhattan, Gin Fizz und Whiskey Sour.',
-    { t: 'Stufe 2: acht Flaschen' }, 'Dazu weisser Rum, Tequila und Orangenlikör. Jetzt kommen Daiquiri, Mojito, Margarita, White Lady und Cuba Libre hinzu.',
-    { t: 'Stufe 3: zwölf Flaschen' }, 'Dazu trockener Wermut, Vodka, Kaffeelikör und Cognac. Damit öffnen sich Dry Martini, Espresso Martini, Sidecar und Cosmopolitan.',
+    { t: 'Stufe 1: fünf Flaschen' }, 'Damit gelingen Negroni, Boulevardier, Old Fashioned, Manhattan, Gin Fizz und Whiskey Sour.', { z: ['gin', 'bourbon', 'vermouth-red', 'campari', 'angostura'] },
+    { t: 'Stufe 2: acht Flaschen' }, 'Jetzt kommen Daiquiri, Mojito, Margarita, White Lady und Cuba Libre hinzu.', { z: ['rum-white', 'tequila', 'triple-sec'] },
+    { t: 'Stufe 3: zwölf Flaschen' }, 'Damit öffnen sich Dry Martini, Espresso Martini, Sidecar und Cosmopolitan.', { z: ['vermouth-dry', 'vodka', 'coffee-liqueur', 'cognac'] },
+    { t: 'Dazu gehört immer' }, 'Ohne Säure, Süsse und Eis gelingt kaum ein Drink.', { z: ['lemon', 'lime', 'sugar-syrup', 'soda', 'tonic', 'ice'] },
     'Welche Flasche dir am meisten neue Drinks bringt, zeigt dir die App bei der Einkaufsliste unter «Bringt am meisten neue Cocktails».',
-    { t: 'Werkzeug zum Start' }, 'Shaker, Barsieb, Messbecher, Barlöffel, Zitruspresse und Sparschäler genügen. Ein grosses Konfitürenglas ersetzt das Rührglas.'], 'boston'],
+    { t: 'Werkzeug zum Start' }, 'Shaker, Barsieb, Messbecher, Barlöffel, Zitruspresse und Sparschäler genügen. Ein grosses Konfitürenglas ersetzt das Rührglas.', { g: ['shaker', 'strainer', 'messbecher', 'barloeffel', 'presse', 'schaeler'] }], 'boston'],
   ['gaeste', 'Für Gäste mixen', 'Mengen und Vorbereitung', [
     { t: 'Faustregeln' }, { l: ['Zwei verschiedene Drinks und ein Mocktail reichen für die meisten Einladungen.', 'Rechne in der ersten Stunde mit zwei Drinks pro Person, danach mit einem pro Stunde.', 'Aus einer Flasche mit 70 cl werden 14 Drinks zu 5 cl.', 'Pro Person ein Glas Wasser neben jeden Drink stellen.'] },
     { t: 'Vorbereiten' }, 'Gerührte Drinks wie Negroni und Manhattan kannst du am Vortag in einer Flasche mischen. Pro 1 dl Mischung 2 cl Wasser zugeben, das ersetzt das Schmelzwasser. Kühl stellen und nur noch auf Eis giessen.',
@@ -121,7 +135,9 @@ export const KAPITEL = [
     'Alkohol gibt einem Drink Fülle, Wärme und trägt Aroma. Lässt du ihn weg, musst du etwas anderes dafür geben.',
     { l: ['Bitterkeit: Tonic, alkoholfreier Aperitif, Grapefruit.', 'Gerbstoff: kalter Schwarztee, Granatapfel, Cranberry.', 'Schärfe: Ingwer, Chili, Pfeffer. Sie ersetzt die Wärme.', 'Fülle: Honigsirup, Kokos, Eiweiss oder Kichererbsenwasser.', 'Duft: viel frische Kräuter und Zesten.'] },
     'Bitters wie Angostura enthalten selbst rund 45 % Vol. Ein paar Dash sind wenig, für ganz alkoholfreie Drinks lässt du sie aber weg. Produkte mit dem Vermerk «alkoholfrei» dürfen in der Schweiz und in der EU meist noch bis 0.5 % Vol. enthalten.'], 'mixer'],
-  ['masse', 'Masse umrechnen', 'Unzen, Dash und Löffel', [
+  ['masse', 'Messen und umrechnen', 'Unzen, Dash und Löffel', [
+    'Schon ein halber Zentiliter mehr Zitrone verschiebt die Balance. Miss jede Zutat, auch wenn es schnell gehen soll.', 'Fülle bis zum Rand, bis sich die Oberfläche leicht wölbt. Beginne mit den günstigen Zutaten, dann kostet ein Fehler wenig.',
+    { t: 'Umrechnen' },
     { l: ['1 oz (US-Unze) sind 2.96 cl, in der Praxis 3 cl', '¾ oz sind rund 2.25 cl, ½ oz rund 1.5 cl, ¼ oz rund 0.75 cl', '1 Barlöffel oder Teelöffel sind etwa 0.5 cl', '1 Esslöffel sind 1.5 cl', '1 Dash sind knapp 1 ml, je nach Flasche mehr oder weniger', '1 Jigger sind in den USA 1½ oz, also 4.5 cl', '1 dl sind 10 cl, 1 cl sind 10 ml'] },
     'Wichtiger als die genaue Einheit ist, dass alle Zutaten mit demselben Mass gemessen werden.'], 'messbecher'],
   ['lagern', 'Lagern und Haltbarkeit', 'Was in den Kühlschrank gehört', [
@@ -131,15 +147,27 @@ export const KAPITEL = [
     { l: ['ABV: Alkohol in Volumenprozent', 'Batch: grössere Menge, die vorgemischt wird', 'Cask Strength: Fassstärke, nicht mit Wasser verdünnt', 'Dirty: mit Olivenlake', 'Dry: trocken, beim Martini mit wenig Wermut', 'Dry Shake: Schütteln ohne Eis', 'Float: eine Zutat, die oben auf dem Drink schwimmt', 'Neat: pur, ohne Eis und Wasser', 'On the rocks: auf Eis', 'Rinse: Glas mit einem Aroma ausschwenken', 'Straight up: gekühlt und ohne Eis im Stielglas serviert', 'Twist: eigene Abwandlung eines Klassikers, manchmal auch die Zeste', 'Virgin: ohne Alkohol'] }], 'strainer'],
   ['massvoll', 'Massvoll geniessen', 'Gut zu wissen', [
     'Ein Standarddrink enthält 10 bis 12 g reinen Alkohol. Viele Cocktails enthalten das Doppelte. Die App zeigt bei jedem Rezept, wie viel es ungefähr ist.',
-    { l: ['Der Körper baut pro Stunde nur etwa 0.1 bis 0.15 Promille ab. Kaffee, Essen oder Schlaf beschleunigen das nicht.', 'Vor und zwischen den Drinks essen und Wasser trinken.', 'Süsse und kohlensäurehaltige Drinks trinkt man schneller, als man merkt.', 'Wer fährt, schwanger ist, stillt, Medikamente nimmt oder unter 18 ist, bekommt einen Mocktail.'] },
+    { l: ['Der Körper baut pro Stunde nur etwa 0.1 bis 0.2 Promille ab, im Mittel rund 0.15. Kaffee, Essen oder Schlaf beschleunigen das nicht.', 'Vor und zwischen den Drinks essen und Wasser trinken.', 'Süsse und kohlensäurehaltige Drinks trinkt man schneller, als man merkt.', 'Wer fährt, schwanger ist, stillt, Medikamente nimmt oder unter 18 ist, bekommt einen Mocktail.'] },
+    { t: 'Was Promille bedeuten' }, 'Ein Promille heisst: 1 g reiner Alkohol pro Kilogramm Blut. Wie viel ein Glas ausmacht, hängt vom Körperwasser ab, also von Gewicht, Grösse, Alter und Geschlecht.', 'Gramm rechnest du so: Menge in ml mal Volumenprozent mal 0.0079. 3 dl Bier mit 5 % Vol. und 1 dl Wein mit 12.5 % Vol. ergeben je rund 10 bis 12 g.',
+    'In der Schweiz gilt am Steuer die Grenze von 0.5 Promille, für Neulenkende und Berufsfahrende 0.1 Promille. Der Rechner in dieser App ist eine grobe Schätzung und sagt nie, ob du fahren darfst.',
     'Alkohol ist nie gesund, auch in kleinen Mengen nicht. Wenn du dir Sorgen um deinen Konsum oder den eines anderen machst, helfen in der Schweiz die kantonalen Suchtberatungen kostenlos und vertraulich weiter.'], 'waage'],
+];
+
+/** Aufbau des Nachschlagewerks: [Kennung, Titel, Beschrieb, Werkzeugbild, Themen]. Themen sind Kapitel von hier oder Techniken aus wissen.js; jedes steht genau einmal. */
+export const BEREICHE = [
+  ['basis', 'Grundlagen', 'Erste Hausbar, Familien, Formeln', 'boston', ['hausbar', 'familien', 'formeln', 'masse', 'glossar', 'geschichte']],
+  ['mixen', 'Mixen', 'Technik, Eis und Garnituren', 'shaker', ['schuetteln', 'ruehren', 'bauen', 'druecken', 'doppelt', 'schichten', 'schaum', 'eis', 'kuehlen', 'garnitur', 'retten']],
+  ['drinks', 'Drinks', 'Alle Rezepte nach Basis', '', []],
+  ['zutaten', 'Zutaten', 'Spirituosen, Kräuter, Tonics', '', ['gin', 'zitrus', 'sirupe', 'lagern']],
+  ['geraet', 'Ausrüstung', 'Werkzeuge und Gläser', 'ruehrglas', []],
+  ['gast', 'Gäste und Genuss', 'Einladen, alkoholfrei, Promille', 'waage', ['gaeste', 'ohne', 'massvoll']],
 ];
 
 /** Lernvideos auf YouTube: [Titel, Adresse, Sprache]. Nur Verweise, die Rechte liegen bei den Kanälen. */
 const Y = 'https://www.youtube.com/watch?v=';
 export const VIDEOS = {
-  schuetteln: [['Cocktail schütteln, Grundkurs', 'z9mqf4gXtZQ', 'de'], ['How to shake a cocktail', 'VRhQKnvli14', 'en']], trocken: [['Dry Shake', 'y6dgy-Q4rmc', 'en']], ruehren: [['Drink rühren', '83tuLdtlOX8', 'de'], ['How to stir a cocktail', 'QonhYJ7eqW8', 'en']],
-  druecken: [['How to muddle', 'LzGJjeTa7Rg', 'en']], doppelt: [['Double strain', 'CgwGmdDE_8U', 'en']], zeste: [['Citrus twists', 'lYnvd_oqzXE', 'en']], schichten: [['Layering drinks', 'jkSXfnHYsWk', 'en']], messen: [['How to use a jigger', '3pwOvfMrvKA', 'en']], eis: [['Clear ice at home', 'bUHcCHbgX_o', 'en']], boston: [['Boston Shaker öffnen', 'AUAJE4UrZbE', 'de']],
+  schuetteln: [['Cocktail schütteln, Grundkurs', 'z9mqf4gXtZQ', 'de'], ['How to shake a cocktail', 'VRhQKnvli14', 'en']], schaum: [['Dry Shake', 'y6dgy-Q4rmc', 'en']], ruehren: [['Drink rühren', '83tuLdtlOX8', 'de'], ['How to stir a cocktail', 'QonhYJ7eqW8', 'en']],
+  druecken: [['How to muddle', 'LzGJjeTa7Rg', 'en']], doppelt: [['Double strain', 'CgwGmdDE_8U', 'en']], garnitur: [['Citrus twists', 'lYnvd_oqzXE', 'en']], schichten: [['Layering drinks', 'jkSXfnHYsWk', 'en']], masse: [['How to use a jigger', '3pwOvfMrvKA', 'en']], eis: [['Clear ice at home', 'bUHcCHbgX_o', 'en']], boston: [['Boston Shaker öffnen', 'AUAJE4UrZbE', 'de']],
   formeln: [['Kleines Cocktail 1x1', 'MR1JySCVcY0', 'de']], negroni: [['Negroni', 'vtMkHLmeEkc', 'en']], 'old-fashioned': [['Old Fashioned', 'dQkdZgBc6LQ', 'en']], daiquiri: [['Daiquiri', 'TbRmNrAeymo', 'en']], margarita: [['Margarita', 'Ilta1hMAuJc', 'en']], mojito: [['Mojito', 'U4aSBOupYAc', 'en']], 'espresso-martini': [['Espresso Martini', 'U4WJ7Ljy4K0', 'en']], 'dry-martini': [['Dry Martini', '4oe8MN_-R6g', 'en']], 'whiskey-sour': [['Whiskey Sour', 'sbloHsAFqXY', 'en']], manhattan: [['Manhattan', 'H0dUEzoAYCg', 'en']], 'mai-tai': [['Mai Tai', 'hsBZQuNaxNI', 'en']], 'basil-smash': [['Gin Basil Smash', '_QN43OS5bIE', 'de'], ['Gin Basil Smash', '6gSx189C4HM', 'en']], 'virgin-mojito': [['Virgin Mojito', '31C86ZDV-DA', 'en']],
 };
 export const videoUrl = v => Y + v[1];

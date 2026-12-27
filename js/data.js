@@ -2,10 +2,11 @@
 // Persönliche Daten (eigene Flaschen, Rezepte, Leute, Trinkbuch) stehen nie hier, sondern im Speicher (store.js).
 
 import { NEU } from './rezepte2.js';
+import { PFLANZEN } from './pflanzen.js';
 
 export const GROUPS = [
   ['spirit', 'Spirituosen'], ['liqueur', 'Liköre'], ['bitter', 'Bitter & Aperitif'], ['wine', 'Wermut & Schaumwein'],
-  ['mixer', 'Filler & Säfte'], ['sweet', 'Sirup & Süsses'], ['fresh', 'Frisches'], ['other', 'Weiteres'],
+  ['mixer', 'Filler & Säfte'], ['sweet', 'Sirup & Süsses'], ['fresh', 'Frisches'], ['herb', 'Kräuter & Sträucher'], ['spice', 'Gewürze & Gin-Zutaten'], ['other', 'Weiteres'],
 ];
 
 // [id, Name, Gruppe, Oberbegriff]. Eine Flasche erfüllt auch jede Zutat, die ihr Oberbegriff ist:
@@ -31,11 +32,12 @@ const ING = [
   ['soda', 'Sodawasser', 'mixer'], ['tonic', 'Tonic Water', 'mixer'], ['ginger-beer', 'Ginger Beer', 'mixer'], ['cola', 'Cola', 'mixer'], ['grapefruit-soda', 'Grapefruit-Limonade', 'mixer'],
   ['orange-juice', 'Orangensaft', 'mixer'], ['cranberry', 'Cranberrysaft', 'mixer'], ['pineapple', 'Ananassaft', 'mixer'], ['tomato', 'Tomatensaft', 'mixer'], ['espresso', 'Espresso', 'mixer'], ['coffee', 'Kaffee', 'mixer'],
   ['sugar-syrup', 'Zuckersirup', 'sweet'], ['sugar', 'Zucker', 'sweet'], ['honey-syrup', 'Honigsirup', 'sweet'], ['honey-ginger', 'Honig-Ingwer-Sirup', 'sweet'], ['agave', 'Agavensirup', 'sweet'], ['orgeat', 'Orgeat (Mandelsirup)', 'sweet'], ['grenadine', 'Grenadine', 'sweet'], ['elder-syrup', 'Holunderblütensirup', 'sweet'],
-  ['lime', 'Limettensaft', 'fresh'], ['lemon', 'Zitronensaft', 'fresh'], ['mint', 'Minze', 'fresh'], ['orange', 'Orange', 'fresh'], ['egg-white', 'Eiweiss', 'fresh'], ['cream', 'Rahm', 'fresh'], ['ginger', 'Ingwer', 'fresh'], ['cucumber', 'Gurke', 'fresh'], ['basil', 'Basilikum', 'fresh'],
+  ['lime', 'Limettensaft', 'fresh'], ['lemon', 'Zitronensaft', 'fresh'], ['mint', 'Minze', 'herb'], ['orange', 'Orange', 'fresh'], ['egg-white', 'Eiweiss', 'fresh'], ['cream', 'Rahm', 'fresh'], ['ginger', 'Ingwer', 'fresh'], ['cucumber', 'Gurke', 'fresh'], ['basil', 'Basilikum', 'herb'],
   ['ice', 'Eis', 'other'], ['coconut-cream', 'Kokosnusscreme', 'other'], ['salt', 'Salz', 'other'], ['cherries', 'Cocktailkirschen', 'other'], ['olives', 'Oliven', 'other'], ['tabasco', 'Tabasco', 'other'], ['worcester', 'Worcestersauce', 'other'],
   ['blackberry', 'Brombeerlikör', 'liqueur'], ['raspberry-liqueur', 'Himbeerlikör', 'liqueur'], ['cherry-liqueur', 'Kirschlikör', 'liqueur'], ['pimms', 'Pimm’s No. 1', 'liqueur'], ['gentian', 'Enzian-Aperitif', 'bitter'], ['red-wine', 'Rotwein', 'wine'],
   ['grapefruit', 'Grapefruitsaft', 'mixer'], ['apple', 'Apfelsaft', 'mixer'], ['lemonade', 'Zitronenlimonade', 'mixer'], ['ginger-ale', 'Ginger Ale', 'mixer'], ['tea', 'Schwarztee', 'mixer'], ['peach-puree', 'Pfirsichpüree', 'mixer'], ['passion-puree', 'Passionsfruchtpüree', 'mixer'],
-  ['aperitif-0', 'Alkoholfreier Aperitif', 'mixer'], ['sparkling-0', 'Alkoholfreier Schaumwein', 'mixer'], ['raspberry-syrup', 'Himbeersirup', 'sweet'], ['vanilla-syrup', 'Vanillesirup', 'sweet'], ['raspberry', 'Himbeeren', 'fresh'], ['rosemary', 'Rosmarin', 'fresh'],
+  ['aperitif-0', 'Alkoholfreier Aperitif', 'mixer'], ['sparkling-0', 'Alkoholfreier Schaumwein', 'mixer'], ['raspberry-syrup', 'Himbeersirup', 'sweet'], ['vanilla-syrup', 'Vanillesirup', 'sweet'], ['raspberry', 'Himbeeren', 'fresh'], ['rosemary', 'Rosmarin', 'herb'],
+  ...PFLANZEN,
 ];
 export const INGREDIENTS = ING.map(([id, l, g, p]) => ({ id, l, g, p: p || null }));
 
@@ -104,6 +106,7 @@ export const METHODS = [...new Set(RECIPES.map(r => r.method))].sort();
 export const SHAPES = [
   ['round', 'Klassisch rund'], ['tall', 'Schlank & hoch'], ['square', 'Eckig'], ['squat', 'Bauchig, kurzer Hals'], ['shoulder', 'Breite Schultern'], ['flask', 'Cognac, geschwungen'],
   ['aperitivo', 'Konisch (Aperitivo)'], ['wine', 'Wermut / Weinform'], ['cube', 'Niedrig & kantig'], ['bitters', 'Kleine Bittersflasche'],
+  ['cylinder', 'Gerader Zylinder'], ['slim', 'Sehr schmal (Grappa)'], ['bell', 'Glocke'], ['ball', 'Kugelflasche'], ['decanter', 'Karaffe'], ['apotheke', 'Apothekerflasche'], ['triangle', 'Dreikantig'], ['hexagon', 'Sechskantig'], ['octagon', 'Achtkantig'], ['waist', 'Tailliert'], ['cone', 'Hoher Kegel'], ['pocket', 'Flachmann'], ['jug', 'Steingutkrug'], ['lowwide', 'Breit & flach'], ['longneck', 'Langer Hals'], ['champ', 'Schaumwein'], ['swing', 'Bügelflasche'], ['mini', 'Miniatur'],
 ];
 export const GLASS_COLORS = [['#e4efee', 'Klar'], ['#2f6b45', 'Grün'], ['#5b3414', 'Braun'], ['#1b1d22', 'Schwarz'], ['#8ac6dc', 'Hellblau'], ['#f0ede6', 'Weiss']];
 export const LIQUID_COLORS = [['#dfeaea', 'Farblos'], ['#f0dc9c', 'Hellgelb'], ['#d9962e', 'Gold'], ['#a8541b', 'Bernstein'], ['#5a2412', 'Dunkelbraun'], ['#c4161c', 'Rot'], ['#f0591e', 'Orange'], ['#8fae2f', 'Grün'], ['#6f4a8e', 'Violett'], ['#d9bd9a', 'Crème']];

@@ -13,17 +13,17 @@ export function parseCsv(text) {
   if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim()));
 }
 
-export const B_HEAD = ['Name', 'Zutat', 'Grösse cl', 'Inhalt cl', 'Alkohol %', 'Preis CHF', 'Gekauft am', 'Notiz', 'Link'], R_HEAD = ['Name', 'Zutaten', 'Glas', 'Art', 'Garnitur', 'Zubereitung', 'Notiz'], L_HEAD = ['Datum', 'Zeit', 'Drink', 'Anzahl', 'Wer', 'Alkohol g'];
+export const B_HEAD = ['Name', 'Zutat', 'Grösse cl', 'Inhalt cl', 'Alkohol %', 'Preis CHF', 'Gekauft am', 'Notiz', 'Link', 'Geschenk von'], R_HEAD = ['Name', 'Zutaten', 'Glas', 'Art', 'Garnitur', 'Zubereitung', 'Notiz'], L_HEAD = ['Datum', 'Zeit', 'Drink', 'Anzahl', 'Wer', 'Alkohol g'];
 export function tables({ bottles, recipes, log }, index) {
   const n = id => index.get(id)?.l || '', p = x => String(x).padStart(2, '0');
   return {
-    Flaschen: [B_HEAD, ...bottles.map(b => [b.name, n(b.ing), r1(b.size / 10), r1(b.ml / 10), b.abv || '', b.price ?? '', b.bought || '', b.note || '', b.url || ''])],
+    Flaschen: [B_HEAD, ...bottles.map(b => [b.name, n(b.ing), r1(b.size / 10), r1(b.ml / 10), b.abv || '', b.price ?? '', b.bought || '', b.note || '', b.url || '', b.gift ? b.from || 'Geschenk' : ''])],
     Rezepte: [R_HEAD, ...recipes.map(r => [r.name, r.slots.map(s => `${s.n} ${UNIT_LABEL[s.u] || s.u} ${n(s.ing)}${s.opt ? ' (nach Wunsch)' : ''}`).join('; '), r.glass || '', r.method || '', r.garnish || '', r.steps || '', r.note || ''])],
     Trinkbuch: [L_HEAD, ...log.map(e => { const d = new Date(e.at); return [`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, `${p(d.getHours())}:${p(d.getMinutes())}`, e.name, e.n, (e.people || []).map(x => x.name).join(', '), e.g ? r1(e.g) : '']; })],
   };
 }
 
-const COLS = { name: /^(name|bezeichnung|produkt|artikel|flasche|titel|spirituose|cocktail|drink)/, prod: /^(hersteller|produzent|marke|brand)/, ing: /^(zutat$|kategorie|art$|typ|sorte|gruppe)/, size: /^(grosse|flaschengrosse|volumen|size|liter|cl$|ml$)/, ml: /^(inhalt|noch|rest|fullstand|bestand)/, abv: /^(alkohol|vol|%|abv|prozent)/, price: /^(preis|price|chf|wert)/, bought: /^(gekauft|kaufdatum|datum)/, note: /^(notiz|bemerkung|kommentar)/, url: /^(link|url|webseite)/, slots: /^zutaten/, glass: /^glas/, method: /^(art|methode)/, garnish: /^garnitur/, steps: /^(zubereitung|anleitung)/ };
+const COLS = { name: /^(name|bezeichnung|produkt|artikel|flasche|titel|spirituose|cocktail|drink)/, prod: /^(hersteller|produzent|marke|brand)/, ing: /^(zutat$|kategorie|art$|typ|sorte|gruppe)/, size: /^(grosse|flaschengrosse|volumen|size|liter|cl$|ml$)/, ml: /^(inhalt|noch|rest|fullstand|bestand)/, abv: /^(alkohol|vol|%|abv|prozent)/, price: /^(preis|price|chf|wert)/, bought: /^(gekauft|kaufdatum|datum)/, note: /^(notiz|bemerkung|kommentar)/, url: /^(link|url|webseite)/, from: /^(geschenk|erhalten von)/, slots: /^zutaten/, glass: /^glas/, method: /^(art|methode)/, garnish: /^garnitur/, steps: /^(zubereitung|anleitung)/ };
 function read(rows) { // Kopfzeile finden: erste Zeile mit einer Namensspalte und mindestens einer weiteren bekannten Spalte
   for (let i = 0; i < Math.min(rows.length, 12); i++) { const m = {}; rows[i].forEach((h, c) => { const k = norm(h); for (const [f, re] of Object.entries(COLS)) if (re.test(k) && !(f in m)) { m[f] = c; m['h_' + f] = k; if (f !== 'ing' && f !== 'method') break; } }); if ('name' in m && Object.keys(m).length >= 4) return { m, rows: rows.slice(i + 1) }; }
   return null;
@@ -40,7 +40,7 @@ export function readBottles(rows, all = INGREDIENTS) {
     const kind = String(g('ing') ?? ''); let ing = by.get(norm(kind))?.id; if (!ing) { ing = guessIng(name) || guessIng(kind); if (ing) unsure.push(name); } if (!ing) { skipped.push(name); continue; }
     const inName = name.match(/(\d+(?:[.,]\d+)?) ?(cl|ml|dl)\b/i), size = volume(g('size'), t.m.h_size || '') || (inName ? volume(inName[0], '') : 0) || 700; if (size > 10000) { skipped.push(name); continue; }
     const left = g('ml'), ml = String(left ?? '').trim() === '' ? size : /%/.test(String(left)) ? size * num(left) / 100 : num(left) === 0 ? 0 : volume(left, /cl|ml/.test(t.m.h_ml) ? t.m.h_ml : 'cl'), abv = num(g('abv')), price = num(g('price'));
-    items.push({ name, ing, size: r1(size), ml: r1(Math.max(0, Math.min(size, Number.isFinite(ml) ? ml : size))), abv: abv > 0 && abv < 1 ? r1(abv * 100) : abv >= 0 && abv <= 96 ? abv : typicalAbv(all.find(i => i.id === ing)?.g), price: price >= 0 ? price : null, bought: isoDate(g('bought')), note: String(g('note') ?? '').slice(0, 1000), url: link(g('url')), liquid: typicalLiquid(ing) });
+    items.push({ name, ing, size: r1(size), ml: r1(Math.max(0, Math.min(size, Number.isFinite(ml) ? ml : size))), abv: abv > 0 && abv < 1 ? r1(abv * 100) : abv >= 0 && abv <= 96 ? abv : typicalAbv(all.find(i => i.id === ing)?.g), price: price >= 0 ? price : null, bought: isoDate(g('bought')), note: String(g('note') ?? '').slice(0, 1000), url: link(g('url')), liquid: typicalLiquid(ing), ...(g('from') ? { gift: true, from: String(g('from')).trim().replace(/^Geschenk$/, '').slice(0, 60) } : {}) });
   }
   return { items, skipped, unsure };
 }

@@ -1,5 +1,6 @@
 // 3D-Modelle für Zutaten. Alles aus einfachen Körpern, ohne Bilddateien. Stehen auf y = 0 und sind höchstens etwa 1,5 hoch.
 import * as THREE from '../lib/three.module.min.js';
+import { PFLANZEN3D } from './pflanzen3d.js';
 
 export const mat = (color, roughness = .6, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, ...o });
 export const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.renderOrder = 4; return o; };
@@ -28,7 +29,7 @@ export function leaf(len, wide, color, jag, gloss) {
   g.computeVertexNormals(); const tex = canvas(64, 128, (c, w, h) => { c.fillStyle = color; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(235,255,200,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); c.lineWidth = 1.4; for (let i = 1; i < 8; i++) for (const s of [-1, 1]) { c.beginPath(); c.moveTo(w / 2, h - i * 14); c.lineTo(w / 2 + s * w / 2, h - i * 14 - 16); c.stroke(); } });
   return mesh(g, mat('#fff', gloss, { map: tex, side: THREE.DoubleSide }));
 }
-function herb(color, wide, jag, gloss) {
+export function herb(color, wide, jag, gloss) {
   const g = group(); for (let s = 0; s < 3; s++) { const top = .95 + s * .12, dx = (s - 1) * .26; g.add(tube([[dx * .3, 0, 0], [dx * .7, top * .5, .02 * s], [dx * 1.4, top, 0]], .022, mat('#6f8f45', .7)));
     for (let k = 0; k < 4; k++) for (let e = 0; e < 2; e++) { const t = .35 + k * .21, l = leaf(.5 - k * .06, wide * (1 - k * .12), color, jag, gloss); l.position.set(dx * (.3 + t * 1.1), top * t, 0); l.rotation.order = 'YXZ'; l.rotation.y = k * 1.57 + e * Math.PI + s * .8 + .4; l.rotation.x = .95 - k * .22; g.add(l); } } return g;
 }
@@ -61,7 +62,7 @@ const FRUIT = { cranberry: () => { const g = group(), m = mat('#a30f25', .25); [
   tomato: () => { const g = group(mesh(bumpy(.55, .02, 4, 1.08, .86, 1.05), mat('#d4281c', .25), 0, .48, 0)); for (let i = 0; i < 5; i++) { const l = leaf(.36, .1, '#4c7f30', 0, .7); l.position.y = .93; l.rotation.order = 'YXZ'; l.rotation.y = i * 1.257; l.rotation.x = 1.35; g.add(l); } g.add(tube([[0, .92, 0], [.03, 1.02, 0], [.07, 1.12, 0]], .025, mat('#4c7f30', .7))); return g; } };
 
 // Beeren, Apfel, Pfirsich, Passionsfrucht
-const berry = (x, y, z, r, m) => { const g = group(); for (let i = 0; i < 34; i++) { const t = Math.acos(1 - 2 * (i + .5) / 34), a = i * 2.4; g.add(mesh(new THREE.SphereGeometry(r * .3, 12, 10), m, Math.sin(t) * Math.cos(a) * r * .8, Math.cos(t) * r, Math.sin(t) * Math.sin(a) * r * .8)); } g.position.set(x, y, z); return g; };
+export const berry = (x, y, z, r, m) => { const g = group(); for (let i = 0; i < 34; i++) { const t = Math.acos(1 - 2 * (i + .5) / 34), a = i * 2.4; g.add(mesh(new THREE.SphereGeometry(r * .3, 12, 10), m, Math.sin(t) * Math.cos(a) * r * .8, Math.cos(t) * r, Math.sin(t) * Math.sin(a) * r * .8)); } g.position.set(x, y, z); return g; };
 export const raspberries = (r = .3) => { const m = mat('#c21a45', .4); return group(berry(-r * 1.15, r, 0, r, m), berry(r * 1.05, r, r * .3, r, m), berry(0, r * 2.35, 0, r * .95, m)); };
 export const passionHalf = () => { const face = canvas(128, 128, (c, w) => { c.fillStyle = '#f2e6c4'; c.fillRect(0, 0, w, w); c.fillStyle = '#e8a21f'; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.fill(); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i) * 8.6; c.fillStyle = '#2a1a10'; c.beginPath(); c.ellipse(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 5, 3.4, a, 0, 7); c.fill(); } }), skin = mat('#5a2340', .5), h = group(mesh(new THREE.SphereGeometry(.42, 40, 20, 0, 6.2832, Math.PI / 2, Math.PI / 2), skin), mesh(new THREE.CircleGeometry(.415, 48), mat('#fff', .3, { map: face }))); h.children[1].rotation.x = -Math.PI / 2; return h; };
 const passion = () => { const h = passionHalf(); h.position.set(.4, .4, .2); h.rotation.x = .75; return group(mesh(bumpy(.42, .012, 6), mat('#5a2340', .5), -.4, .42, -.15), h); };
@@ -70,7 +71,7 @@ const orchard = (color, squash, cleft) => () => { const g = group(mesh(bumpy(.55
 const MODELS = {
   grapefruit: () => citrus('#f0a35a', '#ea6a5a'), raspberry: () => raspberries(), rosemary: () => herb('#5f7f5a', .09, 0, .8), apple: orchard('#c8322a', .9), 'peach-puree': orchard('#f0a45c', .95, 1), 'passion-puree': passion, tea: () => cup(true),
   lime: () => citrus('#5f9c2c', '#c5dc7a'), lemon: () => citrus('#f2cf2b', '#f9ea93', true), orange: () => citrus('#ef8a1d', '#f8b04a'), 'orange-juice': () => citrus('#ef8a1d', '#f8b04a'), 'grapefruit-soda': () => citrus('#f0a35a', '#ea6a5a'),
-  mint: () => herb('#3f8f3c', .34, .16, .75), basil: () => herb('#58a838', .62, 0, .34), ginger, cucumber, 'egg-white': egg, sugar, ice, salt: () => bowl('#ffffff', 1), cherries, olives, 'coconut-cream': coconut, espresso: () => cup(false), coffee: () => cup(true), ...FRUIT,
+  mint: () => herb('#3f8f3c', .34, .16, .75), basil: () => herb('#58a838', .62, 0, .34), ginger, cucumber, 'egg-white': egg, sugar, ice, salt: () => bowl('#ffffff', 1), cherries, olives, 'coconut-cream': coconut, espresso: () => cup(false), coffee: () => cup(true), ...FRUIT, ...PFLANZEN3D,
 };
 export const hasModel = id => id in MODELS;
 /** Textur samt Zeichenfläche freigeben. Auf dem iPhone ist der Speicher für Zeichenflächen knapp, danach blieben Bilder leer. */
@@ -81,7 +82,7 @@ export const buildZutat = id => wrap(MODELS[id]());
 
 // Was in eine Flasche oder ein Glas gehört, zeichnet die Flaschen-Engine: [Form, Inhalt, Etikett, Verschluss, Glas]
 const BOTTLED = {
-  soda: ['soda', '#dfeaea', '#cfe3ee', '#2c5d86'], tonic: ['soda', '#e6eeda', '#f2df5a', '#c0a060'], 'ginger-beer': ['soda', '#e2c58a', '#f1e6cd', '#7a5a34', '#5b3414'], cola: ['soda', '#2a120a', '#d8323a', '#d8323a'],
+  soda: ['soda', '#dfeaea', '#cfe3ee', '#2c5d86'], tonic: ['soda', '#e6eeda', '#f2df5a', '#c0a060'], 'ginger-beer': ['soda', '#e2c58a', '#f1e6cd', '#7a5a34', '#5b3414'], 'tonic-indian': ['soda', '#eaf1e2', '#f2df5a', '#c0a060'], 'tonic-dry': ['soda', '#eef3f0', '#e9edf0', '#7f8a92'], 'tonic-mediterranean': ['soda', '#e6efe8', '#a9cfe0', '#2c6d8c'], 'tonic-elderflower': ['soda', '#eef0d2', '#dfe8b4', '#6f9440'], 'tonic-cucumber': ['soda', '#dcecd2', '#8fc08a', '#2f6b45'], 'tonic-citrus': ['soda', '#f4efc4', '#f6d35c', '#d98a1e'], 'tonic-pink': ['soda', '#f2b8bf', '#f7dbe0', '#c2486a'], 'bitter-lemon': ['soda', '#eee9a8', '#f3e36a', '#2f6b45'], cola: ['soda', '#2a120a', '#d8323a', '#d8323a'],
   lemonade: ['soda', '#f1efc4', '#f6f2c8', '#e0b92c'], 'ginger-ale': ['soda', '#e3b765', '#f0e2b8', '#3f7a4a'], 'aperitif-0': ['soda', '#e2521f', '#f8e3d0', '#e2521f'], 'sparkling-0': ['wine', '#efe0a0', '#f3efe2', '#c0a060', '#3f5a34'], 'raspberry-syrup': ['soda', '#a8123c', '#f7dbe0', '#8c1f3c'], 'vanilla-syrup': ['soda', '#ead9a6', '#f7eed2', '#8a6236'],
   'sugar-syrup': ['soda', '#f3ecd6', '#f4f1ea', '#c0a060'], 'honey-syrup': ['jar', '#d9962e', '#f6e9c8', '#c0a060'], 'honey-ginger': ['jar', '#c9882a', '#efe0bd', '#8a6236'], agave: ['soda', '#c98a3a', '#dfe8c4', '#2f6b45'], orgeat: ['soda', '#f2e8d4', '#efe0bd', '#8a6236'], grenadine: ['soda', '#b3122a', '#f6d9d4', '#8c1f28'], 'elder-syrup': ['soda', '#efe19a', '#eef0dc', '#2f6b45'],
   cream: ['milk', '#fbf6ea', '#dcecf5', '#2c5d86', '#f0ede6'], tabasco: ['bitters', '#c4261c', '#f4efdf', '#b3222b'], worcester: ['bitters', '#3a1a0c', '#f0b765', '#1b1d22', '#5b3414'],

@@ -1,5 +1,7 @@
 // Wissensbasis: Zutaten, Techniken, Gläser und Werkzeuge. Eigene Texte. Zu jeder Zutat: [Was es ist, Geschmack, Tipp].
+import { PFLANZEN } from './pflanzen.js';
 export const WAS = {
+  ...Object.fromEntries(PFLANZEN.map(p => [p[0], p[4]])),
   gin: ['Klarer Brand aus neutralem Alkohol, aromatisiert mit Wacholder und weiteren Kräutern, Samen und Schalen. In der EU enthält er mindestens 37.5 % Vol. «London Dry» heisst, dass nach dem Brennen kaum mehr etwas dazukommen darf, vor allem kein Aroma.', 'Wacholder, Zitrusschale, Koriander, trocken', 'Ein klassischer, wacholderbetonter Gin passt in fast jedes Rezept. Blumige Sorten gehen im Negroni unter.'],
   'old-tom': ['Leicht gesüsster Ginstil aus dem England des 18. und 19. Jahrhunderts, älter als der trockene London Dry.', 'Wacholder, runder und etwas süsser', 'Gute Wahl für den Tom Collins. Zuckersirup dann etwas reduzieren.'],
   'sloe-gin': ['Likör aus Gin und Schlehen, mit mindestens 25 % Vol. Trotz des Namens gehört er zu den Likören.', 'Beerig, süss-herb, leicht mandelig', 'Mit Tonic oder Prosecco ein einfacher Aperitif.'],
@@ -94,7 +96,7 @@ export const WAS = {
   orgeat: ['Sirup aus Mandeln mit einem Hauch Orangenblüte.', 'Mandel, blumig, cremig', 'Vor dem Gebrauch schütteln. Enthält Mandeln, auf Allergien achten.'],
   grenadine: ['Roter Sirup, ursprünglich aus Granatapfel.', 'Süss, beerig', 'Billige Sorten sind nur Farbe und Zucker. Selber machen: Granatapfelsaft und Zucker zu gleichen Teilen erwärmen.'],
   'elder-syrup': ['Sirup aus Holunderblüten.', 'Blumig, Zitrone', 'Alkoholfrei und günstiger als Likör, dafür süsser.'],
-  lime: ['Saft der Limette.', 'Sauer, grün, leicht bitter', 'Frisch pressen und am selben Tag brauchen.'],
+  lime: ['Saft der Limette.', 'Sauer, grün, leicht bitter', 'Frisch pressen und innert vier bis sechs Stunden brauchen.'],
   lemon: ['Saft der Zitrone.', 'Sauer, klar', 'Frisch pressen. Eine Zitrone ergibt etwa 3 bis 5 cl. Zimmerwarm gibt sie mehr Saft.'],
   mint: ['Minzblätter, am besten Nana- oder Marokkanische Minze.', 'Frisch, kühl', 'Nur andrücken, nicht zerreiben. Als Garnitur kurz in der Hand anklatschen.'],
   orange: ['Orange für Scheiben und Zesten.', 'Süsslich, ätherische Öle in der Schale', 'Für Zesten Bio-Früchte nehmen und heiss waschen.'],
@@ -134,17 +136,12 @@ export const WAS = {
 /** Techniken: [id, Name, kurz, Absätze, Werkzeug fürs Bild] */
 export const TECHNIK = [
   ['schuetteln', 'Schütteln', 'Für alles mit Saft, Rahm, Ei oder Sirup', ['Zutaten in den Shaker, zuletzt viel Eis dazu, mindestens zwei Drittel voll. Verschliessen und 10 bis 12 Sekunden kräftig schütteln.', 'Der Drink wird kalt, verdünnt und luftig. Beschlägt das Metall, ist er bereit.', 'Kohlensäurehaltiges nie mitschütteln, das kommt am Schluss dazu.'], 'shaker'],
-  ['trocken', 'Dry Shake', 'Fester Schaum mit Eiweiss', ['Zuerst alles ohne Eis rund 10 Sekunden schütteln, dann Eis dazugeben und nochmals schütteln.', 'Halte den Deckel gut fest. Ohne Kälte saugt sich der Shaker weniger fest zu.'], 'boston'],
   ['ruehren', 'Rühren', 'Für klare, kräftige Drinks', ['Rührglas mit Eis füllen, Zutaten dazugeben und den Barlöffel mit dem Rücken der Glaswand entlangführen.', '25 bis 30 Sekunden ruhig drehen. Der Drink bleibt klar und seidig, weil keine Luft hineinkommt.', 'Faustregel: rühren, wenn nur Alkoholisches drin ist, schütteln, sobald Saft, Rahm oder Ei dazukommt.'], 'ruehrglas'],
   ['bauen', 'Im Glas bauen', 'Gin & Tonic, Mule, Spritz', ['Eis ins Glas, zuerst die Spirituose, dann den Filler. So mischt sich alles fast von selbst.', 'Mit dem Barlöffel einmal vom Boden nach oben heben, damit die Kohlensäure bleibt.'], 'barloeffel'],
   ['druecken', 'Andrücken', 'Kräuter und Früchte im Glas', ['Früchte kräftig, Kräuter nur sanft drücken. Zerrissene Minze wird bitter.', 'Ein Glas mit dickem Boden verwenden, nie ein dünnes Stielglas.'], 'stoessel'],
   ['doppelt', 'Doppelt abseihen', 'Ohne Eissplitter und Fruchtfleisch', ['Barsieb auf den Shaker setzen und durch ein feines Sieb ins Glas giessen.', 'Lohnt sich bei allem, was ohne Eis serviert wird, und bei Kräutern.'], 'feinsieb'],
-  ['zeste', 'Zeste', 'Duft aus der Schale', ['Mit dem Sparschäler einen breiten Streifen ohne viel Weiss abziehen.', 'Über dem Glas mit der Aussenseite nach unten zusammendrücken, damit die Öle auf den Drink sprühen. Dann den Rand abreiben und die Zeste hineinlegen.'], 'schaeler'],
   ['schichten', 'Schichten', 'White Russian, Irish Coffee, Dark & Stormy', ['Die leichtere Flüssigkeit langsam über den Rücken des Barlöffels laufen lassen.', 'Viel Zucker macht schwer und sinkt, Alkohol und Rahm schwimmen oben.'], 'barloeffel'],
-  ['rand', 'Salz- und Zuckerrand', 'Margarita und Sidecar', ['Aussenkante mit Zitrone oder Limette befeuchten und in Salz oder Zucker drehen. Innen bleibt der Rand sauber.', 'Nur eine Hälfte bestreuen, dann kann jeder selbst wählen.'], 'waage'],
   ['kuehlen', 'Glas vorkühlen', 'Hält Drinks ohne Eis länger kalt', ['Glas 10 Minuten ins Tiefkühlfach stellen, oder mit Eis und Wasser füllen, solange du mixt.', 'Bei Coupette und Martiniglas macht das den grössten Unterschied.'], 'eisform'],
-  ['messen', 'Genau messen', 'Der wichtigste Handgriff', ['Schon ein halber Zentiliter mehr Zitrone verschiebt die Balance. Miss jede Zutat, auch wenn es schnell gehen soll.', 'Fülle bis zum Rand, bis sich die Oberfläche leicht wölbt. Beginne mit den günstigen Zutaten, dann kostet ein Fehler wenig.'], 'messbecher'],
-  ['balance', 'Balance verstehen', 'Süss, sauer, stark', ['Viele Drinks folgen derselben Formel: 2 Teile Spirituose, 1 Teil sauer, etwas weniger als 1 Teil süss. Daiquiri, Whiskey Sour und Sidecar sind Geschwister.', 'Zu sauer? Einen Barlöffel Sirup dazu. Zu süss? Etwas Zitrone. Flach? Zwei Spritzer Bitters oder eine Prise Salz.'], 'presse'],
 ];
 
 /** Gläser: Name wie im Rezept → [Inhalt, Text] */

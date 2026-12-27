@@ -1,7 +1,7 @@
 // Sprachen. Die App ist auf Deutsch geschrieben; für Englisch und Französisch werden sichtbare Texte beim Einfügen ersetzt.
 // texte.* enthält die Oberfläche, inhalt.* Drinks und Wissen. Schlüssel ist der deutsche Text. Zahlen stehen als «#», eingesetzte Namen als «{}».
 export const LANGS = [['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français']];
-const LOCALE = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH' }, NUM = /\d[\d.,:’'%]*\d%?|\d%?/g, ATTR = ['placeholder', 'aria-label', 'aria-valuetext', 'title', 'alt', 'label'];
+const LOCALE = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH' }, NUM = /\d[\d.,:’'%]*\d%?|\d%?/g, ATTR = ['placeholder', 'aria-label', 'aria-valuetext', 'title', 'alt', 'label', 'data-ph'];
 const known = l => LANGS.some(x => x[0] === l) ? l : '';
 const guess = () => { for (const n of navigator.languages || [navigator.language || 'de']) { const l = known(String(n).slice(0, 2).toLowerCase()); if (l) return l; } return 'en'; };
 let stored = ''; try { stored = known(localStorage.getItem('sr_lang')); } catch { /* ohne Merkhilfe */ }

@@ -23,6 +23,24 @@ const S = {
   wine: { n: 2, d: 1, pts: [[.43, 0, .04], [.43, 1.62, .24], [.17, 2.02, .14], [.15, 2.72, 0]], label: [.38, 1.32, 62], cap: [.165, .34], full: 2.3 },
   cube: { n: 6, d: .84, pts: [[.55, 0, .05], [.55, 1.18, .14], [.17, 1.4, .08], [.165, 1.76, 0]], label: [.26, .98, 40], cap: [.22, .3], full: 1.5 },
   bitters: { n: 2, d: 1, pts: [[.27, 0, .03], [.27, 1.0, .16], [.1, 1.26, .08], [.095, 1.5, 0]], label: [.12, .96, 72], cap: [.125, .2], full: 1.3 },
+  cylinder: { n: 2, d: 1, pts: [[.4, 0, .03], [.4, 1.95, .07], [.16, 2.05, .05], [.155, 2.4, 0]], label: [.4, 1.55, 62], cap: [.2, .34], full: 1.98 },
+  slim: { n: 2, d: 1, pts: [[.25, 0, .04], [.25, 2.1, .2], [.11, 2.4, .1], [.105, 2.95, 0]], label: [.5, 1.6, 66], cap: [.13, .26], full: 2.5 },
+  bell: { n: 2, d: 1, pts: [[.62, 0, .07], [.56, .5, .4], [.36, 1.2, .5], [.16, 1.75, .3], [.15, 2.3, 0]], label: [.2, .8, 50], cap: [.19, .32], full: 1.9 },
+  ball: { n: 2, d: 1, pts: [[.34, 0, .06], [.72, .66, .62], [.2, 1.42, .22], [.15, 1.6, .08], [.145, 2.15, 0]], label: [.42, .92, 40], cap: [.18, .3], full: 1.6 },
+  decanter: { n: 5, d: .9, pts: [[.56, 0, .05], [.58, .95, .1], [.24, 1.28, .12], [.15, 1.45, .08], [.17, 1.9, 0]], label: [.24, .78, 36], cap: [.26, .46], full: 1.35, stop: 'ball' },
+  apotheke: { n: 2, d: 1, pts: [[.46, 0, .06], [.46, 1.15, .2], [.2, 1.42, .08], [.17, 1.5, .03], [.17, 1.72, 0]], label: [.26, .96, 60], cap: [.21, .28], full: 1.4 },
+  triangle: { n: 3, poly: 3, d: 1, pts: [[.6, 0, .05], [.56, 1.55, .26], [.17, 2.0, .12], [.155, 2.55, 0]], label: [.38, 1.3, 46], cap: [.175, .3], full: 2.1 },
+  hexagon: { n: 3, poly: 6, d: 1, pts: [[.47, 0, .03], [.47, 1.6, .1], [.17, 1.86, .08], [.16, 2.35, 0]], label: [.36, 1.3, 42], cap: [.2, .32], full: 1.96 },
+  octagon: { n: 3, poly: 8, d: 1, pts: [[.45, 0, .03], [.5, 1.5, .12], [.18, 1.82, .08], [.17, 2.25, 0]], label: [.36, 1.22, 46], cap: [.2, .34], full: 1.9 },
+  waist: { n: 2, d: 1, pts: [[.47, 0, .06], [.47, .35, .3], [.35, .95, .5], [.46, 1.55, .3], [.16, 1.95, .14], [.155, 2.45, 0]], label: [.62, 1.3, 58], cap: [.18, .3], full: 2.02 },
+  cone: { n: 2, d: 1, pts: [[.44, 0, .04], [.4, .4, .2], [.13, 2.7, .1], [.125, 2.95, 0]], label: [.35, 1.15, 60], cap: [.145, .24], full: 2.6 },
+  pocket: { n: 3.4, d: .42, pts: [[.56, 0, .07], [.56, 1.25, .28], [.16, 1.5, .07], [.15, 1.72, 0]], label: [.28, 1.05, 34], cap: [.18, .24], full: 1.44 },
+  jug: { n: 2, d: 1, pts: [[.48, 0, .05], [.5, 1.25, .5], [.17, 1.7, .12], [.17, 1.98, 0]], label: [.36, 1.05, 56], cap: [.14, .26], full: 1.7, handle: true },
+  lowwide: { n: 5, d: .55, pts: [[.72, 0, .06], [.72, .95, .3], [.17, 1.3, .1], [.16, 1.75, 0]], label: [.22, .84, 34], cap: [.2, .32], full: 1.36 },
+  longneck: { n: 2, d: 1, pts: [[.44, 0, .05], [.45, .85, .34], [.14, 1.45, .16], [.125, 2.85, 0]], label: [.22, .82, 58], cap: [.15, .26], full: 2.2 },
+  champ: { n: 2, d: 1, pts: [[.47, 0, .05], [.47, 1.25, .5], [.15, 2.3, .3], [.145, 2.6, 0]], label: [.32, 1.12, 60], cap: [.185, .62], full: 2.3 },
+  swing: { n: 2, d: 1, pts: [[.4, 0, .06], [.4, 1.5, .34], [.15, 2.05, .12], [.145, 2.45, 0]], label: [.36, 1.25, 60], cap: [.13, .22], full: 2.12, wire: true },
+  mini: { n: 2, d: 1, pts: [[.2, 0, .03], [.2, .62, .12], [.085, .82, .05], [.08, 1.0, 0]], label: [.1, .54, 66], cap: [.1, .15], full: .86 },
   soda: { n: 2, d: 1, pts: [[.27, 0, .05], [.27, .82, .22], [.11, 1.2, .1], [.1, 1.5, 0]], label: [.2, .72, 66], cap: [.135, .09], full: 1.32 },
   jar: { n: 2, d: 1, pts: [[.42, 0, .07], [.42, .8, .12], [.36, .9, 0]], label: [.18, .66, 50], cap: [.4, .2], full: .84 },
   milk: { n: 2, d: 1, pts: [[.33, 0, .06], [.33, .95, .3], [.19, 1.3, .12], [.21, 1.5, 0]], label: [.25, .8, 50], cap: [.23, .1], full: 1.4 },
@@ -59,6 +77,8 @@ function fromPhoto(f, size, cut) {
   pr.push([neck * .94, (1 - c) * h + .06]); const li = 1 - c, fullY = clamp(li - .07, .5, .93) * h;
   return { n, d, pr, pts: [[body * h, 0, 0], [neck * .94, 0, 0]], label: [f.l[0] / 1000 * h, Math.min(f.l[1] / 1000, li - .03) * h, Math.asin(Math.min(.97, f.l[2] / 100)) * 180 / Math.PI], cap: [capR + .004, c * h, true], full: fullY, own: true };
 }
+/** Abstand der Kante eines Vielecks mit weichen Ecken; eine Fläche zeigt immer nach vorne */
+const poly = (n, a) => { const w = Math.PI * 2 / n, q = p => { const b = ((a + p + w / 2) % w + w) % w - w / 2; return Math.min(1, Math.cos(Math.PI / n) * 1.06 / Math.cos(b)); }; return (q(-.09) + q(0) * 2 + q(.09)) / 4; };
 const shapes = {};
 function shape(key) {
   const b = typeof key === 'object' ? key : { shape: key }, own = b.form?.p?.length > 8; key = own ? JSON.stringify([b.form, b.size, b.cut]) : b.shape;
@@ -66,7 +86,7 @@ function shape(key) {
   const def = own ? fromPhoto(b.form, b.size, b.cut) : S[key] || S.round, pr = def.pr || profile(def), rmax = Math.max(...pr.map(p => p[0])), rmin = def.pts.at(-1)[0];
   const at = y => { for (let i = 1; i < pr.length; i++) if (pr[i][1] >= y) { const [a, b] = [pr[i - 1], pr[i]]; const t = (y - a[1]) / (b[1] - a[1] || 1); return lerp(a[0], b[0], clamp(t, 0, 1)); } return pr.at(-1)[0]; };
   const body = r => { const t = clamp((r - rmin) / (rmax - rmin) * 1.5, 0, 1); return t * t * (3 - 2 * t); };
-  const point = (r, y, a) => { const k = body(r), n = lerp(2, def.n, k), c = Math.sin(a), s = Math.cos(a); const f = (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n); return [r * f * c, y, r * f * s * lerp(1, def.d, k)]; };
+  const point = (r, y, a) => { const k = body(r), n = lerp(2, def.n, k), c = Math.sin(a), s = Math.cos(a); const f = def.poly ? lerp(1, poly(def.poly, a), k) : (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n); return [r * f * c, y, r * f * s * lerp(1, def.d, k)]; };
   // Volumentabelle des Innenraums
   const N = 240, y0 = BASE, vol = [0]; let v = 0;
   const area = y => { const r = Math.max(.02, at(y) - WALL); let A = 0, p = point(r, y, 0); for (let j = 1; j <= 24; j++) { const q = point(r, y, j / 24 * Math.PI * 2); A += p[2] * q[0] - q[2] * p[0]; p = q; } return Math.abs(A) / 2; };
@@ -130,8 +150,11 @@ function build(b, photo) {
   lm.material.transparent = true; // hinter dem Inhalt nicht vordrängeln, aber nach dem Glas zeichnen
   const [cr, ch] = sh.def.cap, cm = new THREE.MeshStandardMaterial({ color: b.cap || '#1b1d22', roughness: .42, metalness: .15 });
   const cp = [[0, 0], [cr, 0], [cr, ch - .03], [cr - .03, ch], [0, ch]].map(p => new THREE.Vector2(...p));
+  if (sh.def.stop) cp.splice(0, cp.length, ...[[0, 0], [.13, 0], [.13, .12]].map(p => new THREE.Vector2(...p)), ...Array.from({ length: 15 }, (_, i) => { const a = (i + 3) / 17 * Math.PI; return new THREE.Vector2(Math.sin(a) * .2, .3 - Math.cos(a) * .2); }));
+  if (sh.def.handle) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.15, 1.82, 0], [.42, 1.86, 0], [.56, 1.6, 0], [.44, 1.3, 0]].map(p => new THREE.Vector3(...p))), 30, .045, 10), new THREE.MeshStandardMaterial({ color: b.glass || '#e4efee', roughness: .4 }), 5);
+  if (sh.def.wire) for (const x of [-1, 1]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, sh.top + .16, 0], [x * .17, sh.top + .08, 0], [x * .175, sh.top - .12, .02], [x * .15, sh.top - .3, .05]].map(p => new THREE.Vector3(...p))), 24, .012, 8), new THREE.MeshStandardMaterial({ color: '#b9bdc2', roughness: .3, metalness: .5 }), 6);
   const cap = add(new THREE.LatheGeometry(cp, 48), cm, 5); cap.geometry.computeVertexNormals(); cap.position.y = sh.top - .1;
-  const ring = add(new THREE.CylinderGeometry(cr + .006, cr + .006, .035, 48), new THREE.MeshStandardMaterial({ color: '#c9b083', roughness: .35, metalness: .3 }), 5); ring.position.y = sh.top - .1 + .05;
+  const ring = add(new THREE.CylinderGeometry((sh.def.stop ? .165 : cr) + .006, (sh.def.stop ? .165 : cr) + .006, .035, 48), new THREE.MeshStandardMaterial({ color: '#c9b083', roughness: .35, metalness: .3 }), 5); ring.position.y = sh.top - .1 + .05;
   g.userData.fill = f => { liq.geometry.dispose(); liq.visible = f > .002; if (liq.visible) liq.geometry = liquidGeo(sh, f); };
   g.userData.fill(clamp((b.ml ?? 0) / (b.size || 700), 0, 1));
   g.userData.dispose = () => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); freeTex(o.material.map); o.material.dispose(); } }); };

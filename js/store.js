@@ -79,7 +79,7 @@ export async function inlinePhoto(url) {
 /** Etikettbild aus einer Sicherung übernehmen */
 export async function takePhoto(url) {
   if (kind === 'local') return /^data:image\//.test(url) ? url : ''; if (!/^data:image\/(png|jpeg|webp);/.test(url) || !assets) return '';
-  try { const i = new Image(); i.src = url; await i.decode(); const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(i.width, i.height)); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return await savePhoto(c); } catch (e) { console.warn(e); return ''; }
+  try { const i = new Image(); i.src = url; await i.decode(); const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(i.width, i.height)); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return await savePhoto(c); } catch (e) { console.warn(e); return ''; }
 }
 export async function dropPhoto(url) { if (assets && String(url).startsWith('/_blob/')) try { await assets.delete(url.slice(7)); } catch (e) { console.warn(e); } }
 
