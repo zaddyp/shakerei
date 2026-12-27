@@ -1,9 +1,11 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '2.6';
+export const VERSION = '2.7';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '2.7', ic: 'M12 4v11M7 10l5 5 5-5M5 20h14', t: 'Shakerei als richtige App', x: 'Lade die App auf iPhone, Android, Windows oder Mac. Sie erkennt dein Gerät, zeigt die passenden Schritte und nimmt dein eigenes Icon mit. Installiert läuft sie auch ohne Internet.', go: 'mehr', b: 'Zu «Mehr»' },
+  { v: '2.7', ic: 'M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', t: 'Deutsch, Englisch, Französisch', x: 'Wechsle die Sprache jederzeit unter «Mehr».', go: 'mehr', b: 'Zu «Mehr»' },
   { v: '2.6', ic: 'M11 3h2v5l3 3v10H8V11l3-3zM8 15h8', t: 'Stand setzen und zusehen', x: 'Der Schieber liegt jetzt direkt unter der 3D-Flasche. Beim Schieben siehst du Füllhöhe und Menge zugleich.', go: 'regal', b: 'Zum Regal' },
   { v: '2.5', ic: 'M4 5h16l-8 8zM12 13v7M8 20h8', t: 'Jeder Drink in 3D', x: 'Jeder Cocktail hat jetzt ein eigenes Bild mit Glas, Farbe, Eis und Garnitur. Dazu ein Beschrieb und die Zubereitung Schritt für Schritt. Eigene Rezepte bekommen ihr Bild automatisch.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '2.5', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Wissensbasis', x: 'Schlag nach, was hinter Spirituosen, Bitters und Zutaten steckt, wie Techniken gehen und wofür welches Werkzeug da ist. Du findest sie im «Barbuch».', go: 'trinkbuch', b: 'Zum Barbuch' },
@@ -21,6 +23,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '2.7', d: '27. Dezember 2026', t: ['App-Download mit Anleitung für dein Gerät', 'Eigenes Icon auf dem Home-Bildschirm', 'Deutsch, Englisch und Französisch', 'Bestimmungen beim ersten Start', 'Offline nutzbar', 'Sicherung mit Etikettbildern'] },
   { v: '2.6', d: '27. Dezember 2026', t: ['Fehlende 3D-Bilder behoben', 'Schieber mit Mengenangabe direkt bei der Flasche', 'Wissensbasis und Messbecher-Finder neu im «Barbuch»'] },
   { v: '2.5', d: '27. Dezember 2026', t: ['3D-Bild, Beschrieb und Schritt-für-Schritt-Anleitung zu jedem Drink', 'Wissensbasis', 'Messbecher-Finder', 'Einkaufsliste und Trinkbuch neu im Reiter «Barbuch»', 'Design- und Stilanpassungen'] },
   { v: '2.4', d: '27. Dezember 2026', t: ['Flaschenverzeichnis erweitert'] },
@@ -52,8 +55,8 @@ export const INFO = {
   etikett: 'Am besten klappt ein Produktbild mit einfarbigem Hintergrund und einer einzelnen, geraden Flasche. Dann übernimmt die App auch Umriss und Farben. Bei anderen Fotos ziehst du den Rahmen selbst um das Etikett. Verarbeitet wird das Bild auf deinem Gerät, gespeichert wird nur der Ausschnitt.',
   zaehlt: 'Bestimmt, in welchen Rezepten die Flasche passt. Ein Bourbon zählt auch als Whisky, umgekehrt nicht.',
   darstellung: 'Automatisch folgt dem Gerät. Die Wahl gilt auf allen deinen Geräten.',
-  icon: 'Das Icon erscheint hier in der App. Auf dem Home-Bildschirm zeigt eine App innerhalb von Claude immer das Symbol von Claude. Du kannst dein Icon als Bild speichern und zum Beispiel in einem Kurzbefehl verwenden.',
-  sicherung: 'Die Sicherung enthält alles ausser den Etikettbildern und ist zum Zurückspielen gedacht. Einträge mit gleicher Kennung werden überschrieben, alle anderen bleiben.',
+  icon: 'Das Icon gilt für die installierte App. Wähle es, bevor du die App lädst. Innerhalb von Claude zeigt der Home-Bildschirm immer das Symbol von Claude.',
+  sicherung: 'Die Sicherung enthält alles samt Etikettbildern und ist zum Zurückspielen oder Umziehen gedacht. Einträge mit gleicher Kennung werden überschrieben, alle anderen bleiben.',
   export: 'Excel enthält drei Blätter: Flaschen, eigene Rezepte und Trinkbuch. CSV enthält die Flaschen und öffnet sich in jedem Tabellenprogramm.',
   import: 'Nötig ist eine Kopfzeile mit «Name» und einer weiteren Spalte wie Zutat, Grösse, Preis oder Alkohol. Vor dem Übernehmen siehst du, was erkannt wurde. Eine Händlerliste kannst du auch nur als Verzeichnis ablegen, dann steht sie bei der Flaschensuche bereit.',
   abzeichen: 'Abzeichen gibt es fürs Sammeln, Mixen und Ausprobieren. Beispielflaschen zählen nicht. Einige sind geheim.',
@@ -74,6 +77,7 @@ export const TOUR = [
 export const ANLEITUNG = [
   ['Flaschen erfassen', ['Tippe im Regal auf das Plus und such den Namen. Vorschläge kommen aus den Vorlagen, dem Händlerverzeichnis und deinen Listen.', 'Mit «Bei Galaxus suchen» fragst du das aktuelle Angebot samt Preis ab. Dafür muss der Galaxus-Connector in Claude verbunden sein, beim ersten Mal fragt Claude nach deiner Erlaubnis.', 'Alles lässt sich vor dem Speichern anpassen, auch Form, Farben und Preis.']],
   ['Originaletikett übernehmen', ['Tippe in der Flasche auf «Originaletikett» und öffne das Originalbild. Tippe es lange an, wähle «Kopieren» und füge es in der App im gestrichelten Feld ein. Ein gesichertes Bild oder ein eigenes Foto geht ebenso.', 'Die App liest aus einem Produktbild Umriss, Glas, Inhalt, Verschluss und Etikett. Den Ausschnitt verschiebst du an den Ecken.', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.']],
+  ['App laden', ['Unter «Mehr» tippst du auf «App laden». Die App erkennt Gerät und Browser und zeigt die passenden Schritte.', 'Wähle Name und Icon vorher. Eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie beim ersten Start ein.']],
   ['Private Bilddatei', ['Unter «Mehr» liest du eine ZIP mit Originalbildern ein. Wie du sie erstellst, steht dort.', 'Mit «Auf die Flaschen legen» bekommen alle passenden Flaschen im Regal Etikett, Form und Farben vom Original. Bei neuen Flaschen aus dem Verzeichnis passiert das automatisch.', 'Öffne die ZIP auf dem iPhone nicht vorher, sonst wird sie entpackt.']],
   ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein und tippst auf «Mixen und eintragen». Die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.']],
   ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.']],
@@ -84,8 +88,17 @@ export const ANLEITUNG = [
   ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
 ];
 
+/** Beim ersten Start zu akzeptieren. Bei wesentlichen Änderungen FASSUNG und STAND anpassen, dann fragt die App erneut. */
+export const FASSUNG = '1';
+export const STAND = 'Stand: 27. Dezember 2026';
+export const BEDINGUNGEN = [
+  ['Wofür die App gedacht ist', ['Shakerei ist ein privates Hobbyprojekt von @zaddyp für den privaten Gebrauch. Jede andere Nutzung braucht vorher sein Einverständnis.', 'Die App ist kostenlos, ohne Werbung und ohne Provision. Sie verkauft nichts und ist von keinem Händler oder Hersteller beauftragt.']],
+  ['Alkohol', ['Die App richtet sich an Erwachsene ab 18 Jahren. Trink massvoll und fahre danach nicht.', 'Gramm Alkohol sind Schätzungen. Sie sagen nichts über Fahrtüchtigkeit oder Gesundheit aus.', 'Achte bei Gästen auf Allergien, etwa bei Eiweiss, Nüssen oder Milch.']],
+  ['Inhalte und Bilder', ['Marken und Etiketten gehören ihren Inhabern. Lade nur Bilder, die du verwenden darfst, und gib Händlerbilder nicht weiter.']],
+  ['Keine Gewähr', ['Rezepte, Mengen, Preise und Beschriebe können Fehler enthalten. Massgebend sind Etikett und Händler.', 'Sichere deine Daten selbst. Für Schäden aus der Nutzung wird nicht gehaftet, soweit das Gesetz es zulässt. Es gilt Schweizer Recht.']],
+];
 export const DATENSCHUTZ = cloud => [
-  cloud ? 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen im Speicher dieser App in deinem Claude-Konto. Sie sind privat, solange du die App nicht teilst.' : 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen nur in diesem Browser auf diesem Gerät.',
+  cloud ? 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen im Speicher dieser App in deinem Claude-Konto. Sie sind privat, solange du die App nicht teilst.' : 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen nur in diesem Browser auf diesem Gerät. Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.',
   'Es gibt keine Werbung, keine Statistik und keine Weitergabe an Dritte durch diese App.',
   'Fotos werden auf deinem Gerät ausgewertet. Gespeichert wird nur der zugeschnittene Ausschnitt des Etiketts.',
   'Bei der Suche bei Galaxus geht dein Suchbegriff über den Claude-Connector an Galaxus. Das passiert nur, wenn du auf den Knopf tippst.',

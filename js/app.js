@@ -12,6 +12,9 @@ import { typicalLiquid } from './erkennen.js';
 import * as W from './wissen.js';
 import { drinkLook } from './drink3d.js';
 import { stepsOf, descOf, tasteOf, toolsOf } from './drinks.js';
+import * as G from './geraet.js';
+import * as E from './einstieg.js';
+import { LANGS, lang, locale, setLang, tr } from './sprache.js';
 import { Stage, thumb, zutatLook, CUTS } from './bottle3d.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -46,16 +49,16 @@ const setMeta = (id, ch) => save(S.put('meta', { ...(S.get('meta', id) || {}), .
 const ingName = id => A.index.get(id)?.l || 'Unbekannte Zutat';
 const amount = s => ['stk', 'blatt'].includes(s.u) ? `${L.fmtN(s.n)} ${D.UNIT_LABEL[s.u]}` : `${L.fmtN(s.n)} ${D.UNIT_LABEL[s.u] || s.u}`;
 const capText = c => c.n === Infinity ? '∞' : c.n >= 99 ? '99+' : String(c.n);
-const fmtDay = t => new Date(t).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-const fmtTime = t => new Date(t).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+const fmtDay = t => new Date(t).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+const fmtTime = t => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 const localIso = t => { const d = new Date(t), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g, '');
-const hit = (q, ...t) => { q = norm(q).trim(); return !q || q.split(/\s+/).every(w => norm(t.join(' ')).includes(w)); };
+const hit = (q, ...t) => { q = norm(q).trim(); return !q || q.split(/\s+/).every(w => norm(t.join(' ')).includes(w) || (lang !== 'de' && norm(t.map(x => String(x ?? '').split(', ').map(tr).join(' ')).join(' ')).includes(w))); };
 
 // ---------- Kleine Helfer ----------
 let toastT;
-function toast(msg, act, fn) { const t = $('#toast'); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg; t.append(s); if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { t.classList.remove('on'); fn(); }; t.append(b); } ($('#sheet').open ? $('#sheet') : document.body).append(t); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 7000 : 3200); }
+function toast(msg, act, fn) { const t = $('#toast'); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg; t.append(s); if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { t.classList.remove('on'); fn(); }; t.append(b); } ($('#gate[open]') || ($('#sheet').open ? $('#sheet') : document.body)).append(t); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 7000 : 3200); }
 const ask = (msg, ok = 'Löschen') => new Promise(res => { const d = $('#ask'); $('#askmsg').textContent = msg; $('#askyes').textContent = ok; const done = v => { d.close(); res(v); }; $('#askyes').onclick = () => done(true); $('#askno').onclick = () => done(false); d.oncancel = () => res(false); d.showModal(); });
 const img = (b, extra = '') => `<img data-thumb="${esc(b.id)}" alt="" ${extra}>`;
 const zimg = id => `<img data-zutat="${esc(id)}" alt="">`;
@@ -130,7 +133,7 @@ const PAGES = {
   trinkbuch() {
     const top0 = `<div class="duo"><button data-act="wissen" data-id="">${pic('tool', 'shaker')}<span><b>Wissensbasis</b><small>Drinks, Zutaten, Technik, Werkzeuge</small></span></button><button data-act="sheet" data-id="jigger">${pic('tool', 'messbecher')}<span><b>Messbecher</b><small>${A.set.jigger ? cupsText() : 'Inhalt bestimmen'}</small></span></button></div>${shopping()}`; if (!A.log.length) return top0 + '<h2>Trinkbuch</h2><p class="none" style="padding-top:12px">Noch nichts eingetragen. Öffne einen Cocktail und tippe auf «Mixen und eintragen», oder schenke direkt aus einer Flasche ein. Der Füllstand wird dabei abgezogen.</p>';
     const log = A.log.filter(e => !ui.lf || e.people.some(p => p.name === ui.lf)), n = e => ui.lf ? e.people.find(p => p.name === ui.lf).n : e.n, gr = e => (e.g || 0) * (ui.lf && e.n ? n(e) / e.n : 1);
-    const now = new Date(), months = [...Array(6)].map((_, i) => { const a = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1), b = new Date(now.getFullYear(), now.getMonth() - 4 + i, 1), x = log.filter(e => e.at >= a && e.at < b); return { l: a.toLocaleDateString('de-CH', { month: 'long' }), n: x.reduce((s, e) => s + n(e), 0), g: x.reduce((s, e) => s + gr(e), 0) }; }), mx = Math.max(1, ...months.map(m => m.n)), cur = months[5];
+    const now = new Date(), months = [...Array(6)].map((_, i) => { const a = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1), b = new Date(now.getFullYear(), now.getMonth() - 4 + i, 1), x = log.filter(e => e.at >= a && e.at < b); return { l: a.toLocaleDateString(locale(), { month: 'long' }), n: x.reduce((s, e) => s + n(e), 0), g: x.reduce((s, e) => s + gr(e), 0) }; }), mx = Math.max(1, ...months.map(m => m.n)), cur = months[5];
     const top = {}; log.forEach(e => { top[e.name] = (top[e.name] || 0) + n(e); }); const tl = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5), days = {}; log.slice(0, 200).forEach(e => (days[new Date(e.at).toDateString()] ||= []).push(e));
     return `${top0}${head('Trinkbuch', 'trinkbuch')}${A.people.length ? `<div class="chips">${chip('lf', '', 'Alle', !ui.lf)}${A.people.map(p => chip('lf', p, p, ui.lf === p)).join('')}</div>` : ''}
     <p class="big">${L.fmtN(cur.n)} ${cur.n === 1 ? 'Drink' : 'Drinks'} im ${cur.l}</p><p class="mut">Etwa ${Math.round(cur.g)} g reiner Alkohol. Ein Standarddrink enthält rund 10 bis 12 g.</p>
@@ -139,8 +142,9 @@ const PAGES = {
   },
   mehr() {
     const got = A.meta.badges?.got || {}, n = BADGES.filter(b => got[b.id]).length, row = (act, id, t, s, ic) => `<button class="item" data-act="${act}" data-id="${id}">${ic ? `<span class="ic">${icon(ic)}</span>` : ''}<div><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>${icon(NEXT)}</button>`;
-    return `<div class="list"><button class="item" data-act="sheet" data-id="icon"><img class="appic" src="${I.svgUrl(appIcon())}" alt=""><div><b>${esc(A.name)}</b><small>Icon und Name anpassen</small></div>${icon(NEXT)}</button>
+    return `<div class="list"><button class="item" data-act="sheet" data-id="icon"><img class="appic" src="${I.svgUrl(appIcon())}" alt=""><div><b>${esc(A.name)}</b><small>Icon und Name anpassen</small></div>${icon(NEXT)}</button>${G.standalone() ? '' : row('laden', '', 'App laden', 'Auf dem Home-Bildschirm oder Computer installieren', 'M12 4v11M7 10l5 5 5-5M5 20h14')}
       <button class="item" data-act="sheet" data-id="abzeichen"><span class="three">${(BADGES.filter(b => got[b.id]).slice(-3).map(b => badgeSvg(b)).join('')) || badgeSvg(BADGES[0], true)}</span><div><b>Abzeichen</b><small>${n} von ${BADGES.length} freigeschaltet</small></div>${icon(NEXT)}</button></div>
+    <h2>Sprache</h2><div class="seg three3" role="group" aria-label="Sprache">${LANGS.map(([k, l]) => `<button data-act="glang" data-id="${k}" aria-pressed="${k === lang}" data-nt>${l}</button>`).join('')}</div>
     ${head('Darstellung', 'darstellung')}<div class="seg three3" role="group" aria-label="Darstellung">${[['', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-act="theme" data-id="${v}" aria-pressed="${(A.set.theme || '') === v}">${l}</button>`).join('')}</div>
     <h2>Daten</h2><div class="list">${row('sheet', 'daten', 'Listen und Sicherung', 'Excel, CSV und Sicherung speichern oder einlesen', 'M12 3v12M7 10l5 5 5-5M4 20h16')}${row('sheet', 'quellen', 'Flaschenverzeichnis', `${V.all().length || 631} Flaschen${S.list('sources').length ? `, ${plural(new Set(S.list('sources').map(s => s.name)).size, 'eigene Liste', 'eigene Listen')}` : ''}`, 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6')}${row('sheet', 'bilder', 'Private Bilddatei', B.state() ? `${plural(B.state().n, 'Originalbild', 'Originalbilder')} auf diesem Gerät` : 'Originalbilder als ZIP einlesen', 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01')}${A.bottles.some(b => b.demo) ? row('undemo', '', 'Beispiele entfernen', 'Beispielflaschen und ihre Einträge', TRASH) : A.bottles.length ? '' : row('demo', '', 'Beispielregal laden', 'Zum Ausprobieren', PLUS)}</div>
     <h2>Hilfe</h2><div class="list">${row('tour', '', 'Rundgang starten', 'In einer Minute durch alle Funktionen', 'M8 5l11 7-11 7z')}${row('sheet', 'anleitung', 'Anleitung', 'Schritt für Schritt nachlesen', 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14')}${row('news', '', 'Neuigkeiten', `Neu in Version ${T.VERSION}`, 'M12 3l2.600 5.600 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z')}${row('sheet', 'kontakt', 'Rechtliches und Kontakt', 'Datenschutz, Haftung, Lizenzen', 'M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6z')}</div>
@@ -215,7 +219,7 @@ const SHEETS = {
       <div class="sect lvl"><div class="row"><h3 class="hd" style="flex:1">Stand von Hand setzen${info('stand')}</h3></div>${note('stand')}<div class="rng"><output id="lo" for="lvl" style="--p:${b.ml / b.size}">${L.fmtCl(b.ml)}</output><input type="range" id="lvl" aria-label="Stand" aria-valuetext="${L.fmtCl(b.ml)}" min="0" max="${b.size}" step="5" value="${b.ml}"></div><div class="ends"><span>leer</span><span>${L.fmtCl(b.size)}</span></div></div>
       <div class="sect">${head('Einschenken', 'einschenken', 'h3')}<div class="row" style="margin:12px 0">${[2, 4, 6].map(c => `<button class="btn" data-act="pour" data-id="${c * 10}" ${b.ml < c * 10 ? 'disabled' : ''}>${c} cl</button>`).join('')}<input id="pml" inputmode="decimal" placeholder="cl" aria-label="Andere Menge in cl" style="width:76px"><button class="btn ghost" data-act="pourx">Einschenken</button></div>${whoField(v)}</div>
       ${head('Reicht noch für', 'reicht')}${uses.length ? `<div class="list">${uses.slice(0, v.all ? 99 : 8).map(({ r, only, c }) => `<button class="item" data-act="recipe" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${c.n > 0 ? (c.n < only && c.limit != null ? `Begrenzt durch ${esc(ingName(r.slots[c.limit].ing))}` : 'Alles da') : only < 1 ? 'Zu wenig in dieser Flasche' : 'Fehlt: ' + esc(c.missing.map(i => ingName(r.slots[i].ing)).join(', '))}</small></div>${c.n > 0 ? `<span class="n">${capText(c)}<small><br>${c.n === 1 ? 'Drink' : 'Drinks'}</small></span>` : ''}</button>`).join('')}${uses.length > 8 && !v.all ? `<button class="item" data-act="all"><div><b>Alle ${uses.length} anzeigen</b></div></button>` : ''}</div>` : '<p class="mut">Noch kein Rezept mit dieser Zutat.</p>'}
-      ${b.note || b.price || b.bought || b.opened || https(b.url) || b.land ? `<h2>Angaben</h2><p>${[b.price ? `${chf(b.price)} gekauft, Rest ${chf(worth(b))}, pro 4 cl ${chf(b.price / b.size * 40)}` : '', esc([b.prod, b.land].filter(Boolean).join(', ')), b.bought ? 'Gekauft am ' + new Date(b.bought + 'T12:00').toLocaleDateString('de-CH') : '', b.opened ? 'Offen seit ' + new Date(b.opened).toLocaleDateString('de-CH') : '', https(b.url) ? `<a href="${esc(https(b.url))}" target="_blank" rel="noopener noreferrer">Beim Händler ansehen</a>` : '', esc(b.note)].filter(Boolean).join('<br>')}</p>` : ''}
+      ${b.note || b.price || b.bought || b.opened || https(b.url) || b.land ? `<h2>Angaben</h2><p>${[b.price ? `${chf(b.price)} gekauft, Rest ${chf(worth(b))}, pro 4 cl ${chf(b.price / b.size * 40)}` : '', esc([b.prod, b.land].filter(Boolean).join(', ')), b.bought ? 'Gekauft am ' + new Date(b.bought + 'T12:00').toLocaleDateString(locale()) : '', b.opened ? 'Offen seit ' + new Date(b.opened).toLocaleDateString(locale()) : '', https(b.url) ? `<a href="${esc(https(b.url))}" target="_blank" rel="noopener noreferrer">Beim Händler ansehen</a>` : '', esc(b.note)].filter(Boolean).join('<br>')}</p>` : ''}
       <div class="row" style="margin-top:20px"><button class="btn ghost" data-act="editbottle">Bearbeiten</button>${b.photo ? '' : '<button class="btn ghost" data-act="label">Originaletikett</button>'}<button class="btn ghost" data-act="again">Neue Flasche davon</button><button class="btn bad" data-act="delbottle">Löschen</button></div></div>`,
     after() {
       stage = new Stage($('#stage'), b, y => { const st = b.size > 400 ? 100 : b.size > 160 ? 50 : 20; let h = ''; for (let m = st; m <= b.size; m += st) { const big = m % (st * 2) === 0; h += `<u class="${big ? 'maj' : ''}" style="top:${y(m / b.size).toFixed(1)}px">${big ? `<span>${m / 10}</span>` : ''}</u>`; } $('#scale').innerHTML = h + '<strong id="mark"><span></span></strong>'; mark(bottle(b.id)?.ml ?? b.ml); });
@@ -258,28 +262,22 @@ const SHEETS = {
       ${no.length ? `<h2>Preis fehlt bei ${plural(no.length, 'Flasche', 'Flaschen')}</h2><p class="mut" style="margin-bottom:8px">Antippen, dann «Bearbeiten». Dort hilft die Suche bei Galaxus.</p><div class="list">${no.map(b => bRow(b, '')).join('')}</div>` : ''}` };
   },
   icon() {
-    const c = { ...I.DEFAULT, ...(A.set.icon || {}) }, sw = (k, l, f) => `<div class="icons">${l.map(x => `<button data-act="seticon" data-id="${k}:${x[0]}" aria-pressed="${c[k] === x[0]}" aria-label="${x[1]}" title="${x[1]}">${f(x)}</button>`).join('')}</div>`;
-    return { title: 'Icon und Name', html: `<div class="icbig"><img src="${I.svgUrl(appIcon(c))}" alt="App-Icon"></div>
-      <label class="lab">Name der App<input id="appname" maxlength="24" value="${esc(A.set.name || '')}" placeholder="${APP}"></label>
-      ${head('Symbol', 'icon')}${sw('sym', I.SYM, x => `<img src="${I.svgUrl(appIcon({ ...c, lab: 'none', sym: x[0] }))}" alt="">`)}
-      <h2>Hintergrund</h2>${sw('bg', I.BG, x => `<i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>`)}
-      <h2>Farbe des Symbols</h2>${sw('fg', I.FG, x => x[2] ? `<i style="background:${x[2]}"></i>` : '<i class="auto">A</i>')}
-      <h2>Beschriftung</h2><div class="seg three3">${I.LABEL.map(([v, l]) => `<button data-act="seticon" data-id="lab:${v}" aria-pressed="${c.lab === v}">${l}</button>`).join('')}</div>${c.lab === 'eigen' ? `<input id="icontxt" maxlength="16" aria-label="Eigener Text" style="margin-top:10px" value="${esc(c.txt)}">` : ''}
-      <div class="row" style="margin-top:20px"><button class="btn" data-act="saveicon">Icon als Bild speichern</button><button class="btn ghost" data-act="reseticon">Zurücksetzen</button></div>` };
+    return { title: 'Icon und Name', html: `<div class="icbig"><img src="${I.svgUrl(appIcon())}" alt="App-Icon">${info('icon')}</div>${note('icon')}${E.designer({ ...I.DEFAULT, ...(A.set.icon || {}) }, A.set.name || '', APP)}
+      <div class="row" style="margin-top:20px">${G.standalone() ? '' : '<button class="btn" data-act="laden">App laden</button>'}<button class="btn ghost" data-act="saveicon">Icon als Bild speichern</button><button class="btn ghost" data-act="reseticon">Zurücksetzen</button></div>${G.standalone() ? '<p class="mut" style="margin-top:14px">Eine installierte App übernimmt ein neues Icon nicht von selbst. Speichere eine Sicherung, entferne die App, installiere sie neu und lies die Sicherung wieder ein.</p>' : ''}` };
   },
   abzeichen(v) {
     const got = A.meta.badges?.got || {}, b = v.sel && BADGES.find(x => x.id === v.sel), hid = x => x.secret && !got[x.id];
-    return { title: 'Abzeichen', html: `<p class="big">${BADGES.filter(x => got[x.id]).length} von ${BADGES.length}${info('abzeichen')}</p>${note('abzeichen')}${b ? `<div class="sect badge1">${badgeSvg(b, !got[b.id])}<div><h3>${hid(b) ? 'Geheimes Abzeichen' : esc(b.t)}</h3><p>${hid(b) ? 'Bleibt geheim, bis du es findest.' : esc(b.x)}</p><small>${got[b.id] ? 'Freigeschaltet am ' + new Date(got[b.id]).toLocaleDateString('de-CH') : 'Noch nicht freigeschaltet'}</small></div></div>` : ''}
+    return { title: 'Abzeichen', html: `<p class="big">${BADGES.filter(x => got[x.id]).length} von ${BADGES.length}${info('abzeichen')}</p>${note('abzeichen')}${b ? `<div class="sect badge1">${badgeSvg(b, !got[b.id])}<div><h3>${hid(b) ? 'Geheimes Abzeichen' : esc(b.t)}</h3><p>${hid(b) ? 'Bleibt geheim, bis du es findest.' : esc(b.x)}</p><small>${got[b.id] ? 'Freigeschaltet am ' + new Date(got[b.id]).toLocaleDateString(locale()) : 'Noch nicht freigeschaltet'}</small></div></div>` : ''}
       <div class="badges">${BADGES.map(x => `<button data-act="badge" data-id="${x.id}" aria-pressed="${v.sel === x.id}">${badgeSvg(x, !got[x.id])}<span>${hid(x) ? 'Geheim' : esc(x.t)}</span></button>`).join('')}</div>` };
   },
   daten() {
     return { title: 'Listen und Sicherung', html: `${head('Liste speichern', 'export')}<div class="row"><button class="btn" data-act="xlsx">Excel speichern</button><button class="btn ghost" data-act="csv">CSV speichern</button></div>
       ${head('Liste einlesen', 'import')}<label class="lab">Excel oder CSV mit Flaschen oder Rezepten<input type="file" id="implist" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><button class="btn ghost" data-act="vorlage" style="margin-top:10px">Leere Vorlage speichern</button>
-      ${head('Sicherung', 'sicherung')}<p class="mut">${A.set.backup ? 'Zuletzt am ' + new Date(A.set.backup).toLocaleDateString('de-CH') : 'Noch keine Sicherung gespeichert'}</p><div class="row" style="margin-top:12px"><button class="btn" data-act="export">Sicherung speichern</button></div><label class="lab" style="margin-top:14px">Sicherung einlesen<input type="file" id="imp" accept="application/json,.json"></label>` };
+      ${head('Sicherung', 'sicherung')}<p class="mut">${A.set.backup ? 'Zuletzt am ' + new Date(A.set.backup).toLocaleDateString(locale()) : 'Noch keine Sicherung gespeichert'}</p><div class="row" style="margin-top:12px"><button class="btn" data-act="export">Sicherung speichern</button></div><label class="lab" style="margin-top:14px">Sicherung einlesen<input type="file" id="imp" accept="application/json,.json"></label>` };
   },
   bilder() {
     const st = B.state(), fit = st ? labelFits() : [];
-    return { title: 'Private Bilddatei', html: `${head(st ? `${plural(st.n, 'Bild', 'Bilder')} eingelesen` : 'Noch keine Bilder', 'bilder')}<p class="mut">${st ? `${esc(st.name)}, ${new Date(st.at).toLocaleDateString('de-CH')}. ${B.lasting ? 'Nur auf diesem Gerät gespeichert.' : 'Dieses Gerät erlaubt hier kein dauerhaftes Speichern, die Bilder bleiben nur bis zum Schliessen.'}` : 'Ohne Bilddatei zeigt die App ihre Standardbilder.'}</p>
+    return { title: 'Private Bilddatei', html: `${head(st ? `${plural(st.n, 'Bild', 'Bilder')} eingelesen` : 'Noch keine Bilder', 'bilder')}<p class="mut">${st ? `${esc(st.name)}, ${new Date(st.at).toLocaleDateString(locale())}. ${B.lasting ? 'Nur auf diesem Gerät gespeichert.' : 'Dieses Gerät erlaubt hier kein dauerhaftes Speichern, die Bilder bleiben nur bis zum Schliessen.'}` : 'Ohne Bilddatei zeigt die App ihre Standardbilder.'}</p>
       ${busy ? `<p class="sect" role="status">${esc(busy)}</p>` : `${fit.length ? `<div class="sect"><p>Für ${plural(fit.length, 'Flasche', 'Flaschen')} in deinem Regal gibt es ein Originalbild: ${esc(fit.slice(0, 6).map(([b]) => b.name).join(', '))}${fit.length > 6 ? ' und weitere' : ''}.</p><button class="btn" style="margin-top:12px" data-act="applypics">Auf die Flaschen legen</button></div>` : ''}
       <label class="btn ${st ? 'ghost' : ''} wide" style="margin-top:14px">${st ? 'Weitere Datei einlesen' : 'ZIP oder Bilder wählen'}<input type="file" id="pics" class="vh" multiple accept=".zip,application/zip,image/*"></label>${st ? '<button class="btn bad" data-act="clearpics">Bilddatei entfernen</button>' : ''}`}
       <h2>So bekommst du eine</h2><p class="mut">Stell sie selbst zusammen: Bilder wie die Flasche benennen, etwa «Campari.jpg», und einzeln oder als ZIP wählen. Eine ZIP liest du ein, ohne sie vorher zu öffnen. Die Bilder sind für dich privat, gib die Datei nicht weiter.</p>` };
@@ -314,6 +312,7 @@ const SHEETS = {
   kontakt: () => ({ title: 'Rechtliches und Kontakt', html: `<h2>Kontakt</h2><div class="list"><a class="item" href="mailto:zaddyp.shakerei@gmail.com"><div><b>E-Mail</b><small>zaddyp.shakerei@gmail.com</small></div>${icon(NEXT)}</a><a class="item" href="https://github.com/zaddyp" target="_blank" rel="noopener noreferrer"><div><b>GitHub</b><small>@zaddyp</small></div>${icon(NEXT)}</a></div>
     <h2>Rechtliches</h2><div class="list">${[['sheet', 'datenschutz', 'Datenschutz'], ...Object.entries(T.RECHT).map(([k, r]) => ['recht', k, r[0]]), ['sheet', 'lizenzen', 'Lizenzen und Quellen']].map(([a, id, t]) => `<button class="item" data-act="${a}" data-id="${id}"><div><b>${t}</b></div>${icon(NEXT)}</button>`).join('')}</div><p class="foot">© 2026 @zaddyp</p>` }),
   patch: () => ({ title: 'Patch Notes', html: T.VERLAUF.map(v => `<h2>Version ${v.v}</h2><p class="mut">${v.d}</p><ul>${v.t.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') }),
+  bedingungen: () => ({ title: 'Bestimmungen', html: T.BEDINGUNGEN.map(([t, l]) => `<h3>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + `<p class="mut" style="margin-top:14px">${T.STAND}</p>` }),
   datenschutz: () => ({ title: 'Datenschutz', html: `<ul style="margin-top:14px">${T.DATENSCHUTZ(S.kind === 'cloud').map(x => `<li>${x}</li>`).join('')}</ul>` }),
   recht: v => T.RECHT[v.arg] ? { title: T.RECHT[v.arg][0], html: T.RECHT[v.arg][1].map(x => `<p style="margin-top:14px">${x}</p>`).join('') } : null,
   lizenzen: () => ({ title: 'Lizenzen und Quellen', html: `<div class="list" style="margin-top:12px">${T.LIZENZEN.map(([n, x, u]) => `<a class="item" href="${u}" target="_blank" rel="noopener noreferrer"><div><b>${n}</b><small>${x}</small></div></a>`).join('')}</div><h2>Verzeichnis</h2><p>${T.QUELLEN}${V.STAND}. Form und Farben sind aus den Produktbildern gemessen, die Bilder selbst sind nicht enthalten.</p><h2>Rezepte</h2><p>${D.RECIPES.length} klassische Cocktails mit gängigen Mengen, in eigenen Worten beschrieben.</p>` }),
@@ -451,7 +450,7 @@ const ACT = {
   wissen: id => open('wissen', id), wcat(id) { const v = view(); v.arg = id; show(); }, tool: id => open('tool', id), glas: id => open('glas', id), technik: id => open('technik', id),
   jm(id) { view().j.m = id; reform(); }, jform(x) { const [c, s] = x.split(':'); view().j[c].s = s; reform(); }, jref(x) { view().j.ref = +x; reform(); },
   jset(x) { const [a, b] = x.split(':').map(Number); setMeta('settings', { jigger: a || b ? { a: a || b, b: a && b ? b : 0 } : null }); derive(); reform(); toast(a || b ? 'Gespeichert. Die Rezepte zeigen jetzt die passenden Füllungen.' : 'Messbecher entfernt'); },
-  tour() { tour(0); }, news() { news(); },
+  laden() { if ($('#sheet').open) close(); gate('laden'); }, tour() { tour(0); }, news() { news(); },
   add() { open({ regal: 'fbottle', cocktails: 'frecipe', zutaten: 'fing' }[ui.tab]); },
   grp(id) { ui.grp = id; ui.empties = false; render(); }, empties() { ui.empties = !ui.empties; render(); }, cf(id) { ui.cf = id; render(); }, zf(id) { ui.zf = id; render(); }, lf(id) { ui.lf = id; render(); },
   bottle: id => open('bottle', id), recipe: id => open('recipe', id), ing: id => open('ing', id),
@@ -476,7 +475,10 @@ const ACT = {
   addslot() { read(); draft.slots.push({ ing: 'lemon', n: 2, u: 'cl' }); reform(); }, rmslot(i) { read(); draft.slots.splice(+i, 1); reform(); }, nophoto() { read(); draft.photo = ''; shot = null; reform(); },
   demo() { for (const [n, ml] of D.DEMO) save(S.put('bottles', { ...D.TEMPLATES.find(t => t.name === n), id: 'demo-' + norm(n).replace(/[^a-z0-9]+/g, '-'), ml, demo: true, at: Date.now() })); for (const id of D.DEMO_PANTRY) if (!A.pantryDocs.has(id)) save(S.put('pantry', { id, have: true, demo: true })); if ($('#sheet').open) close(); toast('Beispiele geladen. Entfernen kannst du sie unter «Mehr».'); },
   async undemo() { if (!await ask('Alle Beispielflaschen und zugehörigen Einträge entfernen?', 'Entfernen')) return; for (const c of ['bottles', 'log', 'pantry']) for (const x of S.list(c)) if (x.demo) save(S.del(c, x.id)); if ($('#sheet').open) close(); toast('Beispiele entfernt'); },
-  async export() { const o = { app: 'shakerei', version: 2, date: new Date().toISOString() }; for (const c of S.COLLS) o[c] = S.list(c).map(x => S.kind === 'cloud' && c === 'bottles' ? { ...x, photo: '' } : x); if (await offer(fileName('sicherung', 'json'), JSON.stringify(o, null, 1))) setMeta('settings', { backup: Date.now() }); },
+  async export() {
+    const o = { app: 'shakerei', version: 2, date: new Date().toISOString() }; for (const c of S.COLLS) o[c] = S.list(c).map(x => ({ ...x })); for (const b of o.bottles) if (b.photo) b.photo = await S.inlinePhoto(b.photo);
+    const ok = await offer(fileName('sicherung', 'json'), JSON.stringify(o)); if (ok) setMeta('settings', { backup: Date.now() }); return ok;
+  },
   async csv() { await offer(fileName('flaschen', 'csv'), X.toCsv(X.tables({ bottles: A.bottles, recipes: [], log: [] }, A.index).Flaschen), 'text/csv;charset=utf-8'); },
   async xlsx() { try { await offer(fileName('listen', 'xlsx'), await X.toXlsx(X.tables({ bottles: A.bottles, recipes: S.list('recipes'), log: A.log }, A.index))); } catch (e) { console.warn(e); toast('Excel konnte nicht erstellt werden. CSV geht auch ohne.'); } },
   async vorlage() { await offer('vorlage-flaschen.csv', X.toCsv([X.B_HEAD, ['Beispiel Gin', 'Gin', 70, 70, 40, 39.9, '', 'Zeile löschen', '']]), 'text/csv;charset=utf-8'); },
@@ -514,13 +516,13 @@ ACT.popok = () => $('#pop').close();
 
 // ---------- Neuigkeiten und Rundgang ----------
 let nI = 0;
-function news(auto) { const l = T.NEWS.filter(n => !auto || !A.set.seen || n.v.localeCompare(A.set.seen, 'de', { numeric: true }) > 0), d = $('#pop'); nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
+function news(auto) { const l = T.NEWS.filter(n => (lang === 'de' || tr(n.t) !== n.t) && (!auto || !A.set.seen || n.v.localeCompare(A.set.seen, 'de', { numeric: true }) > 0)), d = $('#pop'); if (!l.length) return; nI = 0; const draw = () => { const n = l[nI], last = nI === l.length - 1;
   d.innerHTML = `<div class="popin"><small>Neuigkeiten, Version ${T.VERSION}</small><span class="nic">${icon(n.ic)}</span><h2>${n.t}</h2><p>${n.x}</p>${n.go ? `<button class="chip" data-act="newsgo" data-id="${n.go}">${n.b}</button>` : ''}<div class="dots" aria-label="${nI + 1} von ${l.length}">${l.map((_, i) => `<i class="${i === nI ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn ghost" data-act="newsend">Schliessen</button><button class="btn" data-act="${last ? 'newsend' : 'newsnext'}">${last ? 'Fertig' : 'Weiter'}</button></div></div>`; };
   ACT.newsnext = () => { nI = Math.min(l.length - 1, nI + 1); draw(); }; draw(); d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); setTimeout(popBadge, 250); }; d.showModal(); }
 ACT.newsend = () => $('#pop').close(); ACT.newsgo = id => { $('#pop').close(); if ($('#sheet').open) close(); if (id === 'add') { ACT.tab('regal'); ACT.add(); } else ACT.tab(id); };
 function hello() { // neue Leute bekommen den Rundgang angeboten, bestehende die Neuigkeiten
   if (A.set.seen === T.VERSION || $('#sheet').open) return; if (A.bottles.length || A.log.length) { news(true); return; }
-  const d = $('#pop'); d.innerHTML = `<div class="popin"><img class="appic big1" src="${I.svgUrl(appIcon())}" alt=""><h2>Willkommen</h2><p>Magst du dir die wichtigsten Funktionen in einer Minute zeigen lassen?</p><div class="row"><button class="btn ghost" data-act="popok">Später</button><button class="btn" data-act="tour">Rundgang starten</button></div></div>`; d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); }; d.showModal();
+  const d = $('#pop'); d.innerHTML = `<div class="popin"><img class="appic big1" src="${I.svgUrl(appIcon())}" alt=""><h2>Willkommen</h2><p>Magst du dir die wichtigsten Funktionen in einer Minute zeigen lassen?</p><div class="row"><button class="btn ghost" data-act="popok">Später</button><button class="btn" data-act="tour">Rundgang starten</button></div><label class="lab2">Schon eine Sicherung? <u>Einlesen</u><input type="file" id="imp" class="vh" accept="application/json,.json"></label></div>`; d.onclose = () => { if (A.set.seen !== T.VERSION) setMeta('settings', { seen: T.VERSION }); }; d.showModal();
 }
 function tour(i) {
   if ($('#pop').open) $('#pop').close(); if ($('#sheet').open) close(); const s = T.TOUR[i]; if (!s) { endTour(); return; } const [tab, sel, t, x] = s; if (ui.tab !== tab) ACT.tab(tab); else scrollTo(0, 0);
@@ -539,7 +541,7 @@ async function importFile(f) {
   let o; try { o = JSON.parse(await f.text()); } catch { /* unten gemeldet */ } if (!['shakerei', 'schnapsregal'].includes(o?.app)) { toast('Das ist keine Sicherung aus dieser App.'); return; }
   const ok = x => x && typeof x === 'object' && /^[\w-]{1,64}$/.test(x.id), rows = S.COLLS.flatMap(c => (Array.isArray(o[c]) ? o[c] : []).filter(ok).filter(x => c !== 'bottles' || (x.size > 0 && x.ml >= 0 && typeof x.name === 'string')).filter(x => !['recipes', 'people'].includes(c) || typeof x.name === 'string').filter(x => c !== 'recipes' || Array.isArray(x.slots)).filter(x => c !== 'ingredients' || typeof x.l === 'string').filter(x => c !== 'sources' || (typeof x.name === 'string' && Array.isArray(x.rows))).map(x => [c, x]));
   if (!await ask(`${rows.length} Einträge einlesen? Gleiche Einträge werden überschrieben, andere bleiben.`, 'Einlesen')) return;
-  try { for (let i = 0; i < rows.length; i += 8) await Promise.all(rows.slice(i, i + 8).map(([c, x]) => { const e = c === 'bottles' && S.get(c, x.id); return S.put(c, e?.photo && !x.photo ? { ...x, photo: e.photo } : x); })); toast('Sicherung eingelesen'); } catch { /* gemeldet */ }
+  try { for (let i = 0; i < rows.length; i += 8) await Promise.all(rows.slice(i, i + 8).map(async ([c, x]) => { const e = c === 'bottles' && S.get(c, x.id); if (c === 'bottles' && x.photo) x = { ...x, photo: await S.takePhoto(x.photo) }; if (c === 'meta' && x.id === 'settings') x = { ...x, lang, terms: A.set.terms, setup: 1, seen: A.set.seen }; return S.put(c, e?.photo && !x.photo ? { ...x, photo: e.photo } : x); })); toast('Sicherung eingelesen'); } catch { /* gemeldet */ }
 }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && (ready || b.dataset.act === 'reload')) { if (b.classList.contains('i')) e.preventDefault(); ACT[b.dataset.act]?.(b.dataset.id, b); } });
@@ -556,7 +558,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'implist' && t.files[0]) { const f = t.files[0]; t.value = ''; await takeList(f); }
   else if (t.name === 'shape' || t.name === 'ing' && t.form?.dataset.form === 'bottle') { read(); reform(); }
   else if (/^s\d+ing$/.test(t.name || '')) { read(); draft.slots[+t.name.match(/\d+/)[0]].bottle = ''; reform(); }
-  else if (t.id === 'imp' && t.files[0]) { await importFile(t.files[0]); t.value = ''; }
+  else if (t.id === 'imp' && t.files[0]) { const f = t.files[0]; t.value = ''; if ($('#pop').open) $('#pop').close(); await importFile(f); }
   else if (t.id === 'pics' && t.files.length) { const f = [...t.files]; t.value = ''; busy = 'Bilder werden eingelesen …'; refresh(); try { await V.load(); const n = await B.add(f); toast(`${plural(n, 'Bild', 'Bilder')} eingelesen`); } catch (x) { console.warn(x); toast(x.message || 'Die Datei konnte nicht gelesen werden.'); } busy = ''; if (view()?.kind === 'bilder') refresh(); render(); }
   else if (t.id === 'photo' && t.files[0]) { const f = t.files[0]; t.value = ''; await usePhoto(f); }
 });
@@ -567,13 +569,29 @@ document.addEventListener('paste', e => { // kopiertes Bild übernehmen; in Text
 document.addEventListener('beforeinput', e => { if (e.target.id === 'paste' && e.inputType !== 'insertFromPaste') e.preventDefault(); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'shop') { addShop($('#shopx').value); return; } if (f.id !== 'form') return; read(); const m = SUBMIT[f.dataset.form](draft); if (m) $('#err').textContent = m; });
 
+// ---------- Zugang ----------
+const host = { set: () => A.set, name: () => A.name, save: ch => { setMeta('settings', ch); derive(); }, privacy: () => T.DATENSCHUTZ(S.kind === 'cloud'), backup: () => ACT.export(), hasData: () => A.bottles.length > 0 || A.log.length > 0, toast, refresh: () => { if (ui.tab === 'mehr') render(); } };
+Object.assign(ACT, E.ACTIONS); E.useHost(host); const glang = ACT.glang; ACT.glang = async l => { await glang(l); render(); };
+const identity = () => { if (ready && !E.open()) G.identity(A.set.icon, A.name, G.pack({ l: lang, t: A.set.terms || '', n: A.set.name || '', i: A.set.icon || null }), lang); };
+const gate = from => E.run(host, ['wahl', 'icon', 'laden', 'fertig'], from).then(identity);
+/** Erster Start: übergebene Angaben annehmen, sonst Schritt für Schritt fragen */
+async function entry() {
+  const got = G.inClaude ? null : G.unpack(location.hash), app = G.standalone(), first = !A.set.setup;
+  if (got && (first || got.g)) { host.save({ ...(got.l ? { lang: got.l } : {}), ...(got.t ? { terms: got.t } : {}), ...(got.n ? { name: got.n } : {}), ...(got.i ? { icon: got.i } : {}) }); if (got.l) await setLang(got.l); }
+  if (!G.inClaude && location.hash.includes('start=')) history.replaceState(null, '', location.pathname + location.search);
+  if (A.set.lang && A.set.lang !== lang) await setLang(A.set.lang);
+  render(); const terms = A.set.terms === T.FASSUNG, list = [...(A.set.lang ? [] : ['sprache']), ...(terms ? [] : ['recht']), ...(!app && (first || got?.g) ? ['wahl', 'icon', 'laden', 'fertig'] : [])];
+  if (list.length) await E.run(host, list, got?.g === 'laden' && terms ? 'laden' : ''); else if (first) host.save({ setup: 1 });
+  identity(); setTimeout(hello, 400);
+}
+
 // ---------- Start ----------
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (view()?.form) read(); return { tab: ui.tab, stack: stack.filter(v => v.kind !== 'liste').map(({ kind, arg, n, who, at, picks, variant, q, j }) => ({ kind, arg, n, who, at, picks, variant, q, j })), draft: shot ? { ...draft, photo: '' } : draft }; });
 let kept = null; const take = d => { kept = d || null; }; hot?.ready ? hot.ready(take) : take(hot?.data);
-let queued = false; const changed = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); refresh(); }); };
+let queued = false; const changed = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); refresh(); if (E.open()) E.redraw(); identity(); }); };
 try {
-  await S.open(changed, () => toast('Speichern hat nicht geklappt. Bitte prüfe die Verbindung und versuche es nochmals.')); ready = true; B.load().then(() => { if (B.state()) { V.load(); if (ui.tab === 'mehr') render(); if (view()?.kind === 'bilder') refresh(); } });
+  await setLang(lang, false); await S.open(changed, () => toast('Speichern hat nicht geklappt. Bitte prüfe die Verbindung und versuche es nochmals.')); ready = true; B.load().then(() => { if (B.state()) { V.load(); if (ui.tab === 'mehr') render(); if (view()?.kind === 'bilder') refresh(); } });
   if (kept?.tab in TITLES) ui.tab = kept.tab; render();
-  if (kept?.stack?.length && kept.stack.every(v => SHEETS[v.kind])) { stack = kept.stack; draft = kept.draft || null; show(); } else setTimeout(hello, 500);
+  if (kept?.stack?.length && kept.stack.every(v => SHEETS[v.kind])) { stack = kept.stack; draft = kept.draft || null; show(); } else await entry();
 } catch (e) { console.error(e); $('#main').innerHTML = `<div class="none"><p style="margin-bottom:16px">Das Regal konnte nicht geladen werden. ${esc(e.message)}</p><button class="btn" data-act="reload">Nochmals versuchen</button></div>`; }

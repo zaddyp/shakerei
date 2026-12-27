@@ -6,13 +6,18 @@
 <meta name="claude:search" content="Hausbar-App für Spirituosen, Liköre, Bitter und Zutaten. Flaschen stehen als 3D-Render mit echtem Füllstand im Regal, mit Restwert, Händlerverzeichnis samt Preisen und Originaletikett per Foto. Dazu ein Cocktailbuch mit eigenen Varianten, das zeigt, für wie viele Drinks der Vorrat reicht, 3D-Bild, Beschrieb und Anleitung zu jedem Drink, Wissensbasis, Messbecher-Finder, Einkaufsliste, Trinkbuch, Abzeichen, Rundgang, Excel-Import und Export. Home bar inventory and cocktail tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shakerei">
+<meta name="theme-color" content="#f3f1ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111313" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header><h1 id="title">Shakerei</h1></header>
-<main id="main"><p class="load" id="load">Regal wird geladen …</p></main>
+<main id="main"><p class="load" id="load" aria-label="Laden">…</p></main>
 <button class="fab" id="fab" data-act="add" aria-label="Hinzufügen" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="tabs" aria-label="Bereiche">
 <button data-act="tab" data-id="regal"><svg viewBox="0 0 24 24"><path d="M10 3h4v4l2 3v11H8V10l2-3zM8 14h8"/></svg>Regal</button>

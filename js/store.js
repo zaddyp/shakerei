@@ -71,11 +71,24 @@ export async function savePhoto(canvas) {
   if (!assets) throw new Error('Foto-Ablage nicht verfügbar');
   const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', .88)); return '/_blob/' + (await assets.upload(blob)).id;
 }
+/** Etikettbild für die Sicherung als Text; in Claude liegt es sonst nur als interne Adresse vor. */
+export async function inlinePhoto(url) {
+  if (!String(url).startsWith('/_blob/')) return url;
+  try { const r = await fetch(url); if (!r.ok) return ''; const b = await r.blob(); return await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); }); } catch (e) { console.warn(e); return ''; }
+}
+/** Etikettbild aus einer Sicherung übernehmen */
+export async function takePhoto(url) {
+  if (kind === 'local') return /^data:image\//.test(url) ? url : ''; if (!/^data:image\/(png|jpeg|webp);/.test(url) || !assets) return '';
+  try { const i = new Image(); i.src = url; await i.decode(); const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(i.width, i.height)); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return await savePhoto(c); } catch (e) { console.warn(e); return ''; }
+}
 export async function dropPhoto(url) { if (assets && String(url).startsWith('/_blob/')) try { await assets.delete(url.slice(7)); } catch (e) { console.warn(e); } }
 
 /** Datei anbieten: in claude.ai über die Download-Funktion, sonst als normaler Download. data: Blob oder Text */
 export async function saveFile(name, data, type = 'application/json') {
   if (!(data instanceof Blob)) data = new Blob([data], { type });
   if (kind === 'cloud') { const d = await window.claude.use('downloads'); if (!d) throw new Error('Speichern ist hier nicht möglich.'); return d.save({ filename: name, data }); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const file = new File([data], name, { type: data.type || type });
+  if (navigator.maxTouchPoints > 1 && navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') throw Object.assign(e, { code: 'declined' }); console.warn(e); } } // iPhone, iPad, Android: «In Dateien sichern»
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 6e5); // Safari fragt zuerst nach, die Adresse muss bis dahin gültig bleiben
 }
