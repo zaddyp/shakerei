@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.5.2';
+export const VERSION = '3.6';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.6', ic: 'M12 8a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0zM2 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500', t: 'Der Name genügt', x: 'In der geselligen Runde brauchst du nur noch Namen. Weitere Angaben machen die Schätzung genauer, und alles lässt sich später ändern, auch der Name.', go: 'leute', b: 'Zu den Personen' },
   { v: '3.5', ic: 'M4 3h16v17H4zM4 11h16M7 20v2M17 20v2M8 11V7h2v4M14 11V6h2v5M8 20v-5h3v5', t: 'Sechs Regaldesigns', x: 'Klassische Bar, Glasvitrine, Barschrank, modernes Kabinett, Gewölbekeller oder Marmor und Messing. Du wechselst über das Möbelzeichen oben rechts.', go: 'regale', b: 'Design wählen' },
   { v: '3.5', ic: 'M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7', t: 'Deine Top 3 zuoberst', x: 'Pinne bis zu drei Flaschen an. Der Überblick ist jetzt ein schmaler Balken, damit du dein Regal sofort siehst.', go: 'top3', b: 'Top 3 wählen' },
   { v: '3.5', ic: 'M3 4h3l2.500 11h9L20 8H7M10 20h.01M17 20h.01', t: 'Einkaufsliste bei den Zutaten', x: 'Im Reiter «Zutaten» wechselst du oben zwischen Vorrat und Einkaufsliste.', go: 'liste', b: 'Zur Einkaufsliste' },
@@ -43,6 +44,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.6', d: '27. Dezember 2026', t: ['Personen nur mit Name erfassen', 'Personen nachträglich bearbeiten und umbenennen', 'Design- und Stilanpassungen'] },
   { v: '3.5.2', d: '27. Dezember 2026', t: ['3D-Flaschen: Spiegelung dreht mit, Etikett von hinten gedämpft'] },
   { v: '3.5.1', d: '27. Dezember 2026', t: ['Kategorien bei Zutaten und Cocktails als Kacheln', 'Design- und Stilanpassungen'] },
   { v: '3.5', d: '27. Dezember 2026', t: ['Sechs Regaldesigns', 'Top 3 im Regal anpinnen', 'Kompakter Überblick', 'Einkaufsliste neu im Reiter «Zutaten»', 'Design- und Stilanpassungen'] },
@@ -66,8 +68,8 @@ export const VERLAUF = [
 /** Kurztexte hinter den «i»-Knöpfen */
 export const INFO = {
   quellen: 'Ausgeschaltete Verzeichnisse fehlen in der Suche, beim Erfassen und im Preisvergleich. Deine Flaschen im Regal bleiben unverändert. Du kannst jederzeit wieder einschalten.',
-  promille: 'Tippe an, für wen der nächste Drink ist, dann auf Bier oder Wein. Beide zählen nicht zu deinem Regal. Gerechnet wird mit dem Körperwasser, dem Essen und einem Abbau von 0.1 bis 0.2 Promille pro Stunde. Fehlen Angaben, nimmt die App übliche Werte und zeigt eine breitere Spanne. Medikamente, Müdigkeit und Gesundheit kennt sie nicht. Zum Fahren taugt die Schätzung nie.',
-  runde: 'Aus Geschlecht und Statur schätzt die App das Gewicht. Ohne Angaben rechnet sie mit Mittelwerten, dann ist die Spanne breiter. Genaue Werte ergänzt du später bei der Person. Trag andere nur mit ihrem Einverständnis ein, und nur Erwachsene.',
+  promille: 'Tippe an, für wen der nächste Drink ist, dann auf Bier oder Wein. Beide zählen nicht zu deinem Regal. Gerechnet wird mit dem Körperwasser, dem Essen und einem Abbau von 0.1 bis 0.2 Promille pro Stunde. Fehlen Angaben, rechnet die App mit einem Mann von 80 kg und zeigt eine breitere Spanne. Medikamente, Müdigkeit und Gesundheit kennt sie nicht. Zum Fahren taugt die Schätzung nie.',
+  runde: 'Der Name genügt. Ohne weitere Angaben rechnet die App mit einem Mann von 80 kg. Für Frauen und leichtere Personen ist der Wert dann zu tief. Tippe auf eine Person, um Name, Geschlecht, Statur, Grösse oder Gewicht zu ändern, auch später. Trag andere nur mit ihrem Einverständnis ein, und nur Erwachsene.',
   bewertung: 'Freiwillig. Der Durchschnitt steht beim Rezept, dein neustes Foto ebenso, solange du dort kein eigenes Bild gewählt hast. Eigene Fotos liegen bei deinen App-Daten.',
   bilder: 'Die Bilder bleiben auf diesem Gerät. Legst du sie auf deine Flaschen, wird der Etikett-Ausschnitt bei der Flasche gespeichert und ist überall sichtbar, wo du deine App öffnest. Flaschen mit eigenem Etikett werden nicht verändert.',
   uebersicht: 'Der Wert rechnet mit dem Rest in der Flasche: Kaufpreis mal Füllstand. Flaschen ohne Preis zählen nicht mit. Der Inhalt zählt alle Flaschen im Regal zusammen.',
@@ -122,7 +124,7 @@ export const ANLEITUNG = [
   ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Zutaten» neben dem Vorrat. Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Du schreibst auch freie Einträge auf die Liste. Der Kreis hakt sie ab.', 'Stell über der Liste ein, für wie viele Drinks pro Cocktail du einkaufst. Die App rechnet daraus Früchte, Packungen und Flaschen aus.']],
   ['Cocktail-Bibel und Lernvideos', ['Die Bibel im Reiter «Barbuch» ist nach sechs Bereichen geordnet: Grundlagen, Mixen, Drinks, Zutaten, Ausrüstung und Gäste. Die Suche geht über alles.', 'Unter «Die erste Hausbar» setzt du fehlende Flaschen direkt auf die Einkaufsliste.', 'Bei Cocktails und Techniken stehen Lernvideos. Sie öffnen sich bei YouTube, in der App selbst wird nichts von dort geladen.']],
   ['Messbecher', ['Der Messbecher-Finder bestimmt den Inhalt unbeschrifteter Becher: mit der Waage, dem Lineal oder einem Messlöffel. Speicherst du deinen Becher, steht im Rezept bei jeder Menge die passende Füllung.', 'Beim Messen tippst du zuerst auf die Form deines Bechers. Das grosse Bild zeigt sie in 3D.']],
-  ['Gesellige Runde und Alkoholrechner', ['Tippe im «Barbuch» auf «Gesellige Runde beginnen» und wähle, wer dabei ist. Geschlecht, Statur und Gewicht sind freiwillig.', 'Ein Tipp auf «Bier» oder «Wein» trägt für alle gewählten Personen ein Glas ein. Andere Mengen, eine geteilte Flasche oder eine frühere Zeit findest du zum Aufklappen darunter.', 'Drinks aus deinem Regal ohne Namen stehen unter «Noch nicht zugeteilt». Verteile sie auf alle, auf eine Person oder in ungleichen Anteilen.', 'Trägst du auch das Essen ein, wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.']],
+  ['Gesellige Runde und Alkoholrechner', ['Tippe im «Barbuch» auf «Gesellige Runde beginnen» und wähle, wer dabei ist. Der Name genügt, dann rechnet die App mit einem Mann von 80 kg.', 'Mit Geschlecht, Statur, Grösse und Gewicht wird es genauer. Ändern kannst du alles auch später, sogar den Namen: über «Personen» in der Runde oder «Personen verwalten» im Alkoholrechner.', 'Ein Tipp auf «Bier» oder «Wein» trägt für alle gewählten Personen ein Glas ein. Andere Mengen, eine geteilte Flasche oder eine frühere Zeit findest du zum Aufklappen darunter.', 'Drinks aus deinem Regal ohne Namen stehen unter «Noch nicht zugeteilt». Verteile sie auf alle, auf eine Person oder in ungleichen Anteilen.', 'Trägst du auch das Essen ein, wird die Schätzung genauer. Sie bleibt grob und sagt nie, ob du fahren darfst.']],
   ['Wert des Regals', ['Gerechnet wird Kaufpreis mal Füllstand. Trag fehlende Preise in der Flasche nach, dort hilft auch die Suche bei Galaxus.']],
   ['Listen und Sicherung', ['Unter «Mehr» speicherst du eine Sicherung oder eine Excel-Liste und liest beides wieder ein.', 'Eine Händlerliste kannst du als eigenes Verzeichnis ablegen, ohne dass alle Flaschen im Regal landen.']],
 ];

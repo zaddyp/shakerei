@@ -61,3 +61,9 @@ test('Runde: Schätzung ohne Gewicht, breitere Spanne und Wirkung des Essens', (
   assert.equal(P.fuellung(t, iss('apero', 3)), null); assert.equal(P.fuellung(t, iss('schwer', 3)), 1); assert.equal(P.fuellung(t, []), null);
   for (const [, a, b, c] of P.verlauf({}, l, []).punkte) assert.ok(a <= b + 1e-9 && b <= c + 1e-9);
 });
+
+test('Personen: ohne Angaben Mann mit 80 kg, der vorsichtige Wert deckt auch eine leichte Frau', () => {
+  const k = P.koerper({}); assert.deepEqual([k.sex, k.kg, k.cm], ['m', 80, 178]); assert.equal(P.koerper({ sex: 'w' }).kg, 66); assert.equal(P.koerper({ kg: 70 }).kg, 70);
+  const l = [{ at: 1e12, g: 40 }], hoch = Math.max(...P.verlauf({}, l).punkte.map(p => p[3])); assert.ok(hoch >= Math.max(...P.verlauf({ sex: 'w', kg: 60, cm: 165 }, l).punkte.map(p => p[3])));
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); assert.ok(app.includes('function umbenennen') && !app.includes("'readonly'"));
+});
