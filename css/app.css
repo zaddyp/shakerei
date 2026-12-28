@@ -189,3 +189,8 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 @media(min-width:760px){.kats{grid-template-columns:repeat(8,minmax(0,1fr))}.kats.drei{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .kats [data-id=sweet] img{transform:scale(1.6);transform-origin:50% 92%}
 .speisen [aria-pressed=true]{background:var(--pet);color:var(--onpet)}.speisen [aria-pressed=true] small{color:inherit}
+/* Tutorials: Element hervorheben, die App bleibt bedienbar */
+#tut{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}#tut[hidden]{display:none}#tut .ring{position:absolute;border-radius:16px;outline:3px solid #e0954a;box-shadow:0 0 0 7px rgba(224,149,74,.28);transition:top .18s,left .18s,width .18s,height .18s}#tut .ring[hidden]{display:none}#tut.tipp .ring{animation:puls 1.4s ease-in-out infinite}@keyframes puls{50%{box-shadow:0 0 0 13px rgba(224,149,74,.12)}}
+#tut .tip{pointer-events:auto;border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.38);padding:10px 16px 16px}#tut .kopf{display:flex;align-items:center;gap:8px;min-height:40px}#tut .kopf small:first-child{flex:1}#tut .kopf .round{margin-right:-8px}#tut h2{font-size:19px}#tut p{margin:0}#tut .tip .row{margin-top:12px}
+.tuts{margin:0 0 14px;flex-wrap:wrap}.tok{color:var(--pet);flex:none;display:grid}.tok svg{width:22px;height:22px}.wahl{width:100%;text-align:left;background:var(--fill)}.gross1{display:grid;place-items:center}.gross1 img{width:150px;height:150px}
+@media(prefers-reduced-motion:reduce){#tut.tipp .ring{animation:none}}

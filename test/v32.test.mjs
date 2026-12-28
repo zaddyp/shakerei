@@ -67,3 +67,9 @@ test('Personen: ohne Angaben Mann mit 80 kg, der vorsichtige Wert deckt auch ein
   const l = [{ at: 1e12, g: 40 }], hoch = Math.max(...P.verlauf({}, l).punkte.map(p => p[3])); assert.ok(hoch >= Math.max(...P.verlauf({ sex: 'w', kg: 60, cm: 165 }, l).punkte.map(p => p[3])));
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); assert.ok(app.includes('function umbenennen') && !app.includes("'readonly'"));
 });
+test('Tutorials: eindeutig, vollständig und in der Anleitung verlinkt', async () => {
+  const T = await import('../js/texte.js'), ids = T.TUTORIALS.map(t => t.id), app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'), orte = ['regal', 'cocktails', 'zutaten', 'einkauf', 'trinkbuch', 'mehr'];
+  assert.equal(new Set(ids).size, ids.length); const links = T.ANLEITUNG.flatMap(a => a[2] || []); for (const id of links) assert.ok(id === 'uebersicht' || ids.includes(id), id); for (const id of ids) { assert.ok(links.includes(id), 'fehlt in der Anleitung: ' + id); assert.ok(app.includes(`'${id}'`), id); }
+  for (const t of T.TUTORIALS) for (const s of t.s) { assert.ok(s[1] && s[2] && s[3], t.id); assert.ok(orte.includes(s[0]) || new RegExp(`\\n  ${s[0]}[(:]|[ ,]${s[0]}: v =>`).test(app), 'unbekannter Ort: ' + s[0]); }
+  for (const l of ['en', 'fr']) { const d = { ...(await import(`../js/texte.${l}.js`)).default, ...(await import(`../js/inhalt.${l}.js`)).default }, has = s => assert.ok(d[s] || d[s.replace(/\d[\d.,:’'%]*\d%?|\d%?/g, '#')], `${l}: ${s}`); [...T.TOUR.flatMap(s => s.slice(2)), ...T.TUTORIALS.flatMap(t => [t.t, t.x, ...t.s.flatMap(s => [s[2], s[3]])]), ...T.ANLEITUNG.flatMap(a => [a[0], ...a[1]]), ...T.NEWS.flatMap(n => [n.t, n.x, ...(n.b ? [n.b] : [])]), ...T.VERLAUF.flatMap(v => v.t)].forEach(has); }
+});
