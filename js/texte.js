@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.7.1';
+export const VERSION = '3.8.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.8', ic: 'M4 3h16v17H4zM4 11h16M7 20v2M17 20v2M8 11V7h2v4M14 11V6h2v5M8 20v-5h3v5', t: '19 neue Regaldesigns', x: 'Vom Fasskeller bis zum Neonstrand. Sechs stehen sofort zur Wahl, 13 schaltest du mit Abzeichen frei.', go: 'regale', b: 'Design wählen' },
   { v: '3.7', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Kurze Tutorials zeigen dir jede Funktion beim ersten Benutzen. Du findest sie auch unter «Mehr» und in der Anleitung.', go: 'tutorials', b: 'Zu den Tutorials' },
   { v: '3.7', ic: 'M6 3h12l-4 9 3 9H7l3-9z', t: 'Dein Messbecher zuerst', x: 'Vor dem ersten Mixen legst du die Grösse deines Messbechers fest. Danach steht bei jeder Menge die passende Füllung.', go: 'jigger', b: 'Zum Messbecher' },
   { v: '3.6', ic: 'M12 8a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0zM2 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500', t: 'Gesellige Runde einfacher', x: 'Der Name genügt, alles Weitere lässt sich später ergänzen. Speisen trägst du vor oder während der Runde ein.', go: 'promille', b: 'Zur Runde' },
@@ -17,7 +18,8 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
-  { v: '3.7.1', d: '28. Dezember 2026', t: ['Überblick beim ersten Start', 'Kurze Tutorials zu jeder Funktion', 'Messbechergrösse vor dem ersten Mixen', 'App-Icon: Text auch über dem Symbol', 'Stilistische Anpassungen'] },
+  { v: '3.8.1', d: '28. Dezember 2026', t: ['19 weitere Regaldesigns', 'Regaldesigns mit Abzeichen freischalten', 'App-Icon: Text auch über dem Symbol', 'Stilistische Anpassungen'] },
+  { v: '3.7', d: '28. Dezember 2026', t: ['Überblick beim ersten Start', 'Kurze Tutorials zu jeder Funktion', 'Messbechergrösse vor dem ersten Mixen', 'Stilistische Anpassungen'] },
   { v: '3.6', d: '27. Dezember 2026', t: ['Personen nur mit Name erfassen und später bearbeiten', 'Speisen vor und während der Runde', 'Stilistische Anpassungen'] },
   { v: '3.5', d: '27. Dezember 2026', t: ['Regaldesigns', 'Top 3 im Regal', 'Einkaufsliste im Reiter «Zutaten»', 'Stilistische Anpassungen'] },
   { v: '3.4', d: '27. Dezember 2026', t: ['Gesellige Runde', 'Drinks auf Personen verteilen', 'Stilistische Anpassungen'] },
@@ -108,7 +110,7 @@ export const TUTORIALS = [
   { id: 'regal', t: 'Regal einrichten', x: 'Top 3 und Design', s: [
     ['regal', '.shelf [data-id=top3]', 'Lieblinge zuoberst', 'Hier pinnst du bis zu drei Flaschen an.'],
     ['regal', '#hact [data-id=regale]', 'Design wählen', 'Tippe auf das Möbelzeichen.', 1],
-    ['regale', '.regale', 'Sechs Regaldesigns', 'Ein Tipp stellt um. Das Design gilt auch für die Zutaten.', 1],
+    ['regale', '.regale', 'Regaldesigns', 'Ein Tipp stellt um, auch bei den Zutaten. Die Designs mit Schloss schaltest du mit Abzeichen frei.', 1],
     ['top3', '.list', 'Deine Top 3', 'Tippe bis zu drei Flaschen in deiner Reihenfolge an. Sie stehen dann zuoberst.']] },
   { id: 'verzeichnis', t: 'Flaschenverzeichnis', x: 'Stöbern und übernehmen', s: [
     ['regal', '[data-act=verz]', 'Verzeichnis öffnen', 'Tippe auf «Flaschenverzeichnis».'],
@@ -145,7 +147,7 @@ export const ANLEITUNG = [
   ['Reicht noch für', ['Jede Flasche zeigt, für welche Drinks sie reicht und was sonst zuerst ausgeht.', 'Beim Cocktail steht, wie viele Drinks möglich sind und welche Zutat begrenzt.'], ['einschenken']],
   ['Cocktails filtern', ['Tippe bei den Cocktails auf «Filter». Du wählst Anlass, Essen, Geschmack, Stärke, Glas und Zutaten. Aktive Filter stehen über der Liste und lassen sich einzeln entfernen.', 'Unter «Ohne» schliesst du Drinks mit Ei, Milch, Mandeln oder Koffein aus. Verbindlich ist bei Allergien immer das Etikett.', 'Im Cocktail selbst führt «Passt zu» direkt zu ähnlichen Drinks.'], ['finden']],
   ['Eigene Rezepte', ['Öffne einen Klassiker und tippe auf «Eigene Variante». Schreib bei der Zubereitung einen Schritt pro Zeile. Das Original bleibt unverändert, Abweichungen werden angezeigt.', 'Eine Zutat kannst du an eine bestimmte Flasche binden oder als «Darf fehlen» markieren.'], ['eigene']],
-  ['Regal einrichten', ['Bis zu drei Lieblinge stehen zuoberst. Wähle sie über den Stift bei «Meine Top 3» oder tippe in der Flasche auf «Anpinnen».', 'Mit dem Möbelzeichen oben rechts wählst du zwischen sechs Regaldesigns. Die Wahl gilt auch für die Zutaten.', 'Die Lupe oben rechts öffnet die Suche.'], ['regal']],
+  ['Regal einrichten', ['Bis zu drei Lieblinge stehen zuoberst. Wähle sie über den Stift bei «Meine Top 3» oder tippe in der Flasche auf «Anpinnen».', 'Mit dem Möbelzeichen oben rechts wählst du dein Regaldesign. Weitere schaltest du mit Abzeichen frei, das nötige steht beim Design. Die Wahl gilt auch für die Zutaten.', 'Die Lupe oben rechts öffnet die Suche.'], ['regal']],
   ['Zutaten und Einkaufsliste', ['Tippe auf das Zeichen an einer Zutat, sobald du sie zu Hause hast.', 'In der Zutat selbst setzt du sie auf die Einkaufsliste. Diese steht im Reiter «Zutaten» neben dem Vorrat. Im Cocktail setzt ein Knopf alles Fehlende auf einmal darauf.', 'Du schreibst auch freie Einträge auf die Liste. Der Kreis hakt sie ab.', 'Stell über der Liste ein, für wie viele Drinks pro Cocktail du einkaufst. Die App rechnet daraus Früchte, Packungen und Flaschen aus.'], ['vorrat', 'einkauf']],
   ['Cocktail-Bibel und Lernvideos', ['Die Bibel im Reiter «Barbuch» ist nach sechs Bereichen geordnet: Grundlagen, Mixen, Drinks, Zutaten, Ausrüstung und Gäste. Die Suche geht über alles.', 'Unter «Die erste Hausbar» setzt du fehlende Flaschen direkt auf die Einkaufsliste.', 'Bei Cocktails und Techniken stehen Lernvideos. Sie öffnen sich bei YouTube, in der App selbst wird nichts von dort geladen.'], ['bibel']],
   ['Messbecher', ['Vor dem ersten Mixen fragt die App nach der Grösse deines Messbechers. Ändern kannst du sie jederzeit im «Barbuch».', 'Der Messbecher-Finder bestimmt den Inhalt unbeschrifteter Becher: mit der Waage, dem Lineal oder einem Messlöffel. Speicherst du deinen Becher, steht im Rezept bei jeder Menge die passende Füllung.', 'Beim Messen tippst du zuerst auf die Form deines Bechers. Das grosse Bild zeigt sie in 3D.'], ['messbecher']],
