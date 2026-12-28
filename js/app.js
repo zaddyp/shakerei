@@ -935,7 +935,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'sort') { ui.sort = t.value; saveUi(); render(); }
   else if (t.id === 'lvl') { const b = bottle(view().arg), old = b.ml, ml = +t.value; if (ml === old) return; save(S.put('bottles', { ...b, ml, gone: false })); toast(`Stand auf ${L.fmtCl(ml)} gesetzt`, 'Rückgängig', () => { const x = S.get('bottles', b.id); if (x) save(S.put('bottles', { ...x, ml: old })); }); }
   else if (t.dataset.pick != null) { const v = view(); t.value ? v.picks[t.dataset.pick] = t.value : delete v.picks[t.dataset.pick]; refresh(); }
-  else if (t.id === 'flmit') { if (t.value) ACT.fl('mit:' + t.value); } else if (t.id === 'appname') setMeta('settings', { name: t.value.trim().slice(0, 24) }); else if (t.id === 'icontxt') setMeta('settings', { icon: { ...I.DEFAULT, ...(A.set.icon || {}), txt: t.value.trim() } });
+  else if (t.id === 'flmit') { if (t.value) ACT.fl('mit:' + t.value); } else if (t.id === 'appname') setMeta('settings', { name: t.value.trim().slice(0, 24) }); else if (t.id === 'icontxt' || t.id === 'iconoben') setMeta('settings', { icon: { ...I.DEFAULT, ...(A.set.icon || {}), [t.id === 'icontxt' ? 'txt' : 'oben']: t.value.trim() } });
   else if (t.id === 'tutauto') setMeta('settings', { tuts: { ...(A.set.tuts || {}), off: !t.checked } }); else if (t.id === 'implist' && t.files[0]) { const f = t.files[0]; t.value = ''; await takeList(f); }
   else if (t.name === 'gift' || t.name === 'shape' || t.name === 'ing' && t.form?.dataset.form === 'bottle') { read(); reform(); }
   else if (/^s\d+ing$/.test(t.name || '')) { read(); draft.slots[+t.name.match(/\d+/)[0]].bottle = ''; reform(); }

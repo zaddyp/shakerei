@@ -1,6 +1,6 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.8';
+export const VERSION = '3.8.1';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
@@ -18,7 +18,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
-  { v: '3.8', d: '28. Dezember 2026', t: ['19 weitere Regaldesigns', 'Regaldesigns mit Abzeichen freischalten', 'Stilistische Anpassungen'] },
+  { v: '3.8.1', d: '28. Dezember 2026', t: ['19 weitere Regaldesigns', 'Regaldesigns mit Abzeichen freischalten', 'App-Icon: Text auch über dem Symbol', 'Stilistische Anpassungen'] },
   { v: '3.7', d: '28. Dezember 2026', t: ['Überblick beim ersten Start', 'Kurze Tutorials zu jeder Funktion', 'Messbechergrösse vor dem ersten Mixen', 'Stilistische Anpassungen'] },
   { v: '3.6', d: '27. Dezember 2026', t: ['Personen nur mit Name erfassen und später bearbeiten', 'Speisen vor und während der Runde', 'Stilistische Anpassungen'] },
   { v: '3.5', d: '27. Dezember 2026', t: ['Regaldesigns', 'Top 3 im Regal', 'Einkaufsliste im Reiter «Zutaten»', 'Stilistische Anpassungen'] },
