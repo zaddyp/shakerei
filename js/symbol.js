@@ -17,14 +17,16 @@ export const SYM = [
   ['initial', 'Initialen', ''],
 ];
 export const LABEL = [['none', 'Ohne Schrift'], ['name', 'App-Name'], ['eigen', 'Eigener Text']];
-export const DEFAULT = { bg: 'petrol', sym: 'martini', fg: 'auto', lab: 'none', txt: '' };
+export const DEFAULT = { bg: 'petrol', sym: 'martini', fg: 'auto', lab: 'eigen', txt: 'by zaddyp', oben: '' }; // Signatur im Standardicon, im eigenen Icon frei änderbar
 export const initials = t => String(t || '').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'S';
+// Masse gelten auch für den Weinkeller (appSvg in index.html). mask: Inhalt im sicheren Bereich für runde Icons (Android)
 export function appSvg(cfg = {}, name = '') {
   const o = { ...DEFAULT, ...cfg }, bg = BG.find(x => x[0] === o.bg) || BG[0], f = FG.find(x => x[0] === o.fg)?.[2] || (o.bg === 'creme' ? '#1f4d4a' : '#f6efe3'), sym = SYM.find(x => x[0] === o.sym) || SYM[0];
-  const lab = String(o.lab === 'name' ? name : o.lab === 'eigen' ? o.txt || '' : '').trim().slice(0, 16).toUpperCase(), fs = Math.min(19, 126 / Math.max(1, lab.length * .74)), box = lab ? 78 : 100, cy = lab ? 78 : 90;
+  const kurz = t => String(t || '').trim().slice(0, 16).toUpperCase(), oben = kurz(o.oben), lab = kurz(o.lab === 'name' ? name : o.lab === 'eigen' ? o.txt : ''), fs = Math.min(19, 126 / Math.max(1, Math.max(lab.length, oben.length) * .74)), box = lab || oben ? 78 : 100, cy = lab && oben ? 90.5 : lab ? 78 : oben ? 102 : 90;
   const id = 'g' + bg[0], text = (t, y, s, w, ls) => `<text x="90" y="${y.toFixed(1)}" text-anchor="middle" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif" font-weight="${w}" font-size="${s.toFixed(1)}" letter-spacing="${ls}" fill="${f}">${esc(t)}</text>`;
   const mark = sym[0] === 'initial' ? text(initials(name), cy + box * .21, box * .6, 300, 1) : `<path transform="translate(${90 - box / 2} ${cy - box / 2}) scale(${box / 24})" d="${sym[2]}" fill="none" stroke="${f}" stroke-width="${(5 / (box / 24)).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[2]}"/><stop offset="1" stop-color="${bg[3]}"/></linearGradient></defs><rect width="180" height="180" fill="url(#${id})"/>${mark}${lab ? text(lab, 148, fs, 600, 1.5) : ''}</svg>`;
+  const inhalt = `${mark}${lab ? text(lab, 148, fs, 600, 1.5) : ''}${oben ? text(oben, 32 + fs * .72, fs, 600, 1.5) : ''}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[2]}"/><stop offset="1" stop-color="${bg[3]}"/></linearGradient></defs><rect width="180" height="180" fill="url(#${id})"/>${o.mask ? `<g transform="translate(14.4 14.4) scale(.84)">${inhalt}</g>` : inhalt}</svg>`;
 }
 export const svgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 export const png = (svg, size) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(i, 0, 0, size, size); c.toBlob(b => b ? res(b) : rej(new Error('Kein Bild')), 'image/png'); }; i.onerror = () => rej(new Error('Kein Bild')); i.src = svgUrl(svg); });

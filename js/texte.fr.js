@@ -344,6 +344,8 @@ export default {
  "Hintergrund": "Arrière-plan",
  "Farbe des Symbols": "Couleur du symbole",
  "Beschriftung": "Texte",
+ "Text über dem Symbol (freiwillig)": "Texte au-dessus du symbole (facultatif)",
+ "App-Icon: Text auch über dem Symbol": "Icône de l’app : texte aussi au-dessus du symbole",
  "Erkannt": "Détecté",
  "Dein Browser kann die App direkt installieren. Ein Tipp genügt.": "Ton navigateur peut installer l’app directement. Un geste suffit.",
  "Jetzt installieren": "Installer maintenant",

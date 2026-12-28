@@ -61,7 +61,7 @@ export function guideFor(d = detect()) {
 export const pack = o => 'start=' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export function unpack(hash) {
   try { const m = String(hash).match(/start=([\w-]+)/); if (!m) return null; const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (!o || typeof o !== 'object') return null;
-    const s = (x, n) => typeof x === 'string' ? x.slice(0, n) : ''; const i = o.i && typeof o.i === 'object' ? Object.fromEntries(Object.keys(DEFAULT).map(k => [k, s(o.i[k], 16)]).filter(x => x[1])) : null;
+    const s = (x, n) => typeof x === 'string' ? x.slice(0, n) : ''; const i = o.i && typeof o.i === 'object' ? Object.fromEntries(Object.keys(DEFAULT).filter(k => typeof o.i[k] === 'string').map(k => [k, s(o.i[k], 16)])) : null;
     return { l: s(o.l, 2), t: s(o.t, 12), n: s(o.n, 24), i, g: s(o.g, 8) }; } catch { return null; }
 }
 
