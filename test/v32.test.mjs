@@ -73,3 +73,8 @@ test('Tutorials: eindeutig, vollständig und in der Anleitung verlinkt', async (
   for (const t of T.TUTORIALS) for (const s of t.s) { assert.ok(s[1] && s[2] && s[3], t.id); assert.ok(orte.includes(s[0]) || new RegExp(`\\n  ${s[0]}[(:]|[ ,]${s[0]}: v =>`).test(app), 'unbekannter Ort: ' + s[0]); }
   for (const l of ['en', 'fr']) { const d = { ...(await import(`../js/texte.${l}.js`)).default, ...(await import(`../js/inhalt.${l}.js`)).default }, has = s => assert.ok(d[s] || d[s.replace(/\d[\d.,:’'%]*\d%?|\d%?/g, '#')], `${l}: ${s}`); [...T.TOUR.flatMap(s => s.slice(2)), ...T.TUTORIALS.flatMap(t => [t.t, t.x, ...t.s.flatMap(s => [s[2], s[3]])]), ...T.ANLEITUNG.flatMap(a => [a[0], ...a[1]]), ...T.NEWS.flatMap(n => [n.t, n.x, ...(n.b ? [n.b] : [])]), ...T.VERLAUF.flatMap(v => v.t)].forEach(has); }
 });
+test('Regaldesigns: jedes gestaltet, gesperrte haben genau ein bestehendes Abzeichen', () => {
+  const lies = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), app = lies('js/app.js'), css = lies('css/app.css') + lies('css/regale.css'), R = eval(app.match(/const REGALE = (\[\[[\s\S]*?\]\]);/)[1]), zu = R.filter(r => r[3]).map(r => r[3]);
+  assert.equal(R.length, 25); assert.equal(new Set(R.map(r => r[0])).size, 25); assert.equal(new Set(zu).size, zu.length); for (const b of zu) assert.ok(BADGES.some(x => x.id === b), b);
+  for (const [id] of R) assert.ok(id === 'bar' || css.includes(`.shelf[data-r=${id}]{`), id);
+});

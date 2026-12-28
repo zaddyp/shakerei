@@ -182,8 +182,13 @@ function shopping() {
     ${best.length ? `<p class="mut" style="margin:14px 0 8px">Bringt am meisten neue Cocktails</p><div class="chips">${best.map(([id, k]) => `<button class="chip" data-act="buy" data-id="${esc(id)}">+ ${esc(ingName(id))} (${k})</button>`).join('')}</div>` : ''}`;
 }
 /** Aussehen des Regals; gilt auch für die Zutaten */
-const REGALE = [['bar', 'Klassische Bar', 'Petrol und Eiche'], ['vitrine', 'Glasvitrine', 'Hell, mit Glasböden'], ['schrank', 'Barschrank', 'Dunkles Nussholz'], ['kabinett', 'Modernes Kabinett', 'Schwarz mit Lichtleisten'], ['keller', 'Gewölbekeller', 'Backstein und altes Holz'], ['marmor', 'Marmor und Messing', 'Hell und edel']];
-const regal = () => REGALE.some(r => r[0] === A.set.regal) ? A.set.regal : 'bar';
+const REGALE = [['bar', 'Klassische Bar', 'Petrol und Eiche'], ['vitrine', 'Glasvitrine', 'Hell, mit Glasböden'], ['schrank', 'Barschrank', 'Dunkles Nussholz'], ['kabinett', 'Modernes Kabinett', 'Schwarz mit Lichtleisten'], ['keller', 'Gewölbekeller', 'Backstein und altes Holz'], ['marmor', 'Marmor und Messing', 'Hell und edel'],
+  ['fass', 'Fasskeller', 'Ein Eichenfass hinter jeder Flasche'], ['fels', 'Felsenkeller', 'Roher Stein im Kerzenlicht'], ['bogen', 'Rundbögen', 'Nischen aus Sandstein'], ['kisten', 'Holzkisten', 'Helles Kiefernholz'], ['bistro', 'Pariser Bistro', 'Weisse Kacheln und dunkles Holz'], ['loft', 'Industrieloft', 'Beton, Stahlrohr und Holz'],
+  // gesperrt, bis das Abzeichen am Ende der Zeile erreicht ist
+  ['chalet', 'Chalet', 'Arvenholz mit Herz und Kreuz', 'swiss'], ['samt', 'Flüsterkneipe', 'Roter Samt und Gold', 'own'], ['apotheke', 'Alte Apotheke', 'Schubladen mit Schildern', 'groups'], ['kupfer', 'Destille', 'Genietetes Kupfer', 'ten'], ['tiki', 'Tiki-Bar', 'Bambus und Palmblätter', 'sour'], ['bibliothek', 'Bibliothek', 'Alte Bücher hinter den Flaschen', 'kinds10'], ['neon', 'Neonbar', 'Leuchtröhren in Pink und Türkis', 'social'], ['skyline', 'Dachterrasse', 'Lichter der Stadt bei Nacht', 'foto'], ['eis', 'Eisbar', 'Gefrorene Wände', 'possible'], ['artdeco', 'Art déco', 'Schwarz mit goldenen Fächern', 'value'], ['strand', 'Neonstrand', 'Palmen und Sonnenuntergang', 'label'], ['kamin', 'Kaminzimmer', 'Schiefer und offenes Feuer', 'smoke'], ['vatikan', 'Vatikan', 'Marmor, Gold und gekreuzte Schlüssel', 'corpse']];
+const regalZu = bid => REGALE.find(r => r[3] === bid);
+const regalFrei = r => !r[3] || !!A.meta.badges?.got?.[r[3]];
+const regal = () => { const r = REGALE.find(r => r[0] === A.set.regal); return r && regalFrei(r) ? r[0] : 'bar'; };
 const topFlaschen = () => (A.set.top || []).map(id => A.bottles.find(b => b.id === id && !b.gone)).filter(Boolean).slice(0, 3);
 const appIcon = (c = A.set.icon) => I.appSvg(c || {}, A.name);
 const zTile = i => {
@@ -317,7 +322,7 @@ const SHEETS = {
   },
   abzeichen(v) {
     const got = A.meta.badges?.got || {}, b = v.sel && BADGES.find(x => x.id === v.sel), hid = x => x.secret && !got[x.id];
-    return { title: 'Abzeichen', html: `<p class="big">${BADGES.filter(x => got[x.id]).length} von ${BADGES.length}${info('abzeichen')}</p>${note('abzeichen')}${b ? `<div class="sect badge1">${badgeSvg(b, !got[b.id])}<div><h3>${hid(b) ? 'Geheimes Abzeichen' : esc(b.t)}</h3><p>${hid(b) ? 'Bleibt geheim, bis du es findest.' : esc(b.x)}</p><small>${got[b.id] ? 'Freigeschaltet am ' + new Date(got[b.id]).toLocaleDateString(locale()) : 'Noch nicht freigeschaltet'}</small></div></div>` : ''}
+    return { title: 'Abzeichen', html: `<p class="big">${BADGES.filter(x => got[x.id]).length} von ${BADGES.length}${info('abzeichen')}</p>${note('abzeichen')}${b ? `<div class="sect badge1">${badgeSvg(b, !got[b.id])}<div><h3>${hid(b) ? 'Geheimes Abzeichen' : esc(b.t)}</h3><p>${hid(b) ? 'Bleibt geheim, bis du es findest.' : esc(b.x)}</p>${regalZu(b.id) ? `<p class="mut">${hid(b) ? 'Schaltet ein Regaldesign frei' : `Schaltet das Regaldesign «${regalZu(b.id)[1]}» frei`}</p>` : ''}<small>${got[b.id] ? 'Freigeschaltet am ' + new Date(got[b.id]).toLocaleDateString(locale()) : 'Noch nicht freigeschaltet'}</small></div></div>` : ''}
       <div class="badges">${BADGES.map(x => `<button data-act="badge" data-id="${x.id}" aria-pressed="${v.sel === x.id}">${badgeSvg(x, !got[x.id])}<span>${hid(x) ? 'Geheim' : esc(x.t)}</span></button>`).join('')}</div>` };
   },
   daten() {
@@ -364,7 +369,9 @@ const SHEETS = {
   promille: v => promilleSheet(v),
   regale() {
     const l = [...topFlaschen(), ...A.live.filter(b => !topFlaschen().includes(b))].slice(0, 3), bilder = l.length === 3 ? l.map(b => `<span class="bot"><i></i>${img(b)}</span>`) : [0, 1, 3].map(i => `<span class="bot"><i></i><img data-demo="${i}" alt=""></span>`);
-    return { title: 'Regaldesign', html: `<div class="regale">${REGALE.map(([id, n, x]) => `<button data-act="regal" data-id="${id}" aria-pressed="${regal() === id}"><span class="shelf mini" data-r="${id}"><span class="boards">${bilder.join('')}</span></span><b>${n}</b><small>${x}</small></button>`).join('')}</div>`, after: empties };
+    const kachel = r => { const [id, n, x, bid] = r, zu = !regalFrei(r), b = zu && BADGES.find(b => b.id === bid); return `<button data-act="${zu ? 'regalzu' : 'regal'}" data-id="${zu ? bid : id}" ${zu ? 'class="zu"' : `aria-pressed="${regal() === id}"`}><span class="shelf mini" data-r="${id}"><span class="boards">${bilder.join('')}</span></span><b>${n}</b><small>${zu ? b.secret ? 'Geheimes Abzeichen' : `Abzeichen «${b.t}»` : x}</small></button>`; };
+    const extra = REGALE.filter(r => r[3]), auf = extra.filter(regalFrei);
+    return { title: 'Regaldesign', html: `<div class="regale">${REGALE.filter(r => !r[3]).map(kachel).join('')}</div><h2>Zum Freischalten</h2><p class="mut">${auf.length} von ${extra.length} freigeschaltet. Jedes dieser Designs gehört zu einem Abzeichen. Tippe auf ein gesperrtes, um zu sehen, wie du es bekommst.</p><div class="regale">${[...auf, ...extra.filter(r => !regalFrei(r))].map(kachel).join('')}</div>`, after: empties };
   },
   top3() {
     const top = topFlaschen(), l = [...top, ...A.live.filter(b => !top.includes(b)).sort((a, b) => a.name.localeCompare(b.name, 'de'))];
@@ -751,7 +758,7 @@ const ACT = {
   },
   async clearpics() { if (await ask('Bilddatei von diesem Gerät entfernen? Etiketten, die schon auf Flaschen liegen, bleiben.', 'Entfernen')) { try { await B.clear(); } catch (e) { console.warn(e); } refresh(); render(); } },
   fillprice() { let n = 0; for (const b of A.live) if (!(b.price > 0)) { const r = V.priceFor(b, pricePool()); if (r) { n++; save(S.put('bottles', { ...b, price: r.price, ...(https(r.url) ? { url: r.url } : {}) })); } } toast(`${plural(n, 'Preis', 'Preise')} übernommen`); },
-  regal(id) { setMeta('settings', { regal: id }); }, zl(x) { ui.zl = !!x; scrollTo(0, 0); render(); },
+  regal(id) { const r = REGALE.find(r => r[0] === id); if (r && regalFrei(r)) setMeta('settings', { regal: id }); }, regalzu(bid) { open('abzeichen', '', { sel: bid }); }, zl(x) { ui.zl = !!x; scrollTo(0, 0); render(); },
   suche() { const auf = $('.tools').hidden; ui.such = auf; if (!auf) { ui.q[ui.tab] = ''; $('#q').value = ''; } render(); if (auf) { scrollTo(0, 0); $('#q').focus(); } },
   pin(id) { const l = topFlaschen().map(b => b.id), da = l.includes(id); if (!da && l.length >= 3) { toast('Drei Flaschen sind schon angepinnt. Nimm zuerst eine weg.'); return; } setMeta('settings', { top: da ? l.filter(x => x !== id) : [...l, id] }); },
   theme(v) { setMeta('settings', { theme: v }); }, fav(id) { const s = new Set(A.favs); s.has(id) ? s.delete(id) : s.add(id); setMeta('favs', { ids: [...s] }); }, badge(id) { view().sel = view().sel === id ? '' : id; refresh(); $('#sheet').scrollTop = 0; },
@@ -865,7 +872,7 @@ function badges() { clearTimeout(bT); bT = setTimeout(() => {
 }, 700); }
 function popBadge() {
   if (!pops.length || $('#pop').open) return; if (document.querySelector('dialog[open]') || $('#tour')) { setTimeout(popBadge, 1200); return; } const b = pops.shift(), d = $('#pop');
-  d.innerHTML = `<div class="popin"><small>Abzeichen freigeschaltet</small>${badgeSvg(b)}<h2>${esc(b.t)}</h2><p>${esc(b.x)}</p><button class="btn wide" data-act="popok">Weiter</button></div>`; d.onclose = () => setTimeout(popBadge, 250); d.showModal();
+  d.innerHTML = `<div class="popin"><small>Abzeichen freigeschaltet</small>${badgeSvg(b)}<h2>${esc(b.t)}</h2><p>${esc(b.x)}</p>${regalZu(b.id) ? `<button class="chip" data-act="newsgo" data-id="regale">Neues Regaldesign: ${regalZu(b.id)[1]}</button>` : ''}<button class="btn wide" data-act="popok">Weiter</button></div>`; d.onclose = () => setTimeout(popBadge, 250); d.showModal();
 }
 ACT.popok = () => $('#pop').close();
 
