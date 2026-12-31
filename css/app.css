@@ -221,4 +221,4 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 .spr>[data-s=ok]{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2;box-shadow:0 0 0 12px var(--bg)}
 /* Eis und Rügen */
 .eisw{margin-top:10px}.eisw button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pet)}.eisw small{color:var(--muted);font-size:13px}.eisl{margin-top:10px;background:var(--fill)}
-.ruege .wer{font-size:20px;line-height:1.3}.ruege ul{text-align:left;margin:0}.ruege li:last-child{margin-bottom:0}
+.ruege .bdg{width:104px;height:116px}@media(max-height:720px){.popin.ruege{gap:8px;padding:18px 22px}.ruege .bdg{width:56px;height:63px}}.ruege .wer{font-size:20px;line-height:1.3}.ruege ul{text-align:left;margin:0}.ruege li:last-child{margin-bottom:0}
