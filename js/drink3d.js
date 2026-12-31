@@ -1,6 +1,6 @@
 // 3D-Bilder der Drinks: Glas, Inhalt mit Farbverlauf, Eis, Schaum und Garnitur. Alles berechnet, ohne Bilddateien.
 import * as THREE from '../lib/three.module.min.js';
-import { mat, mesh, group, tube, leaf, bumpy, rnd, citrusFace, iceMat, box, wrap, raspberries, passionHalf } from './zutat3d.js';
+import { mat, mesh, group, tube, leaf, bumpy, rnd, citrusFace, iceMat, eisStueck, box, wrap, raspberries, passionHalf } from './zutat3d.js';
 import { glassMat, liquidMat, metal, srgb } from './material.js';
 import { DRINKS } from './drinks.js';
 import { PFLANZEN3D } from './pflanzen3d.js';
@@ -63,8 +63,11 @@ export function buildDrink(k) {
   // Eis: Würfel, ein grosser Block oder Crushed Ice
   if (k.ice) { const m = iceMat(), add = (s, x, y, z, a, b = .2) => { const o = box(s, m, x, y, z, a); o.rotation.z = b; o.renderOrder = 2; g.add(o); };
     if (k.ice === 'big' && G.big) { const [x, y, z, a, s] = G.big; add(s, x, y, z, a, .06); }
+    else if (k.ice === 'kugel' && k.glass === 'Tumbler') { const o = eisStueck('kugel', iceMat(true)); o.position.set(0, Math.max(y0 + .32, lv - .1), .02); g.add(o); }
+    else if (k.ice === 'stange') { const s = Math.min(1, (top - y0) / 1.2), o = eisStueck('stange', m, 0, s); o.position.set(0, y0 + .57 * s, 0); o.rotation.y = .5; g.add(o); }
+    else if (k.ice === 'cracked' || k.ice === 'nugget') { const n = k.ice === 'nugget' ? 90 : 16, u = iceMat(true), h1 = (k.ice === 'nugget' ? top + .05 : lv + .04), h0 = y0 + .08; for (let i = 0; i < n; i++) { const y = h0 + (h1 - h0) * (i + .5) / n, a = i * 2.4, r = Math.max(0, radius(inn, Math.min(y, top)) - (k.ice === 'nugget' ? .07 : .15)) * Math.sqrt(rnd(i + .8)), o = eisStueck(k.ice, u, i); o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.add(o); } }
     else if (k.ice === 'crushed') { const h0 = y0 + .1, h1 = top + .04; for (let i = 0; i < 46; i++) { const y = h0 + (h1 - h0) * rnd(i + .1), a = rnd(i + .5) * 6.28, r = Math.max(0, radius(inn, Math.min(y, top)) - .1) * Math.sqrt(rnd(i + .8)); add(.13 + rnd(i + .3) * .05, Math.cos(a) * r, y, Math.sin(a) * r, rnd(i) * 3, rnd(i + .6) * 3); } }
-    else (G.ice || []).forEach(([x, y, z, a, s], i) => { if (y - s / 2 < lv + .1) add(s, x, Math.min(y, lv + .02), z, a, i % 2 ? .16 : -.14); }); }
+    else (G.ice || []).forEach(([x, y, z, a, s], i) => { if (y - s / 2 < lv + .1) add(s, x, Math.min(y, lv + .02), z, a, i % 2 ? .16 : -.14); if (k.ice === 'aroma') { const b = raspberries(.05); b.position.set(x - .02, Math.min(y, lv + .02) - .05, z); g.add(b); } }); }
   if (k.inside === 'mint') for (let i = 0; i < 7; i++) { const l = leaf(.2, .11, '#3f8f3c', .16, .6), a = i * 2.4; l.position.set(Math.cos(a) * R * .6, y0 + .12 + rnd(i) * (lv - y0) * .6, Math.sin(a) * R * .6); l.rotation.set(rnd(i) * 2, a, rnd(i + .4) * 2); g.add(l); }
   if (k.inside === 'lime') for (let i = 0; i < 5; i++) { const o = mesh(new THREE.SphereGeometry(.17, 20, 12, 0, 1), mat(i % 2 ? '#c5dc7a' : '#5f9c2c', .5, { side: THREE.DoubleSide })), a = i * 1.26 + .5; o.position.set(Math.cos(a) * R * .55, y0 + .16 + rnd(i) * .3, Math.sin(a) * R * .55); o.rotation.set(rnd(i) * 3, a, rnd(i + .5) * 3); g.add(o); }
   if (k.straw) { const s = mesh(new THREE.CylinderGeometry(.022, .022, top + .15, 12), mat('#2b2f36', .5), -.1, (top + .15) / 2 + y0, -.08); s.rotation.z = .1; g.add(s); }

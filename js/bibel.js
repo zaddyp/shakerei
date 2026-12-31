@@ -84,7 +84,7 @@ export const KAPITEL = [
     'Probiere mit einem Löffel, bevor du abseihst. Im Shaker lässt sich noch alles korrigieren, im Glas nur noch wenig.'], 'barloeffel'],
   ['eis', 'Eis', 'Die unterschätzte Zutat', [
     'Rund ein Fünftel bis ein Viertel eines fertigen Drinks ist Schmelzwasser. Eis kühlt also nicht nur, es gehört zum Rezept.',
-    { t: 'Welches Eis wofür' }, { l: ['Grosse Würfel oder Kugeln: für Drinks auf Eis wie Negroni und Old Fashioned. Sie schmelzen langsam.', 'Würfel von 2 bis 3 cm: zum Schütteln, Rühren und für Longdrinks.', 'Crushed Ice: für Mai Tai, Bramble und Julep. Kühlt schnell und verdünnt viel.', 'Kein Eis im Glas: Martini, Daiquiri, Manhattan. Glas vorkühlen.'] },
+    { t: 'Welches Eis wofür' }, 'Je grösser das Stück, desto langsamer schmilzt es. Kräftige Drinks brauchen grosses Eis, saure und süsse vertragen kleines. Martini, Daiquiri und Manhattan kommen ohne Eis ins vorgekühlte Glas.', { e: 1 },
     { t: 'Klares Eis selber machen' }, 'Trüb wird Eis durch eingeschlossene Luft. Stelle eine kleine Kühlbox ohne Deckel mit Wasser ins Tiefkühlfach. Das Wasser gefriert von oben nach unten, die Trübung sammelt sich unten. Nach etwa 18 bis 24 Stunden herausnehmen, antauen lassen und den klaren Teil zusägen.',
     { t: 'Menge' }, 'Rechne mit 250 bis 300 g Eis pro Drink, an einer Party mit etwa 1 kg pro Person. Eis nimmt Gerüche an, darum verschlossen lagern.'], 'eisform'],
   ['sirupe', 'Sirupe selber machen', 'Günstiger und oft besser', [

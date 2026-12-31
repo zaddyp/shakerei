@@ -26,6 +26,23 @@ export const BADGES = [
   { id: 'night', ic: 'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z', c: ['#7986cb', '#1a237e'], secret: true, t: 'Letzte Runde', x: 'Zwischen 2 und 5 Uhr morgens noch etwas eingetragen.', ok: x => x.log.some(e => hour(e) >= 2 && hour(e) < 5) },
   { id: 'corpse', ic: 'M7 20v-3a7 7 0 1 1 10 0v3zM9.500 12h.01M14.500 12h.01M11 20v-2M13 20v-2', c: ['#b2dfdb', '#00695c'], secret: true, t: 'Von den Toten auferstanden', x: 'Vor dem Mittag einen Corpse Reviver gemixt.', ok: x => x.log.some(e => e.recipe === 'corpse-reviver' && hour(e) >= 5 && hour(e) < 12) },
 ];
+/** Versteckte Rügen, wenn der geschätzte Pegel zu hoch wird. Sie zählen nicht zu den Abzeichen, schalten nichts frei und bleiben verborgen, bis es so weit ist. ab: Promille, mittlere Schätzung */
+export const RUEGEN = [
+  { id: 'pegel1', ab: .8, ic: 'M7 3h10v18H7z', c: ['#f2c230', '#b8860b'], t: 'Gelbe Karte', x: 'Das reicht für heute. Schön war es, jetzt übernimmt das Wasser.', l: ['Ab jetzt Wasser statt Alkohol.', 'Etwas Richtiges essen.', 'Fahren ist gestrichen, auch mit dem Velo.'] },
+  { id: 'pegel2', ab: 1.2, ic: 'M7 3h10v18H7zM10 9l4 6M14 9l-4 6', c: ['#e8565c', '#8e1f2a'], t: 'Rote Karte', x: 'Jetzt ist Schluss, und zwar ohne Diskussion. Auch der letzte Drink bleibt stehen.', l: ['Heute kein Alkohol mehr.', 'Wasser in kleinen Schlucken trinken und etwas essen.', 'Nicht allein nach Hause gehen.'] },
+  { id: 'pegel3', ab: 1.5, ic: 'M12 3l10 18H2zM12 10v5M12 18h.01', c: ['#8a8f98', '#23272e'], t: 'Zapfenstreich', x: 'Das war deutlich zu viel. Kein Rekord, sondern ein Risiko.', l: ['Kein Schluck Alkohol mehr.', 'Nicht allein lassen, auch nicht beim Schlafen. Am besten in Seitenlage.', 'Kaum zu wecken, verwirrt, unterkühlt oder unregelmässiger Atem: sofort 144 anrufen.'] },
+];
+/** Höchste erreichte Stufe für einen geschätzten Spitzenwert, sonst undefined */
+export const ruege = wert => RUEGEN.filter(r => wert >= r.ab).at(-1);
+/**
+ * Gleicht die heutigen Rügen ab. spitzen: [[Name, Spitzenwert]], alt: [{tag, name, id}].
+ * Liefert { list, neu: [[Rüge, Namen]] }: pro Person und Tag jede Stufe nur einmal, zurückgenommene Einträge zählen nicht mehr.
+ */
+export function ruegenAbgleich(spitzen, alt, tag) {
+  const wert = new Map(spitzen), stufe = id => RUEGEN.find(r => r.id === id)?.ab ?? Infinity, list = alt.filter(x => x.tag === tag && (wert.get(x.name) ?? 0) >= stufe(x.id)), neu = new Map();
+  for (const [name, w] of spitzen) { const r = ruege(w); if (!r || list.some(x => x.name === name && stufe(x.id) >= r.ab)) continue; list.push({ tag, name, id: r.id }); neu.set(r, [...(neu.get(r) || []), name]); }
+  return { list, neu: [...neu].sort((a, b) => b[0].ab - a[0].ab) };
+}
 export function badgeSvg(b, locked) {
   const [a, z] = locked ? ['#cfcac2', '#8f8a83'] : b.c, id = 'b' + b.id + (locked ? 'L' : '');
   return `<svg viewBox="0 0 100 112" class="bdg" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${z}"/></linearGradient></defs><g stroke="none" fill="${z}" opacity=".85"><path d="M30 70L22 108l14-8 8 10 6-34z"/><path d="M70 70l8 38-14-8-8 10-6-34z"/></g><circle cx="50" cy="46" r="40" fill="url(#${id})" stroke="none"/><circle cx="50" cy="46" r="33" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 4"/><path transform="translate(32 28) scale(1.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${locked ? 'M6 10.500h12v9H6zM8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500' : b.ic}"/></svg>`;
