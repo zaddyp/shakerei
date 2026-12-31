@@ -56,7 +56,8 @@ export function scannen({ art, look, hint, kamera, datei, quelle }) {
       g.innerHTML = `<path fill-rule="evenodd" fill="rgba(0,0,0,.45)" d="M0 0H${w}V${h}H0Z${p}"/><path class="gl" d="${p}"/>`; };
     async function start() {
       const text = ganz ? 'Stell die ganze Flasche gerade in den Umriss, am besten vor einen ruhigen Hintergrund.' : 'Leg das Etikett in den Rahmen und halte das Handy gerade.';
-      const ohne = grund => seite('aus', `<div class="smitte">${ic(KAM)}<p>${grund || text}</p><label class="btn wide">Foto aufnehmen${aufnehmen}</label><label class="btn ghost wide">Bild wählen${waehlen}</label></div>`);
+      const ohneText = ganz ? 'Fotografiere die ganze Flasche gerade von vorne, am besten vor einem ruhigen Hintergrund.' : 'Fotografiere das Etikett von nahem und gerade von vorne.';
+      const ohne = grund => seite('aus', `<div class="smitte">${ic(KAM)}<p>${grund || ohneText}</p><label class="btn wide">Foto aufnehmen${aufnehmen}</label><label class="btn ghost wide">Bild wählen${waehlen}</label></div>`);
       if (!bereit) return ohne();
       seite('kamera', `<div class="sv"><video playsinline muted autoplay></video><svg aria-hidden="true"></svg><p>${text}</p></div><div class="sfuss">${ganz ? '' : `<div class="chips">${Object.entries(FMT).map(([k, [l]]) => `<button type="button" class="chip" data-s="fmt" data-id="${k}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div>`}<div class="sknopf"><label class="sk">${ic(BILD)}<span>Bild wählen</span>${waehlen}</label><button type="button" data-s="knips" class="knips" aria-label="Auslösen"></button><label class="sk">${ic(KAM)}<span>Kamera-App</span>${aufnehmen}</label></div></div>`);
       const n = lauf; fuehrung();

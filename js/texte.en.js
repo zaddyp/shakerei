@@ -1,5 +1,7 @@
 // Englisch: deutscher Text → Übersetzung. # steht für eine Zahl, {} für einen eingesetzten Text.
 export default {
+ "Fotografiere die ganze Flasche gerade von vorne, am besten vor einem ruhigen Hintergrund.": "Photograph the whole bottle straight from the front, ideally against a plain background.",
+ "Fotografiere das Etikett von nahem und gerade von vorne.": "Photograph the label up close and straight from the front.",
  "Etikettbild entfernen": "Remove label picture",
  "Flaschen scannen": "Scan bottles",
  "Ein Foto genügt: Form, Verschluss, Glas und Etikett kommen auf die #D-Flasche.": "One photo is enough: shape, closure, glass and label go onto the #D bottle.",

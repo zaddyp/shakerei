@@ -1,5 +1,7 @@
 // Französisch: deutscher Text → Übersetzung. # steht für eine Zahl, {} für einen eingesetzten Text.
 export default {
+ "Fotografiere die ganze Flasche gerade von vorne, am besten vor einem ruhigen Hintergrund.": "Photographie la bouteille entière bien de face, de préférence devant un fond uni.",
+ "Fotografiere das Etikett von nahem und gerade von vorne.": "Photographie l’étiquette de près et bien de face.",
  "Etikettbild entfernen": "Supprimer l’image de l’étiquette",
  "Flaschen scannen": "Scanner des bouteilles",
  "Ein Foto genügt: Form, Verschluss, Glas und Etikett kommen auf die #D-Flasche.": "Une photo suffit : forme, bouchon, verre et étiquette passent sur la bouteille #D.",

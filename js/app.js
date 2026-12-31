@@ -825,7 +825,7 @@ const SUBMIT = {
   ing(d) { if (!d.l.trim()) return 'Gib der Zutat einen Namen.'; if (A.ings.some(i => norm(i.l) === norm(d.l.trim()))) return 'Diese Zutat gibt es schon.'; save(S.put('ingredients', { id: 'eigen-' + S.uid(), l: d.l.trim(), g: d.g, p: d.p || null, own: true })); close(); },
 };
 /** Nach dem Speichern zur Detailansicht; lag sie schon darunter, dorthin zurück. */
-function done(kind, id) { stack.pop(); if (view()?.kind === kind && view().arg === id) { draft = null; show(); } else open(kind, id); }
+function done(kind, id) { $('#toast').classList.remove('on'); stack.pop(); if (view()?.kind === kind && view().arg === id) { draft = null; show(); } else open(kind, id); }
 
 // ---------- Aktionen ----------
 /** Angaben aus dem Verzeichnis ins Formular übernehmen */
