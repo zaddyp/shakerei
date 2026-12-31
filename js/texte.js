@@ -25,7 +25,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
-  { v: '3.14', d: '1. Januar 2027', t: ['Schweizer Musik zu jedem Drink und in der Runde'] },
+  { v: '3.14', d: '1. Januar 2027', t: ['Schweizer Musik zu jedem Drink und in der Runde', 'Moscato d’Asti in der geselligen Runde'] },
   { v: '3.13', d: '1. Januar 2027', t: ['Ein neues geheimes Abzeichen'] },
   { v: '3.12', d: '31. Dezember 2026', t: ['Acht Eis-Arten', 'Eis-Arten in der Bar-Bibel', 'Freundliche Rüge, wenn es zu viel wird', 'Stilistische Anpassungen'] },
   { v: '3.11', d: '31. Dezember 2026', t: ['20 neue Cocktails', 'Lynchburg Lemonade und weitere Spezialdrinks', 'Blue Curaçao als Zutat'] },

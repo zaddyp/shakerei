@@ -6,6 +6,7 @@ import { ETHANOL } from './logic.js';
 export const GETRAENK = [ // Bier und Wein haben keine Flasche im Regal
   ['bier', 'Bier', 5, 330, [[200, '2 dl'], [300, 'Stange, 3 dl'], [330, 'Flasche, 3.3 dl'], [500, '5 dl']]],
   ['wein', 'Wein', 12.5, 100, [[100, 'Glas, 1 dl'], [150, '1.5 dl'], [200, '2 dl'], [750, 'Flasche, 7.5 dl']]],
+  ['moscato', 'Moscato d’Asti', 5.5, 100, [[100, 'Glas, 1 dl'], [150, '1.5 dl'], [200, '2 dl'], [750, 'Flasche, 7.5 dl']]], // DOCG erlaubt 4.5 bis 6.5 %
 ];
 /** [Kennung, Name, Beispiele, wie stark sie bremst (0 bis 1), wirkt so viele Stunden] */
 export const SPEISE = [
