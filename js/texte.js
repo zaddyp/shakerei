@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.9';
+export const VERSION = '3.10';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.10', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Flaschen scannen', x: 'Ein Foto genügt: Form, Verschluss, Glas und Etikett kommen auf die 3D-Flasche.', go: 'add', b: 'Flasche erfassen' },
   { v: '3.9', ic: 'M12 8a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0zM2 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500', t: 'Gesellige Runde in Sekunden', x: 'Wähle nur, wie viele ihr seid. Bier und Wein trägst du direkt von der Startseite aus ein, am Ende gibt es eine Schlussbilanz.', go: 'promille', b: 'Zur Runde' },
   { v: '3.9', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: 'Cocktail mixen, Schritt für Schritt', x: 'Im Cocktail wählst du «Cocktail mixen» oder «Bereits gemixt» und tippst an, wer mittrinkt.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.8', ic: 'M4 3h16v17H4zM4 11h16M7 20v2M17 20v2M8 11V7h2v4M14 11V6h2v5M8 20v-5h3v5', t: '19 neue Regaldesigns', x: 'Vom Fasskeller bis zum Neonstrand. Sechs stehen sofort zur Wahl, 13 schaltest du mit Abzeichen frei.', go: 'regale', b: 'Design wählen' },
@@ -20,6 +21,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.10', d: '31. Dezember 2026', t: ['Ganze Flasche scannen, auch vor normalem Hintergrund', 'Etikett einzeln neu scannen', 'Etiketten in jeder Form', 'Etikett auf der Flasche verschieben', 'Stilistische Anpassungen'] },
   { v: '3.9', d: '31. Dezember 2026', t: ['Gesellige Runde rascher starten, auch ohne Namen', 'Laufende Runde auf der Startseite', 'Cocktails Schritt für Schritt mixen', 'Vorabwarnung bei 0.5 und 0.8 Promille', 'Schlussbilanz mit Empfehlungen', 'Stilistische Anpassungen'] },
   { v: '3.8.1', d: '28. Dezember 2026', t: ['19 weitere Regaldesigns', 'Regaldesigns mit Abzeichen freischalten', 'App-Icon: Text auch über dem Symbol', 'Stilistische Anpassungen'] },
   { v: '3.7', d: '28. Dezember 2026', t: ['Überblick beim ersten Start', 'Kurze Tutorials zu jeder Funktion', 'Messbechergrösse vor dem ersten Mixen', 'Stilistische Anpassungen'] },
@@ -58,7 +60,7 @@ export const INFO = {
   mixen: 'Die App nimmt offene Flaschen zuerst. Bei mehreren passenden kannst du unter der Zutat eine bestimmte wählen.',
   wer: 'Freiwillig. Mehrere Namen trennst du mit einem Komma, die Drinks werden gleichmässig aufgeteilt. Frühere Namen erscheinen als Vorschlag.',
   suche: 'Durchsucht die Vorlagen, das Händlerverzeichnis und deine eigenen Listen. Übernommen werden Name, Grösse, Volumenprozent, Preis, Form und Farben. Steht «ca.» beim Alkohol, ist es ein üblicher Richtwert, prüfe ihn auf dem Etikett.',
-  etikett: 'Am besten klappt ein Produktbild mit einfarbigem Hintergrund und einer einzelnen, geraden Flasche. Dann übernimmt die App auch Umriss und Farben. Bei anderen Fotos ziehst du den Rahmen selbst um das Etikett. Verarbeitet wird das Bild auf deinem Gerät, gespeichert wird nur der Ausschnitt.',
+  etikett: '«Flasche scannen» übernimmt Form, Verschluss, Glas, Inhalt und Etikett aus einem Foto. Danach wählst du, was davon auf die Flasche kommt. «Etikett scannen» ändert nur das Etikett. Ausgewertet wird auf deinem Gerät, gespeichert wird nur das ausgeschnittene Etikett.',
   zaehlt: 'Bestimmt, in welchen Rezepten die Flasche passt. Ein Bourbon zählt auch als Whisky, umgekehrt nicht.',
   darstellung: 'Automatisch folgt dem Gerät. Die Wahl gilt auf allen deinen Geräten.',
   icon: 'Das Icon gilt für die installierte App. Wähle es, bevor du die App lädst. Innerhalb von Claude zeigt der Home-Bildschirm immer das Symbol von Claude.',
@@ -82,7 +84,7 @@ export const TUTORIALS = [
   { id: 'flasche', t: 'Flasche erfassen', x: 'Vom Suchen bis zum Speichern', s: [
     ['regal', '#fab, .empty [data-act=add]', 'Neue Flasche', 'Tippe hier, um eine Flasche zu erfassen.'],
     ['fbottle', '[name=tq]', 'Zuerst suchen', 'Gib den Namen ein. Ein Treffer füllt Form, Farbe, Alkohol und Preis für dich aus.'],
-    ['fbottle', '#photobox', 'Etikett, freiwillig', 'Mit einem Foto kommt das echte Etikett auf die 3D-Flasche.'],
+    ['fbottle', '#photobox', 'Scannen, freiwillig', 'Ein Foto bringt Form und Etikett deiner Flasche auf die 3D-Flasche.'],
     ['fbottle', '#form .two', 'Grösse und Inhalt', 'Ist die Flasche schon offen, passe an, wie viel noch drin ist.'],
     ['fbottle', '#form .btn.wide:not([type]):not(a):not(label)', 'Speichern', 'Danach steht die Flasche in deinem Regal.']] },
   { id: 'einschenken', t: 'Einschenken', x: 'Füllstand und Menge', braucht: 'flasche', s: [
@@ -145,7 +147,7 @@ export const ANLEITUNG = [
   ['Tutorials', ['Beim ersten Benutzen einer Funktion zeigt dir ein kurzes Tutorial, wie sie geht. Du kannst es jederzeit beenden.', 'Alle Tutorials stehen unter «Mehr». Dort schaltest du auch aus, dass sie von selbst erscheinen.'], ['uebersicht']],
   ['Flaschen erfassen', ['Tippe im Regal auf das Plus und such den Namen. Vorschläge kommen aus den Vorlagen, dem Händlerverzeichnis und deinen Listen.', 'Mit «Bei Galaxus suchen» fragst du das aktuelle Angebot samt Preis ab. Dafür muss der Galaxus-Connector in Claude verbunden sein, beim ersten Mal fragt Claude nach deiner Erlaubnis.', 'Alles lässt sich vor dem Speichern anpassen, auch Form, Farben und Preis.', 'Hast du die Flasche bekommen, setz «Als Geschenk erhalten» und trag ein, von wem. Im Regal findest du sie unter «Geschenke».'], ['flasche']],
   ['Flaschenverzeichnis', ['Im Regal oder unter «Mehr» öffnest du das Verzeichnis. Such nach Name, Art, Hersteller oder Land und ordne nach Preis.', 'Eine Flasche stellst du von dort ins Regal oder setzt sie auf die Einkaufsliste.', 'Unter «Verzeichnisse wählen» schaltest du jede Quelle ein oder aus, auch deine eigenen Listen.'], ['verzeichnis']],
-  ['Originaletikett übernehmen', ['Tippe in der Flasche auf «Originaletikett» und öffne das Originalbild. Tippe es lange an, wähle «Kopieren» und füge es in der App im gestrichelten Feld ein. Ein gesichertes Bild oder ein eigenes Foto geht ebenso.', 'Die App liest aus einem Produktbild Umriss, Glas, Inhalt, Verschluss und Etikett. Den Ausschnitt verschiebst du an den Ecken.', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.'], ['flasche']],
+  ['Flasche und Etikett scannen', ['Öffne die Flasche, tippe auf «Bearbeiten» und dann auf «Flasche scannen». Stell die ganze Flasche gerade in den Umriss und nimm sie auf. Ein vorhandenes Bild geht ebenso.', 'In der Kontrolle siehst du das Ergebnis in 3D. Form, Verschluss, Glas und Etikett schaltest du einzeln ein oder aus.', 'Sitzt das Etikett nicht, tippe auf «Rand anpassen» und zieh die Ecken. Mit «Etikett neu scannen» nimmst du es von nahem auf, der Rest der Flasche bleibt.', 'Höhe und Breite des Etiketts änderst du später mit «Etikett anpassen».', 'Ist die Flasche eckig oder flach, stellst du das bei «Querschnitt» ein. Ein Bild von vorne verrät die Tiefe nicht.'], ['flasche']],
   ['App laden', ['Unter «Mehr» tippst du auf «App laden». Die App erkennt Gerät und Browser und zeigt die passenden Schritte.', 'Wähle Name und Icon vorher. Eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie beim ersten Start ein.'], ['sichern']],
   ['Private Bilddatei', ['Unter «Mehr» liest du eine ZIP mit Originalbildern ein. Wie du sie erstellst, steht dort.', 'Mit «Auf die Flaschen legen» bekommen alle passenden Flaschen im Regal Etikett, Form und Farben vom Original. Bei neuen Flaschen aus dem Verzeichnis passiert das automatisch.', 'Öffne die ZIP auf dem iPhone nicht vorher, sonst wird sie entpackt.']],
   ['Einschenken und mixen', ['In der Flasche wählst du 2, 4 oder 6 cl oder eine eigene Menge.', 'Im Cocktail stellst du die Anzahl ein. «Cocktail mixen» zeigt das Rezept Schritt für Schritt, «Bereits gemixt» überspringt es. Danach wählst du, wer mittrinkt, und die App zieht jede Zutat aus der passenden Flasche ab.', 'Verschätzt? «Rückgängig» gleich danach, oder den Eintrag im Trinkbuch löschen.', 'Nach dem Mixen kannst du Sterne vergeben, ein Foto einfügen und eine Notiz schreiben. Später tippst du dafür im Trinkbuch auf den Eintrag.', 'Ein eigenes Bild für den Cocktail selbst wählst du im Rezept unten rechts im Bild mit «Eigenes Foto».'], ['einschenken', 'mixen']],
@@ -173,7 +175,7 @@ export const BEDINGUNGEN = [
 export const DATENSCHUTZ = cloud => [
   cloud ? 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen im Speicher dieser App in deinem Claude-Konto. Sie sind privat, solange du die App nicht teilst.' : 'Deine Flaschen, Rezepte, Einträge und Einstellungen liegen nur in diesem Browser auf diesem Gerät. Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.',
   'Es gibt keine Werbung, keine Statistik und keine Weitergabe an Dritte durch diese App.',
-  'Etikettfotos werden auf deinem Gerät ausgewertet. Gespeichert wird nur der zugeschnittene Ausschnitt.',
+  'Fotos von Flaschen und Etiketten werden auf deinem Gerät ausgewertet. Gespeichert wird nur das ausgeschnittene Etikett. Die Kamera läuft nur, solange der Scan offen ist.',
   'Fotos deiner Drinks, Bewertungen und Notizen liegen am selben Ort wie deine übrigen Daten. Standortangaben im Foto werden beim Verkleinern entfernt.',
   'Runden, Speisen, Geschlecht, Statur, Gewicht, Körpergrösse und Alter im Alkoholrechner sind freiwillig und bleiben ebenfalls dort. Sie gehen an niemanden. Trag andere Personen nur mit ihrem Einverständnis ein, löschen kannst du sie jederzeit.',
   'Bei der Suche bei Galaxus geht dein Suchbegriff über den Claude-Connector an Galaxus. Das passiert nur, wenn du auf den Knopf tippst.',

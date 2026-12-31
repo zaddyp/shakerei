@@ -81,12 +81,13 @@ function fromPhoto(f, size, cut) {
 const poly = (n, a) => { const w = Math.PI * 2 / n, q = p => { const b = ((a + p + w / 2) % w + w) % w - w / 2; return Math.min(1, Math.cos(Math.PI / n) * 1.06 / Math.cos(b)); }; return (q(-.09) + q(0) * 2 + q(.09)) / 4; };
 const shapes = {};
 function shape(key) {
-  const b = typeof key === 'object' ? key : { shape: key }, own = b.form?.p?.length > 8; key = own ? JSON.stringify([b.form, b.size, b.cut]) : b.shape;
+  const b = typeof key === 'object' ? key : { shape: key }, own = b.form?.p?.length > 8, lab = b.photo && b.lab?.r > 0 ? b.lab : null; key = (own ? JSON.stringify([b.form, b.size, b.cut]) : b.shape) + (lab ? JSON.stringify([lab.r, lab.b, lab.y, !!lab.s]) : '');
   if (shapes[key]) return shapes[key];
-  const def = own ? fromPhoto(b.form, b.size, b.cut) : S[key] || S.round, pr = def.pr || profile(def), rmax = Math.max(...pr.map(p => p[0])), rmin = def.pts.at(-1)[0];
+  const def = own ? fromPhoto(b.form, b.size, b.cut) : { ...(S[b.shape] || S.round) }, pr = def.pr || profile(def), rmax = Math.max(...pr.map(p => p[0])), rmin = def.pts.at(-1)[0];
   const at = y => { for (let i = 1; i < pr.length; i++) if (pr[i][1] >= y) { const [a, b] = [pr[i - 1], pr[i]]; const t = (y - a[1]) / (b[1] - a[1] || 1); return lerp(a[0], b[0], clamp(t, 0, 1)); } return pr.at(-1)[0]; };
   const body = r => { const t = clamp((r - rmin) / (rmax - rmin) * 1.5, 0, 1); return t * t * (3 - 2 * t); };
   const point = (r, y, a) => { const k = body(r), n = lerp(2, def.n, k), c = Math.sin(a), s = Math.cos(a); const f = def.poly ? lerp(1, poly(def.poly, a), k) : (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n); return [r * f * c, y, r * f * s * lerp(1, def.d, k)]; };
+  if (lab) def.label = sitz(def, pr, at, point, lab);
   // Volumentabelle des Innenraums
   const N = 240, y0 = BASE, vol = [0]; let v = 0;
   const area = y => { const r = Math.max(.02, at(y) - WALL); let A = 0, p = point(r, y, 0); for (let j = 1; j <= 24; j++) { const q = point(r, y, j / 24 * Math.PI * 2); A += p[2] * q[0] - q[2] * p[0]; p = q; } return Math.abs(A) / 2; };
@@ -94,6 +95,16 @@ function shape(key) {
   const level = f => { f = clamp(f, 0, 1) * v; let i = 1; while (i < N && vol[i] < f) i++; const t = (f - vol[i - 1]) / (vol[i] - vol[i - 1] || 1); return lerp(y0, def.full, (i - 1 + clamp(t, 0, 1)) / N); };
   return shapes[key] = { def, pr, at, point, level, top: pr.at(-1)[1] };
 }
+const hoch = (def, pr) => pr.at(-1)[1] + def.cap[1] - .1;
+/** Lage eines eigenen Etiketts: Mitte y in Promille der Höhe, halber Winkel b, die Höhe folgt aus dem Seitenverhältnis r. Zu hohe Etiketten werden schmaler */
+function sitz(def, pr, at, point, lab) {
+  const H = hoch(def, pr), top = pr.at(-1)[1], [a0, b0, d0] = def.label, deg0 = clamp(lab.b || d0, 8, 89), breit = (y, deg) => { const r = at(y); let w = 0, p = null; for (let i = 0; i <= 24; i++) { const q = point(r, y, lerp(-deg, deg, i / 24) * Math.PI / 180); if (p) w += lab.s ? Math.abs(q[0] - p[0]) : Math.hypot(q[0] - p[0], q[2] - p[2]); p = q; } return w; };
+  let y = lab.y > 0 ? clamp(lab.y / 1000 * H, .05, top - .05) : (a0 + b0) / 2, deg = deg0, h = breit(y, deg) / clamp(lab.r, .1, 12); const max = top - .1;
+  if (h > max) { let lo = 4, hi = deg; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; breit(y, m) / lab.r > max ? hi = m : lo = m; } deg = lo; h = breit(y, deg) / lab.r; }
+  y = clamp(y, .03 + h / 2, top - .02 - h / 2); return [y - h / 2, y + h / 2, deg];
+}
+/** Übliche Lage des Etiketts auf dieser Flasche, für den Anfang beim Anpassen */
+export function etikettLage(b) { const { def, pr } = shape({ ...b, photo: '' }), [a, z, deg] = def.label; return { y: Math.round((a + z) / 2 / hoch(def, pr) * 1000), b: Math.round(deg) }; }
 export const levelY = (key, f) => shape(key).level(f);
 
 function skin(sh, prof, capTop) { // rundum geschlossene Haut, Boden zu, Deckel optional
@@ -119,6 +130,10 @@ function labelGeo(sh, sine) {
 
 function drawLabel(b, ratio, photo) {
   const W = 512, H = Math.round(clamp(W / ratio, 256, 900)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  if (photo && b.lab?.r > 0) { // eigenes Etikett: ganz, im eigenen Umriss
+    const k = Math.min(1, 1024 / Math.max(photo.width, photo.height)); c.width = Math.max(2, Math.round(photo.width * k)); c.height = Math.max(2, Math.round(photo.height * k)); const p = b.lab.cut;
+    if (Array.isArray(p) && p.length > 2) { x.beginPath(); p.forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](u * c.width, v * c.height)); x.closePath(); x.clip(); } x.drawImage(photo, 0, 0, c.width, c.height); return c;
+  }
   if (photo) { const k = Math.max(W / photo.width, H / photo.height); x.drawImage(photo, (W - photo.width * k) / 2, (H - photo.height * k) / 2, photo.width * k, photo.height * k); return c; }
   const bg = b.label || '#f1ead6', ink = lum(bg) > .5 ? '#1d1a17' : '#f6f0e2', acc = b.cap && Math.abs(lum(b.cap) - lum(bg)) > .22 ? b.cap : ink;
   x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = acc; x.lineWidth = 7; x.strokeRect(20, 20, W - 40, H - 40); x.lineWidth = 2; x.strokeRect(34, 34, W - 68, H - 68);
@@ -144,9 +159,9 @@ function build(b, photo) {
   add(glass, glassMat(b.glass || '#e4efee', true, true), 1);
   const liq = add(new THREE.BufferGeometry(), liquidMat(b.liquid || '#d9962e'), 2);
   add(glass, glassMat(b.glass || '#e4efee', false, true), 3);
-  const { g: lg, ratio } = labelGeo(sh, !!photo); const back = labelBackMat(b.glass || '#e4efee', b.liquid || '#d9962e');
+  const { g: lg, ratio } = labelGeo(sh, !!photo && !(b.lab?.r > 0 && !b.lab.s));
   const mkTex = p => { const t = new THREE.CanvasTexture(drawLabel(b, ratio, p)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  add(lg, labelMat(mkTex(photo), !photo), 4); add(lg, back, 2.5); // Rückseite nach dem Inhalt, vor dem vorderen Glas
+  const tex = mkTex(photo), back = labelBackMat(b.glass || '#e4efee', b.liquid || '#d9962e', tex); add(lg, labelMat(tex, !photo), 4); add(lg, back, 2.5); // Rückseite nach dem Inhalt, vor dem vorderen Glas
   const [cr, ch] = sh.def.cap, cm = new THREE.MeshStandardMaterial({ color: b.cap || '#1b1d22', roughness: .42, metalness: .15 });
   const cp = [[0, 0], [cr, 0], [cr, ch - .03], [cr - .03, ch], [0, ch]].map(p => new THREE.Vector2(...p));
   if (sh.def.stop) cp.splice(0, cp.length, ...[[0, 0], [.13, 0], [.13, .12]].map(p => new THREE.Vector2(...p)), ...Array.from({ length: 15 }, (_, i) => { const a = (i + 3) / 17 * Math.PI; return new THREE.Vector2(Math.sin(a) * .2, .3 - Math.cos(a) * .2); }));
@@ -171,7 +186,7 @@ function renderer(canvas) { const r = new THREE.WebGLRenderer({ canvas, alpha: t
 const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="6" r="3" fill="#8fb59c"/></svg>');
 let T3 = null, failed = false, tries = 0; const cache = new Map(), queue = []; let busy = false;
 const TW = 176, TH = Math.round(TW * VIEW_H / (HALF_W * 2));
-const keyOf = b => JSON.stringify([b.drink, b.tool, b.zutat, b.shape, b.form, b.cut, b.glass, b.liquid, b.label, b.cap, b.name, b.abv, b.size, b.photo, Math.round(clamp((b.ml ?? 0) / (b.size || 700), 0, 1) * 200)]);
+const keyOf = b => JSON.stringify([b.drink, b.tool, b.zutat, b.shape, b.form, b.cut, b.glass, b.liquid, b.label, b.cap, b.name, b.abv, b.size, b.photo, b.lab, Math.round(clamp((b.ml ?? 0) / (b.size || 700), 0, 1) * 200)]);
 const ZW = 200, zview = g => Math.max(1.35, g.userData.h + .5, g.userData.w * 1.12);
 /** Rechner für die Vorschaubilder. Das iPhone verwirft ihn manchmal, etwa im Hintergrund. Dann entsteht hier ein neuer. */
 function ready3() {
@@ -234,7 +249,7 @@ export class Stage {
     this.viewH = this.z ? 1.9 : shape(b).top + shape(b).def.cap[1] + .18;
     this.off = new AbortController();
     try { this.attach(); } catch { this.img = new Image(); this.img.alt = b.name; this.img.src = this.z ? BLANK : flat(b); el.prepend(this.img); }
-    if (this.r) { Object.assign(this, world()); if (this.z) this.l.intensity = 0; this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
+    if (this.r) { Object.assign(this, world()); if (this.z) this.l.intensity = 0; this.g = this.z ? model(b) : build(b); if (this.z) { this.viewH = zview(this.g) + .35; this.aim = .25; } this.s.add(this.g); if (b.photo) loadPhoto(b.photo).then(p => { if (p && !this.dead && !this.nr) { this.s.remove(this.g); this.g.userData.dispose(); this.g = build({ ...this.b, ml: this.f * this.b.size }, p); this.s.add(this.g); this.kick(); } }); }
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.drag();
   }
   attach() { // Leinwand einsetzen; geht sie verloren, kommt gleich eine neue
@@ -243,6 +258,11 @@ export class Stage {
   }
   y(f) { const h = this.el.clientHeight, y = levelY(this.b, f); if (!this.r) return h * (1 - (y + .1) / VIEW_H); const p = new THREE.Vector3(0, y, 0).project(this.cam); return (1 - p.y) / 2 * h; }
   size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; if (this.r) { this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); frame(this.cam, w, h, Math.max(this.viewH, this.z ? this.g.userData.w * 1.2 * h / w : 0), this.z ? .3 : .075, this.z ? .34 : .1); } this.onScale?.(f => this.y(f)); this.kick(); }
+  /** Andere Form, Farben oder Lage des Etiketts zeigen, ohne die Ansicht neu aufzubauen */
+  async neu(b) {
+    this.b = { ...b }; if (!this.r) { this.img.src = flat(b); return; } const n = this.nr = (this.nr || 0) + 1, p = b.photo ? await loadPhoto(b.photo) : null; if (this.dead || n !== this.nr) return;
+    const g = build({ ...b, ml: this.f * b.size }, p); this.s.remove(this.g); this.g.userData.dispose(); this.g = g; this.s.add(g); this.viewH = shape(b).top + shape(b).def.cap[1] + .18; this.size();
+  }
   set(ml) { this.to = clamp(ml / this.b.size, 0, 1); this.b.ml = ml; if (!this.r) { this.img.src = flat(this.b); return; } if (calm()) { this.f = this.to; this.g.userData.fill(this.f); } this.kick(); }
   drag() {
     let x = null; const c = this.r ? this.cv : null, o = { signal: this.off.signal }; if (!c) return; c.style.touchAction = 'pan-y'; c.style.cursor = 'grab';
