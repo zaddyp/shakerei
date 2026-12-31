@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.12';
+export const VERSION = '3.13';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.13', ic: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500 5 2.500-1.500-7', t: 'Ein neues geheimes Abzeichen', x: 'Unter den Abzeichen gibt es ein geheimes mehr.', go: 'abzeichen', b: 'Zu den Abzeichen' },
   { v: '3.12', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Acht Eis-Arten', x: 'Jeder Drink zeigt das passende Eis, die Bar-Bibel erklärt alle Arten.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.11', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: '20 neue Cocktails', x: 'Lynchburg Lemonade, Blue Lagoon, Swimming Pool, Hurricane und weitere Spezialdrinks.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.10', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Flaschen scannen', x: 'Ein Foto genügt: Form, Verschluss, Glas und Etikett kommen auf die 3D-Flasche.', go: 'add', b: 'Flasche erfassen' },
@@ -23,6 +24,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.13', d: '1. Januar 2027', t: ['Ein neues geheimes Abzeichen'] },
   { v: '3.12', d: '31. Dezember 2026', t: ['Acht Eis-Arten', 'Eis-Arten in der Bar-Bibel', 'Freundliche Rüge, wenn es zu viel wird', 'Stilistische Anpassungen'] },
   { v: '3.11', d: '31. Dezember 2026', t: ['20 neue Cocktails', 'Lynchburg Lemonade und weitere Spezialdrinks', 'Blue Curaçao als Zutat'] },
   { v: '3.10', d: '31. Dezember 2026', t: ['Ganze Flasche scannen, auch vor normalem Hintergrund', 'Etikett einzeln neu scannen', 'Etiketten in jeder Form', 'Etikett auf der Flasche verschieben', 'Stilistische Anpassungen'] },

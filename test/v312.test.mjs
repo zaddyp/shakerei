@@ -13,7 +13,7 @@ test('Eis: passt zu den Schritten', () => {
   for (const r of RECIPES) if (/crushed ice/i.test(stepsOf(r).join(' ')) && r.method !== 'Gemixt' && r.glass !== 'Coupette') assert.equal(eisFuer(r, bild(r)).wahl[0], 'crushed', r.id);
 });
 test('Rügen: zählen als geheime Abzeichen, höchste Stufe zählt', () => {
-  assert.ok(RUEGEN.every(r => r.x && r.l.length === 3 && r.secret && BADGES.filter(b => b.id === r.id).length === 1)); assert.equal(ruege(.79), undefined); assert.equal(ruege(.8).id, 'pegel1'); assert.equal(ruege(1.3).id, 'pegel2'); assert.equal(ruege(2).id, 'pegel3');
+  assert.ok(RUEGEN.every(r => r.x && r.l.length === 3 && r.secret && BADGES.filter(b => b.id === r.id).length === 1)); assert.equal(ruege(.79), undefined); assert.equal(ruege(.8).id, 'pegel1'); assert.equal(ruege(1.3).id, 'pegel2'); assert.equal(ruege(1.99).id, 'pegel3'); assert.equal(ruege(2).id, 'pegel4');
 });
 test('Rügen: jedes Erreichen rügt, aber nicht doppelt und nicht auf dem Weg nach unten', () => {
   const H = 36e5, bis = t => () => t, ids = x => x.neu.map(([r, w]) => [r.id, w]);
