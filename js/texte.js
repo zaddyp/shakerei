@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.11';
+export const VERSION = '3.12';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.12', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Acht Eis-Arten', x: 'Jeder Drink zeigt das passende Eis, die Bar-Bibel erklärt alle Arten.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.11', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: '20 neue Cocktails', x: 'Lynchburg Lemonade, Blue Lagoon, Swimming Pool, Hurricane und weitere Spezialdrinks.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.10', ic: 'M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z', t: 'Flaschen scannen', x: 'Ein Foto genügt: Form, Verschluss, Glas und Etikett kommen auf die 3D-Flasche.', go: 'add', b: 'Flasche erfassen' },
   { v: '3.9', ic: 'M12 8a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0zM2 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500', t: 'Gesellige Runde in Sekunden', x: 'Wähle nur, wie viele ihr seid. Bier und Wein trägst du direkt von der Startseite aus ein, am Ende gibt es eine Schlussbilanz.', go: 'promille', b: 'Zur Runde' },
@@ -22,6 +23,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.12', d: '31. Dezember 2026', t: ['Acht Eis-Arten', 'Eis-Arten in der Bar-Bibel', 'Freundliche Rüge, wenn es zu viel wird', 'Stilistische Anpassungen'] },
   { v: '3.11', d: '31. Dezember 2026', t: ['20 neue Cocktails', 'Lynchburg Lemonade und weitere Spezialdrinks', 'Blue Curaçao als Zutat'] },
   { v: '3.10', d: '31. Dezember 2026', t: ['Ganze Flasche scannen, auch vor normalem Hintergrund', 'Etikett einzeln neu scannen', 'Etiketten in jeder Form', 'Etikett auf der Flasche verschieben', 'Stilistische Anpassungen'] },
   { v: '3.9', d: '31. Dezember 2026', t: ['Gesellige Runde rascher starten, auch ohne Namen', 'Laufende Runde auf der Startseite', 'Cocktails Schritt für Schritt mixen', 'Vorabwarnung bei 0.5 und 0.8 Promille', 'Schlussbilanz mit Empfehlungen', 'Stilistische Anpassungen'] },

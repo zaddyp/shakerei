@@ -1,6 +1,6 @@
 // 3D-Modelle der Bar-Werkzeuge.
 import * as THREE from '../lib/three.module.min.js';
-import { mat, mesh, group, tube, canvas, wrap } from './zutat3d.js';
+import { mat, mesh, group, tube, canvas, wrap, box, rnd, iceMat, eisStueck, raspberries } from './zutat3d.js';
 import { glassMat, metal } from './material.js';
 
 const V2 = p => new THREE.Vector2(...p);
@@ -25,6 +25,13 @@ function jigger(a, b) {
 }
 const DEF = [{ s: 'konisch', d: 4.4, e: 1.9, h: 5 }, { s: 'konisch', d: 3.7, e: 1.7, h: 3.4 }];
 
+/** Eis-Arten für die Bibel und die Wahl im Rezept */
+const haufen = (art, n, s, R) => { const m = iceMat(true), g = group(); for (let i = 0; i < n; i++) { const t = i / n, r = R * Math.sqrt(rnd(i + .8)) * (1 - t * .75), a = i * 2.4, o = art === 'crushed' ? box(.17 + rnd(i) * .08, m, 0, 0, 0, rnd(i + .3) * 3) : eisStueck(art, m, i, s); if (art === 'crushed') o.rotation.z = rnd(i + .6) * 3; o.position.set(Math.cos(a) * r, .12 + t * R * .85, Math.sin(a) * r); g.add(o); } return g; };
+const wuerfel = l => { const m = iceMat(), g = group(); for (const [x, y, z, a] of [[-.36, .25, .08, .35], [.27, .25, .2, -.3], [-.02, .74, .05, .1]]) { g.add(box(.48, m, x, y, z, a)); if (l) { const b = raspberries(.09); b.position.set(x, y - .1, z); g.add(b); } } return g; };
+const EISFORM = {
+  wuerfel: () => wuerfel(), aroma: () => wuerfel(1), gross: () => group(box(.95, iceMat(), 0, .48, 0, .5)), kugel: () => { const o = eisStueck('kugel', iceMat(true), 0, 1.75); o.position.y = .54; return group(o); }, stange: () => { const m = iceMat(), a = eisStueck('stange', m, 0, 1.15), b = eisStueck('stange', m, 0, 1.15); a.position.set(-.22, .64, 0); a.rotation.y = .4; b.position.set(.28, .62, -.1); b.rotation.set(0, -.3, -.14); return group(a, b); },
+  crushed: () => haufen('crushed', 70, 1, .72), cracked: () => haufen('cracked', 16, 1.55, .62), nugget: () => haufen('nugget', 110, 1.5, .7),
+};
 const TOOLS = {
   messbecher: t => t.a ? jigger(t.a, t.b) : jigger(...DEF),
   shaker: () => { const m = metal('stahl'); return group(lathe([[0, 0], [.27, 0], [.3, .03], [.37, .82], [.37, .86]], m), lathe([[.385, .8], [.385, .87], [.34, .99], [.21, 1.12], [.2, 1.17]], m), lathe([[.215, 1.13], [.215, 1.36], [.17, 1.41], [0, 1.42]], m)); },
@@ -42,4 +49,4 @@ const TOOLS = {
   ausgiesser: () => { const m = metal('stahl'); return group(cyl(.13, .11, .42, mat('#1f2328', .7), 0, .21), cyl(.15, .15, .05, mat('#1f2328', .7), 0, .3), cyl(.15, .15, .05, mat('#1f2328', .7), 0, .15), cyl(.17, .17, .05, m, 0, .45), tube([[0, .46, 0], [0, .75, 0], [.12, 1.02, 0], [.42, 1.22, 0]], .05, m), tube([[-.1, .46, 0], [-.11, .6, 0], [-.14, .68, 0]], .018, m)); },
   waage: () => { const g = (...o) => { const r = group(...o); r.scale.setScalar(.8); return group(r); }, d = canvas(256, 64, (c, w, h) => { c.fillStyle = '#b9c9b2'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d2a22'; c.font = '600 44px monospace'; c.textAlign = 'right'; c.fillText('30.0 g', 236, 48); }), s = mesh(new THREE.PlaneGeometry(.55, .14), mat('#fff', .5, { map: d }), 0, .1, .531); return g(mesh(new THREE.BoxGeometry(1.2, .2, 1.05), mat('#23282e', .5), 0, .1), cyl(.44, .44, .05, metal('stahl'), 0, .235, -.02), s); },
 };
-export const buildTool = t => { const k = typeof t === 'string' ? { id: t } : t; return wrap((TOOLS[k.id] || TOOLS.messbecher)(k)); };
+export const buildTool = t => { const k = typeof t === 'string' ? { id: t } : t; return wrap((EISFORM[String(k.id).replace(/^eis-/, '')] && /^eis-/.test(k.id) ? EISFORM[k.id.slice(4)] : TOOLS[k.id] || TOOLS.messbecher)(k)); };
