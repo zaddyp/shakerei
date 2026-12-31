@@ -4,8 +4,8 @@ import { ETHANOL } from './logic.js';
 
 /** [Kennung, Name, Volumenprozent, ml pro Glas, übliche Mengen in ml] */
 export const GETRAENK = [ // Bier und Wein haben keine Flasche im Regal
-  ['bier', 'Bier', 5, 300, [[200, '2 dl'], [300, 'Stange, 3 dl'], [330, 'Flasche, 33 cl'], [500, '5 dl']]],
-  ['wein', 'Wein', 12.5, 100, [[100, 'Glas, 1 dl'], [150, '1.5 dl'], [200, '2 dl'], [750, 'Flasche, 75 cl']]],
+  ['bier', 'Bier', 5, 330, [[200, '2 dl'], [300, 'Stange, 3 dl'], [330, 'Flasche, 3.3 dl'], [500, '5 dl']]],
+  ['wein', 'Wein', 12.5, 100, [[100, 'Glas, 1 dl'], [150, '1.5 dl'], [200, '2 dl'], [750, 'Flasche, 7.5 dl']]],
 ];
 /** [Kennung, Name, Beispiele, wie stark sie bremst (0 bis 1), wirkt so viele Stunden] */
 export const SPEISE = [
@@ -61,3 +61,23 @@ export function verlauf(person, drinks, essen = 'normal') {
 }
 /** Anteil einer Person an einem Eintrag im Trinkbuch, in Gramm; 0, wenn sie nicht dabei war */
 export function anteil(e, name) { const p = (e.people || []).find(p => p.name === name); return p && e.n ? (e.g || 0) * p.n / e.n : 0; }
+
+/** Grenzen am Steuer in der Schweiz: ab 0.5 Promille verboten, ab 0.8 Promille gilt die Menge als qualifiziert */
+export const GRENZEN = [.5, .8];
+/**
+ * Bringt der neue Drink die Person erstmals über eine Grenze? Gerechnet wird vorsichtig, mit dem hohen Wert der Spanne.
+ * Liefert die höchste neu überschrittene Grenze: {g, sicher, unter, frei}, sonst null. sicher: auch der mittlere Wert liegt darüber.
+ */
+export function grenze(person, drinks, neu, essen = 'normal') {
+  const top = (c, k) => c ? Math.max(0, ...c.punkte.filter(p => p[0] >= neu.at).map(p => p[k])) : 0, vor = verlauf(person, drinks, essen), nach = verlauf(person, [...drinks, neu], essen);
+  const h0 = top(vor, 3), h1 = top(nach, 3), g = GRENZEN.filter(w => h0 < w && h1 >= w).at(-1); return g ? { g, sicher: top(nach, 2) >= g, unter: nach.unter(.5), frei: nach.frei } : null;
+}
+/** Was nach der Runde gut tut: [Titel, Tipps]. wert: mittlere Schätzung jetzt oder was noch kommt, hoch: im ungünstigen Fall */
+export function rat({ wert, hoch, satt, getrunken }) {
+  const essen = satt ? [] : ['Iss noch etwas Einfaches, zum Beispiel Brot oder eine Suppe.'];
+  if (!getrunken && wert < .05) return ['Alles gut', ['Ein Glas Wasser vor dem Schlafen tut trotzdem gut.']];
+  if (wert >= 1.5 || hoch >= 2) return ['Nicht allein lassen', ['Heute keinen Alkohol mehr.', 'Wasser nur in kleinen Schlucken und nur, solange die Person ganz wach ist.', 'Eine warme Bouillon oder ein Elektrolytgetränk, wenn ihr nicht übel ist.', 'Jemand bleibt dabei, auch beim Schlafen. Am besten in Seitenlage.']];
+  if (wert >= .8) return ['Kein Alkohol mehr, viel trinken', ['Trink in der nächsten Stunde einen halben Liter Wasser, in kleinen Schlucken.', 'Eine warme Bouillon oder ein Elektrolytgetränk gibt Flüssigkeit und Salz zurück.', ...essen, 'Geh nicht allein nach Hause.']];
+  if (wert >= .5) return ['Viel Wasser und etwas Salziges', ['Trink zwei bis drei Gläser Wasser und stell eines ans Bett.', 'Eine warme Bouillon gibt Flüssigkeit und Salz zurück.', ...essen]];
+  return ['Wasser trinken', ['Trink ein bis zwei Gläser Wasser, bevor du schlafen gehst.', ...essen]];
+}

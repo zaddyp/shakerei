@@ -78,3 +78,15 @@ test('Regaldesigns: jedes gestaltet, gesperrte haben genau ein bestehendes Abzei
   assert.equal(R.length, 25); assert.equal(new Set(R.map(r => r[0])).size, 25); assert.equal(new Set(zu).size, zu.length); for (const b of zu) assert.ok(BADGES.some(x => x.id === b), b);
   for (const [id] of R) assert.ok(id === 'bar' || css.includes(`.shelf[data-r=${id}]{`), id);
 });
+test('Runde: Warnung beim erstmaligen Überschreiten von 0.5 und 0.8, danach nicht nochmals', () => {
+  const t = 1e12, d = (g, h = 0) => ({ at: t + h * H, g }), g = (p, l, n) => P.grenze(p, l, n, 'leer');
+  assert.equal(g(mann, [], d(10)), null); assert.equal(g(frau, [], d(26)).g, .5); assert.equal(g(frau, [], d(60)).g, .8); assert.equal(g(frau, [], d(60)).sicher, true);
+  assert.equal(g(frau, [d(26)], d(3)), null); assert.equal(g(frau, [d(26)], d(26)).g, .8); assert.equal(g(frau, [d(60)], d(20)), null); assert.equal(g(frau, [d(26, -20)], d(26)).g, .5);
+  const w = g(frau, [], d(40)); assert.ok(w.unter > t && w.frei > w.unter); assert.ok(g({}, [], d(26)), 'ohne Angaben früher warnen');
+});
+test('Schlussbilanz: Empfehlungen steigen mit dem Pegel und sind übersetzt', async () => {
+  const f = o => P.rat({ wert: 0, hoch: 0, satt: false, getrunken: true, ...o }), alle = [f({ getrunken: false }), f({ wert: .2 }), f({ wert: .6 }), f({ wert: 1 }), f({ wert: 1.6 }), f({ wert: 1.2, hoch: 2.1 })];
+  assert.equal(new Set(alle.map(x => x[0])).size, 5); assert.equal(alle[4][0], alle[5][0]); assert.ok(f({ wert: .6, satt: true })[1].length < f({ wert: .6 })[1].length);
+  for (const l of ['en', 'fr']) { const x = (await import(`../js/texte.${l}.js`)).default; for (const [a, b] of alle) for (const s of [a, ...b]) assert.ok(x[s], `${l}: ${s}`); }
+  assert.equal(P.GETRAENK[0][3], 330); assert.equal(P.GETRAENK[1][3], 100);
+});
