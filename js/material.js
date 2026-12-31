@@ -20,11 +20,11 @@ export function labelMat(tex, warm) {
       }` });
 }
 /** Etikett von hinten: unbedruckt und gedämpft, im Inhalt von ihm gefärbt, darüber nur durchs Glas. Dunkles Glas oder dunkler Inhalt lässt nichts durch. uniforms.f: Höhe des Pegels */
-export function labelBackMat(glass, liquid) {
+export function labelBackMat(glass, liquid, tex) {
   const hell = c => Math.min(1, Math.max(0, (lum(c) - .3) / .6)), g = hell(glass), tint = c => srgb(c).lerp(new THREE.Color(1, 1, 1), .3).multiplyScalar(.66);
-  return new THREE.ShaderMaterial({ ...blend, side: THREE.BackSide, uniforms: { c: { value: tint(liquid) }, e: { value: tint(glass) }, a: { value: new THREE.Vector2(.5 * g * hell(liquid), .5 * g) }, f: { value: 0 } },
-    vertexShader: 'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying float y;uniform vec3 c,e;uniform vec2 a;uniform float f;void main(){float q=step(f,y),k=mix(a.x,a.y,q);gl_FragColor=vec4(mix(c,e,q)*k,k);}' });
+  return new THREE.ShaderMaterial({ ...blend, side: THREE.BackSide, uniforms: { c: { value: tint(liquid) }, e: { value: tint(glass) }, a: { value: new THREE.Vector2(.5 * g * hell(liquid), .5 * g) }, f: { value: 0 }, m: { value: tex } },
+    vertexShader: 'varying float y;varying vec2 t;void main(){y=position.y;t=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying float y;varying vec2 t;uniform sampler2D m;uniform vec3 c,e;uniform vec2 a;uniform float f;void main(){float q=step(f,y),k=mix(a.x,a.y,q)*texture2D(m,t).a;gl_FragColor=vec4(mix(c,e,q)*k,k);}' });
 }
 /** dreht: Spiegelung haftet an der Flasche, sonst steht sie im Raum (Gläser) */
 export function glassMat(color, back, dreht) {

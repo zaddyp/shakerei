@@ -20,7 +20,9 @@ In Claude liegen die Daten im Speicher des Artifacts, sonst in der IndexedDB des
 | `js/app.js` | Oberfläche und Aktionen |
 | `js/data.js`, `js/logic.js`, `js/store.js` | Kataloge, Berechnung, Speicher |
 | `js/bottle3d.js`, `js/zutat3d.js` | 3D-Flaschen und 3D-Zutaten |
-| `js/foto.js`, `js/erkennen.js` | Umriss, Farben und Etikett aus einem Bild, Zuordnung von Handelsnamen |
+| `js/scan.js`, `js/zuschnitt.js` | Flasche und Etikett scannen: Kamera, Rand nachziehen, Kontrolle in 3D |
+| `js/umriss.js`, `js/foto.js`, `js/etikett.js` | Flasche freistellen, Form und Farben messen, Etikett finden und glätten (im Hintergrund über `js/etikett-arbeiter.js`) |
+| `js/erkennen.js` | Zuordnung von Handelsnamen |
 | `js/verzeichnis.js`, `js/katalog.json` | Händlerverzeichnis und Galaxus-Suche über den Claude-Connector |
 | `js/listen.js` | CSV und Excel |
 | `js/texte.js` | Neuigkeiten, Patch Notes, Rundgang, Anleitung, Rechtliches |

@@ -1,0 +1,19 @@
+name: Tests
+# Läuft bei jedem Pull Request und nach jeder Änderung auf main. Live geht nur, was grün ist.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  app:
+    name: App-Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm test

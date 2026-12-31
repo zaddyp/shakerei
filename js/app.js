@@ -7,7 +7,8 @@ import * as B from './bilder.js';
 import * as T from './texte.js';
 import * as I from './symbol.js';
 import { BADGES, badgeSvg } from './abzeichen.js';
-import { analyse, crop } from './foto.js';
+import { crop } from './foto.js';
+import * as SC from './scan.js';
 import { typicalLiquid } from './erkennen.js';
 import * as W from './wissen.js';
 import { drinkLook } from './drink3d.js';
@@ -270,7 +271,7 @@ const SHEETS = {
       ${flText(b)}
       ${head('Reicht noch für', 'reicht')}${uses.length ? `<div class="list">${uses.slice(0, v.all ? 99 : 8).map(({ r, only, c }) => `<button class="item" data-act="recipe" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${c.n > 0 ? (c.n < only && c.limit != null ? `Begrenzt durch ${esc(ingName(r.slots[c.limit].ing))}` : 'Alles da') : only < 1 ? 'Zu wenig in dieser Flasche' : 'Fehlt: ' + esc(c.missing.map(i => ingName(r.slots[i].ing)).join(', '))}</small></div>${c.n > 0 ? `<span class="n">${capText(c)}<small><br>${c.n === 1 ? 'Drink' : 'Drinks'}</small></span>` : ''}</button>`).join('')}${uses.length > 8 && !v.all ? `<button class="item" data-act="all"><div><b>Alle ${uses.length} anzeigen</b></div></button>` : ''}</div>` : '<p class="mut">Noch kein Rezept mit dieser Zutat.</p>'}
       ${b.note || b.price || b.bought || b.opened || https(b.url) || b.land ? `<h2>Angaben</h2><p>${[b.price ? `${chf(b.price)} ${b.gift ? 'Wert' : 'gekauft'}, Rest ${chf(worth(b))}, pro 4 cl ${chf(b.price / b.size * 40)}` : '', esc([b.prod, b.land].filter(Boolean).join(', ')), b.bought ? (b.gift ? 'Erhalten am ' : 'Gekauft am ') + new Date(b.bought + 'T12:00').toLocaleDateString(locale()) : '', b.opened ? 'Offen seit ' + new Date(b.opened).toLocaleDateString(locale()) : '', https(b.url) ? `<a href="${esc(https(b.url))}" target="_blank" rel="noopener noreferrer">Beim Händler ansehen</a>` : '', esc(b.note)].filter(Boolean).join('<br>')}</p>` : ''}
-      <div class="row" style="margin-top:20px"><button class="btn ghost" data-act="pin" data-id="${esc(b.id)}">${icon(PIN)}${topFlaschen().some(x => x.id === b.id) ? 'Nicht mehr anpinnen' : 'Anpinnen'}</button><button class="btn ghost" data-act="editbottle">Bearbeiten</button>${b.photo ? '' : '<button class="btn ghost" data-act="label">Originaletikett</button>'}<button class="btn ghost" data-act="again">Neue Flasche davon</button><button class="btn bad" data-act="delbottle">Löschen</button></div></div>`,
+      <div class="row" style="margin-top:20px"><button class="btn ghost" data-act="pin" data-id="${esc(b.id)}">${icon(PIN)}${topFlaschen().some(x => x.id === b.id) ? 'Nicht mehr anpinnen' : 'Anpinnen'}</button><button class="btn ghost" data-act="editbottle">Bearbeiten</button>${b.photo ? '' : '<button class="btn ghost" data-act="label">Etikett scannen</button>'}<button class="btn ghost" data-act="again">Neue Flasche davon</button><button class="btn bad" data-act="delbottle">Löschen</button></div></div>`,
     after() {
       stage = new Stage($('#stage'), b, y => { const st = b.size > 400 ? 100 : b.size > 160 ? 50 : 20; let h = ''; for (let m = st; m <= b.size; m += st) { const big = m % (st * 2) === 0; h += `<u class="${big ? 'maj' : ''}" style="top:${y(m / b.size).toFixed(1)}px">${big ? `<span>${m / 10}</span>` : ''}</u>`; } $('#scale').innerHTML = h + '<strong id="mark"><span></span></strong>'; mark(bottle(b.id)?.ml ?? b.ml); });
     } };
@@ -430,13 +431,13 @@ const SHEETS = {
     return { title: o ? 'Flasche bearbeiten' : 'Neue Flasche', form: true, html: `<form id="form" data-form="bottle">
       <div>${head(o ? 'Angaben und Preis suchen' : 'Im Verzeichnis suchen', 'suche', 'h3')}<input type="search" name="tq" aria-label="Verzeichnis durchsuchen" value="${esc(d.tq ?? '')}" placeholder="z. B. Campari, Gin, Bourbon" style="margin-top:8px"><div class="list" id="tpl" style="margin-top:8px"></div></div>
       <div class="pv"><img id="pv" alt="Vorschau"><label class="lab" style="color:#fff">Name<input name="name" required maxlength="80" value="${esc(d.name)}"></label></div>
-      <div id="photobox">${head('Originaletikett', 'etikett', 'h3')}<label class="btn ghost wide" style="margin-top:8px">${d.photo || shot ? 'Anderes Bild wählen' : 'Bild oder Foto wählen'}<input type="file" id="photo" accept="image/*" class="vh"></label>${shot ? '' : `${picOf(d) ? `<a class="btn wide" style="margin-top:8px" href="${esc(picOf(d))}" target="_blank" rel="noopener noreferrer">Originalbild beim Händler öffnen</a>` : ''}<div class="paste" id="paste" contenteditable="true" role="textbox" aria-label="Kopiertes Bild einfügen" data-ph="${picOf(d) ? 'Bild dort lange antippen und kopieren. Dann hier lange antippen und einfügen.' : 'Kopiertes Bild? Hier lange antippen und einfügen.'}"></div>`}${shot ? `<div class="crop" id="crop"><canvas></canvas><div class="fr"><u></u><u></u><u></u><u></u></div></div><small>${shot.found ? 'Flasche erkannt: Umriss und Farben sind übernommen.' : 'Keine einzelne Flasche auf ruhigem Hintergrund erkannt. Zieh den Rahmen um das Etikett.'} Den Rahmen kannst du an den Ecken anpassen.</small>` : ''}${d.photo ? '<button type="button" class="btn bad" data-act="nophoto">Etikettbild entfernen</button>' : ''}</div>
+      <div id="photobox">${head('Flasche und Etikett', 'etikett', 'h3')}<button type="button" class="btn wide" data-act="scan" data-id="flasche" style="margin-top:8px">${icon('M4 7h4l2-3h4l2 3h4v13H4zM15.500 13a3.500 3.500 0 1 1-7 0a3.500 3.500 0 0 1 7 0z')}Flasche scannen</button><div class="row2"><button type="button" class="btn ghost" data-act="scan" data-id="etikett">${d.photo ? 'Etikett neu scannen' : 'Nur Etikett scannen'}</button>${d.photo ? '<button type="button" class="btn ghost" data-act="scan" data-id="anpassen">Etikett anpassen</button>' : ''}</div>${picOf(d) && !shot ? `<a class="btn ghost wide" style="margin-top:8px" href="${esc(picOf(d))}" target="_blank" rel="noopener noreferrer">Originalbild beim Händler öffnen</a>` : ''}<div class="paste" id="paste" contenteditable="true" role="textbox" aria-label="Kopiertes Bild einfügen" data-ph="${picOf(d) && !shot ? 'Bild dort lange antippen und kopieren. Dann hier lange antippen und einfügen.' : 'Kopiertes Bild? Hier lange antippen und einfügen.'}"></div>${d.photo ? '<button type="button" class="btn bad" data-act="nophoto">Etikettbild entfernen</button>' : ''}</div>
       <label class="lab"><span>Zählt in Rezepten als ${info('zaehlt')}</span>${note('zaehlt')}<select name="ing">${ingOptions(d.ing)}</select></label>
       <div class="two"><label class="lab">Flaschengrösse in cl<input name="size" inputmode="decimal" required value="${esc(d.size)}"></label><label class="lab">Noch drin in cl<input name="ml" inputmode="decimal" required value="${esc(d.ml)}"></label><label class="lab">Alkohol in % Vol.<input name="abv" inputmode="decimal" value="${esc(d.abv)}"></label><label class="lab">Preis in CHF<input name="price" inputmode="decimal" value="${esc(d.price)}"></label></div>
       <div class="lab">Form<div class="shapes" role="radiogroup" aria-label="Form">${[...(d.form ? [['foto', 'Umriss vom Original']] : []), ...D.SHAPES].map(([k, l]) => `<label><input type="radio" name="shape" value="${k}" ${k === d.shape ? 'checked' : ''}><img data-shape="${k}" alt=""><span>${esc(l)}</span></label>`).join('')}</div></div>${d.form && d.shape === 'foto' ? `<label class="lab">Querschnitt<select name="cut">${options(CUTS, d.cut || 'rund')}</select></label>` : ''}<div class="lab">Glas${sw('glass', D.GLASS_COLORS)}</div><div class="lab">Inhalt${sw('liquid', D.LIQUID_COLORS)}</div>
       <div class="two"><label class="lab">Etikett<input type="color" name="label" value="${esc(d.label)}"></label><label class="lab">Verschluss<input type="color" name="cap" value="${esc(d.cap)}"></label></div>
       <label class="chk"><input type="checkbox" name="gift" ${d.gift ? 'checked' : ''}>Als Geschenk erhalten</label>${d.gift ? `<label class="lab">Erhalten von<input name="from" list="gvon" maxlength="60" autocapitalize="words" autocomplete="off" value="${esc(d.from || '')}" placeholder="z. B. Anna"></label><datalist id="gvon">${[...new Set([...A.bottles.map(b => b.from), ...A.people].filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
-      <label class="lab">${d.gift ? 'Erhalten am' : 'Gekauft am'}<input type="date" name="bought" value="${esc(d.bought)}"></label><label class="lab">Notiz<textarea name="note" maxlength="1000">${esc(d.note)}</textarea></label><p class="err" id="err" role="alert"></p><button class="btn wide">Speichern</button></form>`, after() { preview(); tpls(); if (shot) cropUi(); V.load().then(() => { if (view() === v) tpls(); }); } };
+      <label class="lab">${d.gift ? 'Erhalten am' : 'Gekauft am'}<input type="date" name="bought" value="${esc(d.bought)}"></label><label class="lab">Notiz<textarea name="note" maxlength="1000">${esc(d.note)}</textarea></label><p class="err" id="err" role="alert"></p><button class="btn wide">Speichern</button></form>`, after() { preview(); tpls(); V.load().then(() => { if (view() === v) tpls(); }); } };
   },
   frecipe(v) {
     const o = v.arg && recipe(v.arg); if (!draft) { const c = o ? JSON.parse(JSON.stringify(o)) : { name: '', slots: [{ ing: 'gin', n: 4, u: 'cl' }], glass: 'Tumbler', method: 'Gerührt', garnish: '', steps: '', note: '', sig: true }; if (v.variant) { c.base = o.own && o.base ? o.base : o.id; delete c.id; c.name = `${tr(o.name)} ${tr('nach meiner Art')}`; c.sig = false; c.steps = stepsOf(o).map(tr).join('\n'); c.desc = tr(descOf(o)); } delete c.builtin; delete c.own; draft = c; }
@@ -786,26 +787,25 @@ async function bitmap(file) {
   if (bmp.width * bmp.height > 4e6) { const k = Math.sqrt(4e6 / (bmp.width * bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp = c; }
   return bmp;
 }
-async function takePhoto(file) {
-  const d = draft, bmp = await bitmap(file);
-  if (draft !== d) return; read(); const a = analyse(bmp, typicalLiquid(d.ing)); shot = { bmp, box: a?.box || [.12, .12, .76, .76], found: !!a, name: 'neu' };
-  if (a) Object.assign(d, { form: a.form, shape: 'foto', glass: a.glass, liquid: a.liquid, label: a.label, cap: a.cap }); d.photo = labelUrl(); reform(); $('#photobox')?.scrollIntoView({ block: 'start' });
+const hintOf = d => typicalLiquid(d.ing), GEMESSEN = ({ form, glass, liquid, label, cap }) => ({ form, shape: 'foto', glass, liquid, label, cap });
+/** Ohne Rückfrage übernehmen, etwa aus der privaten Bilddatei. Liefert { werte, bild, lab, quelle } */
+async function auslesen(bmp, hint) { const e = await SC.lesen(bmp, hint).catch(x => { console.warn(x); return null; }); return { werte: e ? GEMESSEN(e) : {}, bild: e?.bild || crop(bmp, [.12, .12, .76, .76]), lab: e?.lab || null, quelle: e?.a ? { src: e.src, a: e.a } : null }; }
+function legAuf(x) { // Ergebnis in den Entwurf
+  const d = draft; Object.assign(d, x.werte); if (x.bild) { shot = { cv: x.bild, quelle: x.quelle }; d.photo = x.bild.toDataURL('image/jpeg', .85); } if (x.lab) d.lab = x.lab; else if (x.bild) delete d.lab;
+  reform(); $('#photobox')?.scrollIntoView({ block: 'start' });
 }
-const labelUrl = () => crop(shot.bmp, shot.box).toDataURL('image/jpeg', .85);
-function cropUi() {
-  const el = $('#crop'), c = $('canvas', el), fr = $('.fr', el), k = Math.min(1, 900 / Math.max(shot.bmp.width, shot.bmp.height)); c.width = Math.round(shot.bmp.width * k); c.height = Math.round(shot.bmp.height * k); c.getContext('2d').drawImage(shot.bmp, 0, 0, c.width, c.height);
-  const place = () => { const [x, y, w, h] = shot.box; Object.assign(fr.style, { left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: h * 100 + '%' }); }; place(); let g = null;
-  fr.onpointerdown = e => { e.preventDefault(); fr.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY, b: [...shot.box], c: [...fr.children].indexOf(e.target) }; };
-  fr.onpointermove = e => { if (!g) return; const r = c.getBoundingClientRect(), dx = (e.clientX - g.x) / r.width, dy = (e.clientY - g.y) / r.height; let [x, y, w, h] = g.b, x2 = x + w, y2 = y + h; const cl = (v, a, b) => Math.min(b, Math.max(a, v));
-    if (g.c < 0) { x = cl(x + dx, 0, 1 - w); y = cl(y + dy, 0, 1 - h); x2 = x + w; y2 = y + h; } else { if (g.c % 2) x2 = cl(x2 + dx, x + .06, 1); else x = cl(x + dx, 0, x2 - .06); if (g.c > 1) y2 = cl(y2 + dy, y + .06, 1); else y = cl(y + dy, 0, y2 - .06); } shot.box = [x, y, x2 - x, y2 - y]; place(); };
-  fr.onpointerup = fr.onpointercancel = () => { if (!g) return; g = null; draft.photo = labelUrl(); preview(); };
+async function takePhoto(file) { const d = draft, x = await auslesen(await bitmap(file), hintOf(d)); if (draft !== d) return; read(); legAuf(x); }
+let scannt = false;
+async function scan(art, datei) {
+  if (scannt || !draft) return; scannt = true; read(); const d = draft;
+  try { const x = await SC.scannen({ art, datei, hint: hintOf(d), kamera: S.kind === 'local', quelle: shot?.quelle, look: view3d({ ...d, size: (L.num(d.size) || 70) * 10, ml: (L.num(d.ml) || 0) * 10, abv: L.num(d.abv) || 0 }) }); if (x && draft === d) { legAuf(x); toast(art === 'anpassen' ? 'Etikett angepasst' : 'Übernommen. Zum Sichern unten auf «Speichern» tippen.'); } } finally { scannt = false; }
 }
 const SUBMIT = {
   bottle(d) {
     const size = L.num(d.size), ml = L.num(d.ml), abv = d.abv === '' ? 0 : L.num(d.abv), price = d.price === '' || d.price == null ? null : L.num(d.price);
     if (!d.name.trim()) return 'Gib der Flasche einen Namen.'; if (!(size > 0 && size <= 1000)) return 'Die Flaschengrösse muss zwischen 0 und 1000 cl liegen.'; if (!(ml >= 0 && ml <= size)) return 'Der Inhalt muss zwischen 0 und der Flaschengrösse liegen.'; if (!(abv >= 0 && abv <= 96)) return 'Der Alkoholgehalt muss zwischen 0 und 96 % liegen.'; if (price !== null && !(price >= 0)) return 'Der Preis ist keine Zahl.';
-    const { tq, ca, ...o } = d, old = o.id && bottle(o.id); delete o.demo; if (o.shape !== 'foto') { delete o.form; delete o.cut; } o.url = https(o.url); o.pic = https(o.pic); if (!o.pic) delete o.pic; if (o.gift) o.from = String(o.from || '').trim().slice(0, 60); else { delete o.gift; delete o.from; } const row = { ...o, name: d.name.trim(), size: L.round1(size * 10), ml: L.round1(ml * 10), abv, price, at: d.at || Date.now(), gone: false }; row.id ||= S.uid(); const drop = old?.photo && old.photo !== row.photo && !A.bottles.some(b => b.id !== row.id && b.photo === old.photo) ? old.photo : '';
-    if (shot && row.photo) { const b = $('#form button.wide:not([type])'); if (b) b.disabled = true; $('#err').textContent = 'Etikett wird gespeichert …'; S.savePhoto(crop(shot.bmp, shot.box)).then(url => { row.photo = url; if (draft === d) fin(); }, x => { console.warn(x); if (draft === d) { $('#err').textContent = 'Das Etikett konnte nicht gespeichert werden. Versuche es nochmals oder entferne das Bild.'; if (b) b.disabled = false; } }); return ''; }
+    const { tq, ca, ...o } = d, old = o.id && bottle(o.id); delete o.demo; if (o.shape !== 'foto') { delete o.form; delete o.cut; } if (!o.photo) delete o.lab; o.url = https(o.url); o.pic = https(o.pic); if (!o.pic) delete o.pic; if (o.gift) o.from = String(o.from || '').trim().slice(0, 60); else { delete o.gift; delete o.from; } const row = { ...o, name: d.name.trim(), size: L.round1(size * 10), ml: L.round1(ml * 10), abv, price, at: d.at || Date.now(), gone: false }; row.id ||= S.uid(); const drop = old?.photo && old.photo !== row.photo && !A.bottles.some(b => b.id !== row.id && b.photo === old.photo) ? old.photo : '';
+    if (shot && row.photo) { const b = $('#form button.wide:not([type])'); if (b) b.disabled = true; $('#err').textContent = 'Etikett wird gespeichert …'; S.savePhoto(shot.cv).then(url => { row.photo = url; if (draft === d) fin(); }, x => { console.warn(x); if (draft === d) { $('#err').textContent = 'Das Etikett konnte nicht gespeichert werden. Versuche es nochmals oder entferne das Bild.'; if (b) b.disabled = false; } }); return ''; }
     fin(); return '';
     function fin() { save(S.put('bottles', row)); if (drop) save(S.dropPhoto(drop)); shot = null; done('bottle', row.id); }
   },
@@ -825,13 +825,13 @@ const SUBMIT = {
   ing(d) { if (!d.l.trim()) return 'Gib der Zutat einen Namen.'; if (A.ings.some(i => norm(i.l) === norm(d.l.trim()))) return 'Diese Zutat gibt es schon.'; save(S.put('ingredients', { id: 'eigen-' + S.uid(), l: d.l.trim(), g: d.g, p: d.p || null, own: true })); close(); },
 };
 /** Nach dem Speichern zur Detailansicht; lag sie schon darunter, dorthin zurück. */
-function done(kind, id) { stack.pop(); if (view()?.kind === kind && view().arg === id) { draft = null; show(); } else open(kind, id); }
+function done(kind, id) { $('#toast').classList.remove('on'); stack.pop(); if (view()?.kind === kind && view().arg === id) { draft = null; show(); } else open(kind, id); }
 
 // ---------- Aktionen ----------
 /** Angaben aus dem Verzeichnis ins Formular übernehmen */
 function applyTpl(t) { read(); const { id, k, src, ca, land, prod, url, pic, ...o } = t, keep = !!draft.id;
     if (keep) Object.assign(draft, { price: t.price || draft.price, url: url || draft.url, pic: https(pic) || draft.pic || '', ...(draft.photo || draft.form ? {} : { ...(t.form ? { form: t.form, shape: 'foto', glass: t.glass, liquid: t.liquid, label: t.label, cap: t.cap } : {}) }), tq: '' });
-    else { for (const x of ['form', 'cut', 'photo', 'price', 'prod', 'land', 'url', 'pic']) delete draft[x]; shot = null; Object.assign(draft, { glass: '#e4efee', label: '#f1ead6', cap: '#1b1d22' }, o, { shape: t.form ? 'foto' : t.shape || baseShape(t.ing), size: t.size / 10, ml: t.size / 10, price: t.price ?? '', prod: prod || '', land: land || '', url: https(url), pic: https(pic), tq: '' }); }
+    else { for (const x of ['form', 'cut', 'photo', 'lab', 'price', 'prod', 'land', 'url', 'pic']) delete draft[x]; shot = null; Object.assign(draft, { glass: '#e4efee', label: '#f1ead6', cap: '#1b1d22' }, o, { shape: t.form ? 'foto' : t.shape || baseShape(t.ing), size: t.size / 10, ml: t.size / 10, price: t.price ?? '', prod: prod || '', land: land || '', url: https(url), pic: https(pic), tq: '' }); }
     const pic1 = !draft.photo && B.matchKey({ ...t, id }, B.keys(), V.all()), me = draft; if (pic1) B.blob(pic1).then(f => f && draft === me && usePhoto(f));
     show(); toast(keep ? 'Preis und Link übernommen' : t.ca ? 'Übernommen. Alkoholgehalt ist ein Richtwert, prüfe das Etikett.' : 'Übernommen'); }
 /** Bewertung, Foto oder Notiz an einem Eintrag speichern */
@@ -855,7 +855,7 @@ const ACT = {
   info(k) { openInfo.has(k) ? openInfo.delete(k) : openInfo.add(k); document.querySelectorAll(`[data-note="${k}"]`).forEach(e => { e.hidden = !openInfo.has(k); }); document.querySelectorAll(`.i[data-id="${k}"]`).forEach(e => e.setAttribute('aria-expanded', openInfo.has(k))); },
   async applypics() {
     if (busy) return; const l = labelFits(); let n = 0, bad = 0; const say = t => { busy = t; if (view()?.kind === 'bilder') refresh(); };
-    for (const [b, k] of l) { say(`Etikett ${n + bad + 1} von ${l.length}: ${b.name}`); try { const bmp = await bitmap(await B.blob(k)), a = analyse(bmp, typicalLiquid(b.ing)), url = await S.savePhoto(crop(bmp, a?.box || [.12, .12, .76, .76])), now = S.get('bottles', b.id); if (!now || now.photo) { S.dropPhoto(url); continue; } await S.put('bottles', { ...now, photo: url, ...(a ? { form: a.form, shape: 'foto', glass: a.glass, liquid: a.liquid, label: a.label, cap: a.cap } : {}) }); n++; } catch (e) { console.warn(e); bad++; } }
+    for (const [b, k] of l) { say(`Etikett ${n + bad + 1} von ${l.length}: ${b.name}`); try { const bmp = await bitmap(await B.blob(k)), a = await auslesen(bmp, typicalLiquid(b.ing)), url = await S.savePhoto(a.bild), now = S.get('bottles', b.id); if (!now || now.photo) { S.dropPhoto(url); continue; } await S.put('bottles', { ...now, photo: url, ...a.werte, ...(a.lab ? { lab: a.lab } : {}) }); n++; } catch (e) { console.warn(e); bad++; } }
     say(''); toast(`${plural(n, 'Flasche trägt', 'Flaschen tragen')} jetzt das Originalbild${bad ? `, bei ${bad} hat es nicht geklappt` : ''}`);
   },
   async clearpics() { if (await ask('Bilddatei von diesem Gerät entfernen? Etiketten, die schon auf Flaschen liegen, bleiben.', 'Entfernen')) { try { await B.clear(); } catch (e) { console.warn(e); } refresh(); render(); } },
@@ -948,7 +948,7 @@ const ACT = {
   tpl(k) { const t = found[+k]; if (t) applyTpl(t); },
   more8() { view().more = true; tpls(); },
   async galaxus() { read(); const q = draft.tq.trim(); if (!q) return; const me = gx = { q, busy: true }; tpls(); try { me.rows = await V.galaxus(q, i => A.index.get(i)?.g); } catch (e) { console.warn(e); me.err = V.why(e); } me.busy = false; if (gx === me) tpls(); },
-  addslot() { read(); draft.slots.push({ ing: 'lemon', n: 2, u: 'cl' }); reform(); }, rmslot(i) { read(); draft.slots.splice(+i, 1); reform(); }, nophoto() { read(); draft.photo = ''; shot = null; reform(); },
+  addslot() { read(); draft.slots.push({ ing: 'lemon', n: 2, u: 'cl' }); reform(); }, rmslot(i) { read(); draft.slots.splice(+i, 1); reform(); }, nophoto() { read(); draft.photo = ''; delete draft.lab; shot = null; reform(); }, scan(art) { scan(art); },
   demo() { for (const [n, ml] of D.DEMO) save(S.put('bottles', { ...D.TEMPLATES.find(t => t.name === n), id: 'demo-' + norm(n).replace(/[^a-z0-9]+/g, '-'), ml, demo: true, at: Date.now() })); for (const id of D.DEMO_PANTRY) if (!A.pantryDocs.has(id)) save(S.put('pantry', { id, have: true, demo: true })); if ($('#sheet').open) close(); toast('Beispiele geladen. Entfernen kannst du sie unter «Mehr».'); },
   async undemo() { if (!await ask('Alle Beispielflaschen und zugehörigen Einträge entfernen?', 'Entfernen')) return; for (const c of ['bottles', 'log', 'pantry']) for (const x of S.list(c)) if (x.demo) save(S.del(c, x.id)); if ($('#sheet').open) close(); toast('Beispiele entfernt'); },
   async export() {
@@ -1055,12 +1055,11 @@ document.addEventListener('change', async e => {
   else if (/^s\d+ing$/.test(t.name || '')) { read(); draft.slots[+t.name.match(/\d+/)[0]].bottle = ''; reform(); }
   else if (t.id === 'imp' && t.files[0]) { const f = t.files[0]; t.value = ''; $('#tour')?.remove(); if ($('#pop').open) $('#pop').close(); gesehen(); await importFile(f); }
   else if (t.id === 'pics' && t.files.length) { const f = [...t.files]; t.value = ''; busy = 'Bilder werden eingelesen …'; refresh(); try { await V.load(); const n = await B.add(f); toast(`${plural(n, 'Bild', 'Bilder')} eingelesen`); } catch (x) { console.warn(x); toast(x.message || 'Die Datei konnte nicht gelesen werden.'); } busy = ''; if (view()?.kind === 'bilder') refresh(); render(); }
-  else if (t.id === 'photo' && t.files[0]) { const f = t.files[0]; t.value = ''; await usePhoto(f); }
 });
 const usePhoto = async f => { try { toast('Bild wird ausgewertet …'); await takePhoto(f); toast('Etikett liegt auf der Flasche'); } catch (x) { console.warn(x); toast('Das Bild konnte nicht gelesen werden.'); } };
 document.addEventListener('toggle', e => { const f = e.target.dataset?.fach; if (!f || !view()) return; if (e.target.open) { view().auf = f; paint(e.target); } else if (view().auf === f) view().auf = ''; view().html = null; }, true);
 document.addEventListener('paste', e => { // kopiertes Bild übernehmen; in Textfeldern bleibt normales Einfügen
-  if (view()?.kind !== 'fbottle') return; const box = e.target.closest?.('#paste'), f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); usePhoto(f); } else if (box) { e.preventDefault(); toast('In der Zwischenablage ist kein Bild. Sichere es in Fotos und wähle es oben aus.'); }
+  if (view()?.kind !== 'fbottle') return; const box = e.target.closest?.('#paste'), f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); scan('flasche', f); } else if (box) { e.preventDefault(); toast('In der Zwischenablage ist kein Bild. Sichere es in Fotos und wähle es bei «Flasche scannen».'); }
 });
 document.addEventListener('beforeinput', e => { if (e.target.id === 'paste' && e.inputType !== 'insertFromPaste') e.preventDefault(); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'shop') { addShop($('#shopx').value); return; } if (f.id !== 'form') return; read(); const m = SUBMIT[f.dataset.form](draft); if (m) $('#err').textContent = m; });
@@ -1084,7 +1083,7 @@ async function entry() {
 
 // ---------- Start ----------
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => { if (view()?.form) read(); return { tab: ui.tab, stack: stack.filter(v => v.kind !== 'liste').map(({ kind, arg, n, who, at, picks, variant, q, j, f, g, s, o, auf, pic, neu, sel, per, w, r, food, d, sitze, fahrer, folgt, auto, ok, vor, id, sitz }) => ({ kind, arg, n, who, at, picks, variant, q, j, f, g, s, o, auf, pic, neu, sel, per, w, r, food, d, sitze, fahrer, folgt, auto, ok, vor, id, sitz })), draft: shot ? { ...draft, photo: '' } : draft }; });
+hot?.snapshot?.(() => { if (view()?.form) read(); return { tab: ui.tab, stack: stack.filter(v => v.kind !== 'liste').map(({ kind, arg, n, who, at, picks, variant, q, j, f, g, s, o, auf, pic, neu, sel, per, w, r, food, d, sitze, fahrer, folgt, auto, ok, vor, id, sitz }) => ({ kind, arg, n, who, at, picks, variant, q, j, f, g, s, o, auf, pic, neu, sel, per, w, r, food, d, sitze, fahrer, folgt, auto, ok, vor, id, sitz })), draft: shot ? { ...draft, photo: '', lab: undefined } : draft }; });
 let kept = null; const take = d => { kept = d || null; }; hot?.ready ? hot.ready(take) : take(hot?.data);
 let queued = false; const changed = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); refresh(); if (E.open()) E.redraw(); identity(); }); };
 try {
