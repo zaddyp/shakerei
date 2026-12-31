@@ -12,13 +12,16 @@ test('Eis: passt zu den Schritten', () => {
   assert.deepEqual(fuer('daiquiri'), { wahl: [], mix: 'wuerfel' }); assert.deepEqual(fuer('irish-coffee'), { wahl: [], mix: '' }); assert.equal(eisFuer({ ...R('negroni'), eis: 'kugel' }, bild(R('negroni'))).wahl[0], 'kugel');
   for (const r of RECIPES) if (/crushed ice/i.test(stepsOf(r).join(' ')) && r.method !== 'Gemixt' && r.glass !== 'Coupette') assert.equal(eisFuer(r, bild(r)).wahl[0], 'crushed', r.id);
 });
-test('Rügen: getrennt von den Abzeichen, höchste Stufe zählt', () => {
-  assert.ok(RUEGEN.every(r => r.x && r.l.length === 3 && !BADGES.some(b => b.id === r.id))); assert.equal(ruege(.79), undefined); assert.equal(ruege(.8).id, 'pegel1'); assert.equal(ruege(1.3).id, 'pegel2'); assert.equal(ruege(2).id, 'pegel3');
+test('Rügen: zählen als geheime Abzeichen, höchste Stufe zählt', () => {
+  assert.ok(RUEGEN.every(r => r.x && r.l.length === 3 && r.secret && BADGES.filter(b => b.id === r.id).length === 1)); assert.equal(ruege(.79), undefined); assert.equal(ruege(.8).id, 'pegel1'); assert.equal(ruege(1.3).id, 'pegel2'); assert.equal(ruege(2).id, 'pegel3');
 });
-test('Rügen: pro Person und Tag jede Stufe einmal, Zurücknehmen löscht', () => {
-  let x = ruegenAbgleich([['A', .9], ['B', .85], ['C', .2]], [], 1); assert.deepEqual(x.neu.map(([r, w]) => [r.id, w]), [['pegel1', ['A', 'B']]]);
-  let y = ruegenAbgleich([['A', .95], ['B', 1.6]], x.list, 1); assert.deepEqual(y.neu.map(([r, w]) => [r.id, w]), [['pegel3', ['B']]]);
-  assert.equal(ruegenAbgleich([['A', .95], ['B', 1.6]], y.list, 1).neu.length, 0); y = ruegenAbgleich([['A', .5]], x.list, 1); assert.equal(y.list.length, 0); assert.equal(ruegenAbgleich([['A', .9]], x.list, 2).neu.length, 1);
+test('Rügen: jedes Erreichen rügt, aber nicht doppelt und nicht auf dem Weg nach unten', () => {
+  const H = 36e5, bis = t => () => t, ids = x => x.neu.map(([r, w]) => [r.id, w]);
+  const a = ruegenAbgleich([['A', .9, bis(2 * H)], ['B', .85, bis(H)], ['C', .2, bis(0)]], [], 0); assert.deepEqual(ids(a), [['pegel1', ['A', 'B']]]);
+  assert.equal(ruegenAbgleich([['A', .95, bis(2.1 * H)], ['B', .85, bis(H)]], a.list, 1000).neu.length, 0);
+  const b = ruegenAbgleich([['A', 1.3, bis(3 * H)], ['B', .85, bis(H)]], a.list, 1000); assert.deepEqual(ids(b), [['pegel2', ['A']]]); assert.deepEqual(b.list.filter(x => x.name === 'A').map(x => x.id), ['pegel1', 'pegel2']);
+  const c = ruegenAbgleich([['A', 1, bis(3 * H)]], b.list, 2 * H); assert.equal(c.neu.length, 0); assert.deepEqual(ids(ruegenAbgleich([['A', 1.25, bis(4 * H)]], c.list, 2.1 * H)), [['pegel2', ['A']]]);
+  assert.deepEqual(ids(ruegenAbgleich([['B', .9, bis(9 * H)]], b.list, 5 * H)), [['pegel1', ['B']]]); assert.equal(ruegenAbgleich([['B', .4, bis(0)]], a.list, 1000).list.some(x => x.name === 'B'), false);
 });
 test('Eis und Rügen sind übersetzt', async () => {
   for (const l of ['en', 'fr']) { const d = { ...(await import(`../js/texte.${l}.js`)).default, ...(await import(`../js/inhalt.${l}.js`)).default }; for (const s of [...EIS.flatMap(e => [e[2], e[3], e[5], e[6], `Schmilzt ${e[4]}`]), ...RUEGEN.flatMap(r => [r.t, r.x, ...r.l]), ...KAPITEL.find(k => k[0] === 'eis')[3].flatMap(x => x.t || x.l || (x.e ? [] : x))]) assert.ok(d[s] || d[s.replace(/\d[\d.,:’'%]*\d%?|\d%?/g, '#')], `${l}: ${s}`); }
