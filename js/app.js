@@ -8,6 +8,7 @@ import * as T from './texte.js';
 import * as I from './symbol.js';
 import { BADGES, RUEGEN, ruegenAbgleich, badgeSvg } from './abzeichen.js';
 import { EIS, eisArt, eisFuer } from './eis.js';
+import { MUSIK, DIENSTE, dienst, songUrl, musikZu } from './musik.js';
 import { crop } from './foto.js';
 import * as SC from './scan.js';
 import { typicalLiquid } from './erkennen.js';
@@ -299,6 +300,7 @@ const SHEETS = {
       <div class="sect"><h3 class="hd">${n === 1 ? 'Zutaten' : `Zutaten für ${n} Drinks`}${info('mixen')}</h3><p class="rest"><span>${c.n > 0 ? (c.n === Infinity ? 'Alles vorhanden' : `Reicht noch für ${c.n >= 99 ? '99 und mehr' : c.n} ${c.n === 1 ? 'Drink' : 'Drinks'}`) : 'Noch nicht möglich'}</span>${c.n > 0 && c.limit != null ? `<span>Zuerst ausgehen wird: ${esc(ingName(r.slots[c.limit].ing))}</span>` : ''}</p>${note('mixen')}${r.slots.map(row).join('')}${need.length > 1 ? '<button class="btn ghost wide" style="margin-top:12px" data-act="needall">Alles Fehlende auf die Einkaufsliste</button>' : ''}</div>
       ${eisTeil(ez, eis)}
       ${steps.length || r.garnish ? `<h2>Zubereitung</h2>${steps.length ? `<ol class="steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${r.garnish ? `<p style="margin-top:12px"><b>Garnitur:</b> ${esc(r.garnish)}</p>` : ''}<h3 class="day">Das brauchst du</h3><div class="tools2">${GLASS(r.glass) ? `<button data-act="glas" data-id="${esc(r.glass)}">${pic('glas', r.glass)}<span>${esc(r.glass)}</span></button>` : ''}${toolsOf(r).map(t => W.GERAET.find(g => g[0] === t)).filter(Boolean).map(([id, l]) => `<button data-act="tool" data-id="${id}">${pic('tool', id)}<span>${l.replace(/ ?\(.*/, '')}</span></button>`).join('')}</div>` : ''}
+      ${(m => `<h2>Musik dazu</h2><div class="list">${song(m.song)}<button class="item" data-act="musik" data-id="${m.stimmung[0]}"><span class="ic">${icon(NOTE)}</span><div><b>Mehr Schweizer Musik</b><small>${m.stimmung[1]}</small></div>${icon(NEXT)}</button></div>`)(musikZu(r, taste))}
       ${sorten(r)}
       ${hintergrund(r)}
       ${r.note ? `<h2>Notiz</h2><p>${esc(r.note)}</p>` : ''}
@@ -403,6 +405,11 @@ const SHEETS = {
     return { title: b ? b[1] : 'Cocktail-Bibel', html: `${head(b ? b[2] : 'Nachschlagen', 'wissen')}<input type="search" id="wq" placeholder="Suchen, z. B. Wermut oder Schütteln" aria-label="Cocktail-Bibel durchsuchen" value="${esc(v.q || '')}"><div id="wl">${wissenList(v)}</div>` };
   },
   tool(v) { const g = W.GERAET.find(x => x[0] === v.arg); if (!g) return null; return artikel(g[1], g[2], g[3], { tool: g[0] }, g[0] === 'messbecher' ? '<div class="row" style="margin-top:18px"><button class="btn" data-act="sheet" data-id="jigger">Messbecher-Finder öffnen</button></div>' : VIDEOS[g[0]] ? videos(g[0], g[1]) : '', A.recipes.filter(r => toolsOf(r).includes(g[0]) && !['messbecher', 'barloeffel'].includes(g[0]))); },
+  musik(v) {
+    const id = v.sel || v.arg || MUSIK[0][0], m = MUSIK.find(m => m[0] === id) || MUSIK[0], d = dienst(A.set.musik);
+    return { title: 'Schweizer Musik', html: `<div class="chips" role="group" aria-label="Stimmung">${MUSIK.map(x => `<button class="chip" data-act="stimmung" data-id="${x[0]}" aria-pressed="${x === m}">${x[1]}</button>`).join('')}</div><p class="big" style="margin-top:14px">${m[1]}</p><p class="mut">${m[2]}</p><div class="list" style="margin-top:12px">${m[3].map(song).join('')}</div>
+      <h2>Öffnen mit</h2><div class="seg three3" role="group" aria-label="Öffnen mit">${DIENSTE.map(x => `<button data-act="dienst" data-id="${x[0]}" aria-pressed="${x === d}" data-nt>${x[1]}</button>`).join('')}</div><p class="mut">Ein Tipp sucht den Titel dort. Die Rechte liegen bei den Künstlerinnen und Künstlern.</p>` };
+  },
   eis(v) { const e = eisArt(v.arg); return e ? artikel(e[2], `Schmilzt ${e[4]}`, [e[5], { t: 'Selber machen' }, e[6]], { tool: 'eis-' + e[0] }, '', A.recipes.filter(r => eisZu(r).wahl[0] === e[0])) : null; },
   glas(v) { const g = W.GLAS[v.arg]; return g ? artikel(v.arg, `Fasst meist ${g[0]}`, [g[1]], { drink: { glass: v.arg, empty: 1 } }, '', A.recipes.filter(r => r.glass === v.arg)) : null; },
   kapitel(v) {
@@ -461,6 +468,9 @@ function flText(b) {
   const m = marke(b.name), w = W.WAS[b.ing]; if (!m && !w) return ''; const link = w ? `<button class="item" data-act="ing" data-id="${esc(b.ing)}"><span class="minis">${zimg(b.ing)}</span><div><b>${esc(ingName(b.ing))}</b><small>In der Cocktail-Bibel nachlesen</small></div>${icon(NEXT)}</button>` : '';
   return `<h2>Was drin ist</h2><p class="lead">${m ? m.was : w[0]}</p><dl class="facts"><dt>Geschmack und Aromen</dt><dd>${m ? m.aroma : w[1]}</dd>${m ? `<dt>Passt am besten</dt><dd>${m.passt}</dd>` : ''}${w ? `<dt>Gut zu wissen</dt><dd>${w[2]}</dd>` : ''}</dl><div class="list" style="margin-top:12px">${link}</div>`;
 }
+const NOTE = 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', musikRow = () => `<button class="item" data-act="sheet" data-id="musik"><span class="ic">${icon(NOTE)}</span><div><b>Schweizer Musik</b><small>Von Jule X bis Polo Hofer</small></div>${icon(NEXT)}</button>`;
+/** Ein Titel als Link zum gewählten Dienst. Geöffnet wird die Suche dort, eingebettet wird nichts. */
+const song = s => `<a class="item" href="${esc(songUrl(s, A.set.musik))}" target="_blank" rel="noopener noreferrer"><span class="ic">${icon(PLAY)}</span><div><b data-nt>${esc(s[1])}</b><small data-nt>${esc(s[0])}</small></div>${icon(NEXT)}</a>`;
 /** Eis im Rezept: empfohlene Art und Alternativen, die Wahl zeigt sich im 3D-Bild */
 function eisTeil({ wahl, mix }, id) {
   if (!wahl.length && !mix) return ''; const e = eisArt(id || mix), mehr = `<button class="item" data-act="eis" data-id="${e[0]}"><span class="minis">${pic('tool', 'eis-' + e[0])}</span><div><b>${e[2]}</b><small>${e[3]}</small></div>${icon(NEXT)}</button>`;
@@ -522,7 +532,7 @@ function wissenList(v) {
   const fach = (id, t, l) => l.length ? `<details class="doc fach" data-fach="${id}" ${v.auf === id ? 'open' : ''}><summary>${t}<small>${l.length}</small></summary><div class="list">${l.join('')}</div></details>` : '';
   if (c === 'drinks') return BASIS.map(([k, t]) => fach(k, t, drinks.filter(r => basis(r) === k).map(rRow))).join('');
   const b = BEREICHE.find(x => x[0] === c); if (!b) return `<div class="areas">${BEREICHE.map(x => { const n = { drinks: drinks.length, zutaten: ings.length + x[4].length, geraet: W.GERAET.length + Object.keys(W.GLAS).length, mixen: x[4].length + EIS.length }[x[0]] || x[4].length; return `<button data-act="wissen" data-id="${x[0]}">${x[0] === 'drinks' ? pic('drink', 'mojito') : x[0] === 'zutaten' ? zimg('juniper') : pic('tool', x[3])}<b>${x[1]}</b><small>${x[2]}</small><em>${n} ${n === 1 ? 'Eintrag' : 'Einträge'}</em></button>`; }).join('')}</div>${list('Schnell gefragt', ['hausbar', 'retten', 'gin', 'massvoll'].map(id => tRow(thema(id))))}`;
-  return `<div style="height:12px"></div>${list('', themen(b).map(tRow))}${c === 'mixen' ? list('Eis-Arten', EIS.map(eisZeile)) : ''}${c === 'zutaten' ? `<div style="height:10px"></div>${D.GROUPS.map(([g, l]) => fach(g, l, ings.filter(i => i.g === g).map(iRow))).join('')}` : ''}${c === 'geraet' ? list('Werkzeuge', W.GERAET.map(gRow)) + list('Gläser', Object.entries(W.GLAS).map(lRow)) : ''}${c === 'gast' ? list('Rechner', [row('sheet', 'promille', pic('glas', 'Weinglas'), 'Alkoholrechner', 'Drinks, Bier und Wein pro Person')]) : ''}`;
+  return `<div style="height:12px"></div>${list('', themen(b).map(tRow))}${c === 'mixen' ? list('Eis-Arten', EIS.map(eisZeile)) : ''}${c === 'zutaten' ? `<div style="height:10px"></div>${D.GROUPS.map(([g, l]) => fach(g, l, ings.filter(i => i.g === g).map(iRow))).join('')}` : ''}${c === 'geraet' ? list('Werkzeuge', W.GERAET.map(gRow)) + list('Gläser', Object.entries(W.GLAS).map(lRow)) : ''}${c === 'gast' ? list('Rechner', [row('sheet', 'promille', pic('glas', 'Weinglas'), 'Alkoholrechner', 'Drinks, Bier und Wein pro Person')]) + list('Musik', [musikRow()]) : ''}`;
 }
 // ---------- Flaschenverzeichnis ----------
 /** Verweis von einer Zutat auf die Flaschen im Verzeichnis */
@@ -601,7 +611,7 @@ function promilleSheet() {
     ${WARN}
     ${ablauf ? `<h2>Heute</h2><div class="list">${ablauf}</div>` : ''}
     ${frueher.length ? `<h2>Frühere Runden</h2><div class="list">${frueher.map(r => `<button class="item" data-act="altrunde" data-id="${esc(r.id)}"><div><b>${new Date(r.at).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</b><small>${alleText(r.who)}</small></div>${icon(NEXT)}</button>`).join('')}</div>` : ''}
-    <div class="list" style="margin-top:16px"><button class="item" data-act="leute"><span class="ic">${icon(GRUPPE)}</span><div><b>Personen verwalten</b><small>Name, Geschlecht, Statur, Grösse und Gewicht</small></div>${icon(NEXT)}</button><button class="item" data-act="kapitel" data-id="massvoll"><span class="minis">${pic('tool', 'waage')}</span><div><b>Massvoll geniessen</b><small>Was Promille bedeuten und wie der Körper abbaut</small></div>${icon(NEXT)}</button></div>` };
+    <div class="list" style="margin-top:16px">${musikRow()}<button class="item" data-act="leute"><span class="ic">${icon(GRUPPE)}</span><div><b>Personen verwalten</b><small>Name, Geschlecht, Statur, Grösse und Gewicht</small></div>${icon(NEXT)}</button><button class="item" data-act="kapitel" data-id="massvoll"><span class="minis">${pic('tool', 'waage')}</span><div><b>Massvoll geniessen</b><small>Was Promille bedeuten und wie der Körper abbaut</small></div>${icon(NEXT)}</button></div>` };
 }
 /** Eine Person im Detail */
 function personSheet(v) {
@@ -888,6 +898,7 @@ const ACT = {
   verz(id) { const q = id ?? ''; V.load().then(render); open('verzeichnis', '', { q: q || (ui.tab === 'regal' && !stack.length ? ui.q.regal : '') || '' }); }, dir(k) { const keep = gx; open('vflasche', k); gx = keep; if (!dirCache.by.has(k)) show(); }, dirmore() { view().n = (view().n || 30) + 40; dirShow(); },
   dirnew(k) { const t = dirRow(k); if (!t) return; open('fbottle'); applyTpl(t); }, dirbuy(name) { const l = extras(), i = l.findIndex(x => x.t === name); setMeta('einkauf', { items: i < 0 ? [...l, { id: S.uid(), t: name }] : l.filter((_, k) => k !== i) }); if (i < 0) toast('Steht auf der Einkaufsliste'); },
   async dirgx() { const q = (view().q || '').trim(), v = view(); if (!q) return; const me = gx = { q, busy: true }; dirShow(); try { me.rows = (await V.galaxus(q, i => A.index.get(i)?.g)).map(r => ({ ...r, k: `Galaxus|${r.name}|${r.size}` })); } catch (e) { console.warn(e); me.err = V.why(e); } me.busy = false; if (gx === me && view() === v) dirShow(); },
+  stimmung(id) { view().sel = id; refresh(); }, musik: id => open('musik', id), dienst(id) { setMeta('settings', { musik: id }); },
   eis: id => open('eis', id), eiswahl(id) { view().eis = id; refresh(); },
   pview(id) { view().pic = id; const y = $('#sheet').scrollTop; show(); $('#sheet').scrollTop = y; }, eintrag(id) { open('eintrag', id); }, stern(n) { logSet({ stars: S.get('log', view().arg).stars === +n ? 0 : +n }); },
   /** Das Feld liegt ausserhalb des Blattinhalts: Wird dieser neu gezeichnet, während die Kamera offen ist, geht das Foto sonst verloren. */

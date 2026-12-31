@@ -1,9 +1,10 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.13';
+export const VERSION = '3.14';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.14', ic: 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', t: 'Schweizer Musik', x: 'Zu jedem Drink gibt es einen passenden Song aus der Schweiz.', go: 'musik', b: 'Zur Musik' },
   { v: '3.13', ic: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500 5 2.500-1.500-7', t: 'Ein neues geheimes Abzeichen', x: 'Unter den Abzeichen gibt es ein geheimes mehr.', go: 'abzeichen', b: 'Zu den Abzeichen' },
   { v: '3.12', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Acht Eis-Arten', x: 'Jeder Drink zeigt das passende Eis, die Bar-Bibel erklärt alle Arten.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.11', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: '20 neue Cocktails', x: 'Lynchburg Lemonade, Blue Lagoon, Swimming Pool, Hurricane und weitere Spezialdrinks.', go: 'cocktails', b: 'Zu den Cocktails' },
@@ -24,6 +25,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.14', d: '1. Januar 2027', t: ['Schweizer Musik zu jedem Drink und in der Runde'] },
   { v: '3.13', d: '1. Januar 2027', t: ['Ein neues geheimes Abzeichen'] },
   { v: '3.12', d: '31. Dezember 2026', t: ['Acht Eis-Arten', 'Eis-Arten in der Bar-Bibel', 'Freundliche Rüge, wenn es zu viel wird', 'Stilistische Anpassungen'] },
   { v: '3.11', d: '31. Dezember 2026', t: ['20 neue Cocktails', 'Lynchburg Lemonade und weitere Spezialdrinks', 'Blue Curaçao als Zutat'] },
@@ -185,7 +187,7 @@ export const DATENSCHUTZ = cloud => [
   'Fotos deiner Drinks, Bewertungen und Notizen liegen am selben Ort wie deine übrigen Daten. Standortangaben im Foto werden beim Verkleinern entfernt.',
   'Runden, Speisen, Geschlecht, Statur, Gewicht, Körpergrösse und Alter im Alkoholrechner sind freiwillig und bleiben ebenfalls dort. Sie gehen an niemanden. Trag andere Personen nur mit ihrem Einverständnis ein, löschen kannst du sie jederzeit.',
   'Bei der Suche bei Galaxus geht dein Suchbegriff über den Claude-Connector an Galaxus. Das passiert nur, wenn du auf den Knopf tippst.',
-  'Lernvideos sind gewöhnliche Links. Erst wenn du einen antippst, öffnet sich YouTube und erhält deine Verbindungsdaten.',
+  'Lernvideos und Musiktitel sind gewöhnliche Links. Erst wenn du einen antippst, öffnet sich YouTube, Spotify oder Apple Music und erhält deine Verbindungsdaten.',
   'Trägst du Namen von Gästen ein, sag es ihnen am besten. Du kannst Einträge jederzeit löschen.',
   'Teilst du die App oder eine Sicherung, sehen andere auch das Trinkbuch.',
 ];
@@ -193,6 +195,7 @@ export const RECHT = {
   haftung: ['Haftung', ['Mengen, Alkoholgehalt, Preise und Werte sind Richtwerte ohne Gewähr. Massgebend sind Etikett und Händler.', 'Die Angabe in Gramm Alkohol ist eine Schätzung. Sie sagt nichts über Fahrtüchtigkeit oder Gesundheit aus. Wer trinkt, fährt nicht.', 'Achte bei Gästen auf Allergien, etwa bei Eiweiss, Nüssen oder Milch. Spirituosen sind ab 18 Jahren.']],
   nutzung: ['Copyright und Nutzung', ['© 2026 @zaddyp. Alle Rechte an Programm, Gestaltung, Zeichnungen und eigenen Texten vorbehalten.', 'Die App ist für den privaten, nicht kommerziellen Gebrauch gedacht. Jede andere Nutzung braucht das Einverständnis von @zaddyp.']],
   videos: ['Lernvideos', ['Die Videos stammen von unabhängigen Kanälen auf YouTube. Die Rechte liegen bei ihnen. Die App verlinkt nur und bettet nichts ein.', 'Es besteht keine Verbindung zu den Kanälen. Auf Inhalt, Werbung und Verfügbarkeit der Videos hat die App keinen Einfluss.']],
+  musik: ['Musik', ['Die App nennt nur Künstler und Titel und verlinkt auf die Suche bei Spotify, Apple Music oder YouTube. Musik wird weder gespeichert noch abgespielt.', 'Die Rechte liegen bei den Künstlerinnen, Künstlern und Labels. Es besteht keine Verbindung zu ihnen oder zu den Diensten.']],
   marken: ['Marken und Etiketten', ['Marken- und Produktnamen gehören ihren Inhabern und stehen hier nur zur Beschreibung. Es besteht keine Verbindung zu Herstellern oder Händlern.', 'Etiketten und Produktfotos sind meist urheberrechtlich geschützt. Die App liefert deshalb keine mit. Im Verzeichnis stehen nur Angaben und gemessene Umrisse und Farben.', 'Bilder, die du selbst lädst, sind für deinen privaten Gebrauch. Gib sie nicht öffentlich weiter, auch nicht über eine geteilte App.']],
 };
 export const LIZENZEN = [
