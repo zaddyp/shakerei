@@ -21,7 +21,7 @@ const ING = [
   ['tequila', 'Tequila', 'spirit'], ['tequila-reposado', 'Tequila Reposado', 'spirit', 'tequila'], ['mezcal', 'Mezcal', 'spirit'],
   ['brandy', 'Weinbrand', 'spirit'], ['cognac', 'Cognac', 'spirit', 'brandy'], ['calvados', 'Calvados', 'spirit'], ['pisco', 'Pisco', 'spirit'],
   ['grappa', 'Grappa', 'spirit'], ['kirsch', 'Kirsch', 'spirit'], ['williams', 'Williams', 'spirit'], ['obstbrand', 'Obstbrand', 'spirit'], ['absinthe', 'Absinth', 'spirit'], ['pastis', 'Pastis', 'spirit'], ['armagnac', 'Armagnac', 'spirit', 'brandy'], ['rum-spiced', 'Spiced Rum', 'spirit', 'rum'], ['aquavit', 'Aquavit', 'spirit'],
-  ['triple-sec', 'Triple Sec / Orangenlikör', 'liqueur'], ['cointreau', 'Cointreau', 'liqueur', 'triple-sec'], ['curacao', 'Orange Curaçao', 'liqueur', 'triple-sec'],
+  ['triple-sec', 'Triple Sec / Orangenlikör', 'liqueur'], ['cointreau', 'Cointreau', 'liqueur', 'triple-sec'], ['curacao', 'Orange Curaçao', 'liqueur', 'triple-sec'], ['blue-curacao', 'Blue Curaçao', 'liqueur'],
   ['maraschino', 'Maraschino', 'liqueur'], ['violette', 'Crème de Violette', 'liqueur'], ['elderflower', 'Holunderblütenlikör', 'liqueur'],
   ['chartreuse-green', 'Chartreuse verte', 'liqueur'], ['chartreuse-yellow', 'Chartreuse jaune', 'liqueur'], ['benedictine', 'Bénédictine', 'liqueur'], ['drambuie', 'Drambuie', 'liqueur'],
   ['coffee-liqueur', 'Kaffeelikör', 'liqueur'], ['amaretto', 'Amaretto', 'liqueur'], ['cream-liqueur', 'Rahmlikör', 'liqueur'], ['limoncello', 'Limoncello', 'liqueur'], ['cassis', 'Crème de Cassis', 'liqueur'],

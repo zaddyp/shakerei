@@ -12,7 +12,7 @@ test('Früchte und Packungen werden sinnvoll gerundet', () => {
 });
 test('Filter kombiniert Kriterien', () => {
   const f = { ...F.leer(), mit: ['campari'], passt: ['apero'] }, l = RECIPES.filter(r => F.trifft(r, f, index)).map(r => r.id); assert.ok(l.includes('negroni') && !l.includes('daiquiri'));
-  assert.ok(RECIPES.filter(r => F.trifft(r, { ...F.leer(), mit: ['rum'] }, index)).some(r => r.id === 'daiquiri')); assert.equal(RECIPES.filter(r => F.ohneAlkohol(r, index)).length, 14);
+  assert.ok(RECIPES.filter(r => F.trifft(r, { ...F.leer(), mit: ['rum'] }, index)).some(r => r.id === 'daiquiri')); assert.equal(RECIPES.filter(r => F.ohneAlkohol(r, index)).length, 15);
   assert.ok(!RECIPES.filter(r => F.trifft(r, { ...F.leer(), ohne: ['milch'] }, index)).some(r => r.id === 'brandy-alexander')); assert.equal(RECIPES.filter(r => F.trifft(r, F.leer(), index)).length, RECIPES.length); assert.ok(F.verwandt(R('negroni'), RECIPES).some(r => r.id === 'boulevardier'));
 });
-test('Bekannte Marken und neue Zutaten werden erkannt', () => { assert.match(marke('Chivas Regal 12 Years').was, /Speyside/); assert.equal(marke('Unbekannter Brand'), null); assert.equal(guessIng('Pimm’s No. 1'.replace('’', "'")), 'pimms'); assert.equal(guessIng('Suze Aperitif'), 'gentian'); assert.equal(guessIng('Chambord'), 'raspberry-liqueur'); });
+test('Bekannte Marken und neue Zutaten werden erkannt', () => { assert.match(marke('Chivas Regal 12 Years').was, /Speyside/); assert.equal(marke('Unbekannter Brand'), null); assert.equal(guessIng('Pimm’s No. 1'.replace('’', "'")), 'pimms'); assert.equal(guessIng('Suze Aperitif'), 'gentian'); assert.equal(guessIng('Chambord'), 'raspberry-liqueur'); assert.equal(guessIng('Bols Blue Curaçao'), 'blue-curacao'); assert.equal(guessIng('Pierre Ferrand Dry Curaçao'), 'curacao'); });
