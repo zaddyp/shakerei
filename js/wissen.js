@@ -40,6 +40,7 @@ export const WAS = {
   aquavit: ['Skandinavischer Brand mit Kümmel oder Dill.', 'Kümmel, Dill, Anis', 'Eiskalt zum Essen oder anstelle von Vodka in der Bloody Mary.'],
   'triple-sec': ['Klarer, süsser Likör aus Orangenschalen.', 'Orange, süss, leicht bitter', 'Mindestens 35 bis 40 % Vol. wählen, sonst wird der Drink wässrig und süss.'],
   cointreau: ['Triple Sec aus Angers mit 40 % Vol., aus süssen und bitteren Orangenschalen.', 'Klare Orange, trockener als viele andere', 'Standard für Margarita, Sidecar und White Lady.'],
+  'blue-curacao': ['Orangenlikör mit blauer Farbe, meist etwas leichter und süsser als Triple Sec.', 'Süsse Orange, mild', 'Für Blue Lagoon und Swimming Pool. Wenig genügt, die Farbe ist kräftig.'],
   curacao: ['Orangenlikör, benannt nach der Insel mit den bitteren Laraha-Orangen. Trockene Varianten haben oft Brandy als Basis.', 'Orange, Gewürz, runder als Triple Sec', 'Gehört in den Mai Tai. Blauer Curaçao unterscheidet sich vor allem in der Farbe.'],
   maraschino: ['Klarer Likör aus Marasca-Kirschen samt Kernen, aus der Region um Zadar und Norditalien.', 'Kirschkern, Mandel, blumig', 'Sehr dominant, darum genau messen. Hat nichts mit dem Saft von Cocktailkirschen zu tun.'],
   violette: ['Likör aus Veilchenblüten, tief violett.', 'Veilchen, süss', 'Ein Barlöffel genügt. Zu viel erinnert an Seife.'],
