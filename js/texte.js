@@ -1,17 +1,17 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Neue Funktionen erhöhen die zweite Stelle (3.17 → 3.18), Detailanpassungen die dritte (3.17 → 3.17.1, ohne Hinweis beim Start).
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.18';
+export const VERSION = '3.19';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.19', ic: 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', t: 'Jeder Drink hat seinen Song', x: 'Ein eigener Titel, der nach dem Drink klingt, mit einem Satz dazu.', go: 'musik', b: 'Zu den Songs' },
   { v: '3.18', ic: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-4 2-6 6-6s6 2 6 6M16 5.500a3 3 0 0 1 0 5.500M17.500 14.500c2.300.6 3.500 2.400 3.500 5.500', t: 'Übersicht über vergangene Runden', x: 'Alle geselligen Runden mit Drinks und Personen auf einen Blick.', go: 'runden', b: 'Zu den Runden' },
   { v: '3.18', ic: 'M4 6h16M7 12h10M10 18h4', t: 'Trinkbuch filtern', x: 'Nach Jahr, Monat, Tag, Personen, Runde oder Getränk.', go: 'trinkbuch', b: 'Zum Trinkbuch' },
   { v: '3.17', ic: 'M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11z', t: '«Spritzer» als Menge', x: 'In Zaddys Amaretto Sour steht neu 1 Spritzer Zitronensaft.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.16', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Eissorten in den Rezepten', x: 'Jedes Rezept nennt das passende Eis und führt direkt zur Bar-Bibel.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.16', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: 'Zaddys Amaretto Sour', x: 'Neu mit Orangensaft und einem Spritzer Zitrone, ohne Eiweiss.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.15', ic: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', t: 'Runden nachträglich anpassen', x: 'Drinks, Speisen und Dauer lassen sich auch nach dem Beenden ändern.', go: 'promille', b: 'Zur Runde' },
-  { v: '3.14', ic: 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', t: 'Schweizer Musik', x: 'Zu jedem Drink gibt es einen passenden Song aus der Schweiz.', go: 'musik', b: 'Zur Musik' },
   { v: '3.13', ic: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500 5 2.500-1.500-7', t: 'Ein neues geheimes Abzeichen', x: 'Unter den Abzeichen gibt es ein geheimes mehr.', go: 'abzeichen', b: 'Zu den Abzeichen' },
   { v: '3.12', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Acht Eis-Arten', x: 'Jeder Drink zeigt das passende Eis, die Bar-Bibel erklärt alle Arten.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.11', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: '20 neue Cocktails', x: 'Lynchburg Lemonade, Blue Lagoon, Swimming Pool, Hurricane und weitere Spezialdrinks.', go: 'cocktails', b: 'Zu den Cocktails' },
@@ -32,6 +32,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.19', d: '1. Januar 2027', t: ['Zu jedem Drink ein eigener Song', 'Neue Songliste anstelle der bisherigen Musik'] },
   { v: '3.18', d: '1. Januar 2027', t: ['Übersicht über vergangene Runden', 'Trinkbuch nach Zeit, Personen und Runden filtern', 'Drinks direkt oben in der Schlussbilanz hinzufügen'] },
   { v: '3.17', d: '1. Januar 2027', t: ['«Spritzer» als Menge'] },
   { v: '3.16', d: '1. Januar 2027', t: ['Eissorten in den Rezepten aufgeführt und verlinkt', 'Zaddys Amaretto Sour mit Orangensaft'] },
