@@ -227,3 +227,5 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 .rzeit{border:0;background:none;padding:0;text-align:left;flex:1;min-height:44px}.rzeit b{font-size:20px;display:flex;align-items:center;gap:6px}.rzeit b svg{width:17px;height:17px;color:var(--muted);flex:none}.rzeit small{display:block}
 .eisz{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:inherit;min-height:60px}.slot.eisz>img{width:42px;height:42px;margin:0 -5px;grid-row:auto}.eisz b,.eisz small{display:block}.eisz small{color:var(--muted)}.eisz svg{width:18px;height:18px;color:var(--muted)}
 .chip.eisc{display:flex;width:max-content;max-width:100%;align-items:center;gap:6px;margin-top:8px;padding:4px 12px 4px 8px;font-size:15px;font-weight:600}.eisc img{width:30px;height:30px}.eisc svg{width:14px;height:14px}.mixl .eisc{min-height:44px;margin:0 14px 11px 56px;border-radius:999px;background:var(--fill);line-height:1.2}.mixl .eisc span{flex:none}
+.bilk{margin:10px 0 14px}.bilk .btn{flex:1 0 auto;padding-inline:12px}
+.jres.jr3{grid-template-columns:repeat(3,minmax(0,1fr))}
