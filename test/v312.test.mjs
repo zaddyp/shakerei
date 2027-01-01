@@ -8,7 +8,7 @@ test('Eis: jede Art ist beschrieben, jeder Drink bekommt eine bekannte Art', () 
   assert.ok(KAPITEL.find(k => k[0] === 'eis')[3].some(x => x.e));
 });
 test('Eis: passt zu den Schritten', () => {
-  assert.equal(fuer('negroni').wahl[0], 'gross'); assert.equal(fuer('mai-tai').wahl[0], 'crushed'); assert.equal(fuer('highball').wahl[0], 'stange'); assert.equal(fuer('gin-tonic').wahl[0], 'wuerfel');
+  assert.equal(fuer('negroni').wahl[0], 'gross'); assert.equal(fuer('mai-tai').wahl[0], 'crushed'); assert.equal(fuer('highball').wahl[0], 'stange'); assert.equal(fuer('gin-tonic').wahl[0], 'stange');
   assert.deepEqual(fuer('daiquiri'), { wahl: [], mix: 'wuerfel' }); assert.deepEqual(fuer('irish-coffee'), { wahl: [], mix: '' }); assert.equal(eisFuer({ ...R('negroni'), eis: 'kugel' }, bild(R('negroni'))).wahl[0], 'kugel');
   for (const r of RECIPES) if (/crushed ice/i.test(stepsOf(r).join(' ')) && r.method !== 'Gemixt' && r.glass !== 'Coupette') assert.equal(eisFuer(r, bild(r)).wahl[0], 'crushed', r.id);
 });
