@@ -32,7 +32,7 @@ In Claude liegen die Daten im Speicher des Artifacts, sonst in der IndexedDB des
 | `js/eis.js` | Eis-Arten und welches Eis zu welchem Drink passt |
 | `js/runde.js` | Nachträgliche Änderungen an Runden und Einträgen |
 | `js/buch.js` | Filter des Trinkbuchs |
-| `js/musik.js` | Schweizer Musik: Titel nach Stimmung und Suchlinks |
+| `js/musik.js` | Zu jedem Drink ein Song mit Begründung, dazu Suchlinks |
 
 **Bei jeder Änderung an Funktionen** in `js/texte.js` Version, Neuigkeiten, Patch Notes, Rundgang und Anleitung nachführen.
 
