@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { RECIPES } from '../js/data.js'; import { DRINKS, stepsOf } from '../js/drinks.js'; import { eisFuer, eisOrte, eisSchritt, eisArt } from '../js/eis.js';
 test('Zaddys Amaretto Sour: Orangensaft und wenig Zitrone, ohne Sirup und Eiweiss', () => {
-  const s = RECIPES.find(r => r.id === 'amaretto-orange').slots; assert.deepEqual(s.map(x => [x.ing, x.n, x.u]), [['amaretto', 10, 'cl'], ['orange-juice', 5, 'cl'], ['lemon', 1, 'cl']]);
+  const s = RECIPES.find(r => r.id === 'amaretto-orange').slots; assert.deepEqual(s.map(x => [x.ing, x.n, x.u]), [['amaretto', 10, 'cl'], ['orange-juice', 5, 'cl'], ['lemon', 1, 'spritzer']]);
 });
 const fuer = id => { const r = RECIPES.find(x => x.id === id), steps = stepsOf(r), ez = eisFuer(r, { glass: r.glass, ice: DRINKS[id].ice ?? (/Coupette|Martiniglas|Flöte|Henkelglas/.test(r.glass) ? '' : 'cubes'), steps }); return [steps, ez, ez.wahl[0]]; };
 test('Eis im Rezept: Ort und Art stehen bei den Zutaten', () => {
@@ -13,4 +13,7 @@ test('Eis im Rezept: Ort und Art stehen bei den Zutaten', () => {
 test('Eis im Schritt: nur wo Eis gebraucht wird', () => {
   const ez = { wahl: ['gross'], mix: 'wuerfel' }, e = s => eisSchritt(s, ez, 'gross');
   assert.equal(e('Zuerst alles ohne Eis schütteln.'), ''); assert.equal(e('Gin über das Eis giessen.'), ''); assert.equal(e('Coupette 10 Minuten ins Tiefkühlfach stellen oder mit Eis vorkühlen.'), ''); assert.equal(e('Mit Eiweiss schütteln.'), ''); assert.equal(e('Rührglas mit Eis füllen.'), 'wuerfel'); assert.equal(e('Tumbler mit Eis füllen.'), 'gross');
+});
+test('Spritzer: eigene Einheit, übersteht Liste und zeigt keine Fruchtmenge', async () => {
+  const { UNITS, UNIT_LABEL } = await import('../js/data.js'), { stueck } = await import('../js/mengen.js'); assert.equal(UNIT_LABEL.spritzer, 'Spritzer'); assert.ok(UNITS.spritzer > 0); assert.equal(stueck({ ing: 'lemon', n: 1, u: 'spritzer' }), '');
 });

@@ -42,8 +42,8 @@ const ING = [
 export const INGREDIENTS = ING.map(([id, l, g, p]) => ({ id, l, g, p: p || null }));
 
 // Umrechnung in ml
-export const UNITS = { cl: 10, ml: 1, dash: 0.9, bl: 5, tl: 5, stk: 0, blatt: 0 };
-export const UNIT_LABEL = { cl: 'cl', ml: 'ml', dash: 'Dash', bl: 'Barlöffel', tl: 'TL', stk: 'Stk.', blatt: 'Blätter' };
+export const UNITS = { cl: 10, ml: 1, dash: 0.9, spritzer: 5, bl: 5, tl: 5, stk: 0, blatt: 0 };
+export const UNIT_LABEL = { cl: 'cl', ml: 'ml', dash: 'Dash', spritzer: 'Spritzer', bl: 'Barlöffel', tl: 'TL', stk: 'Stk.', blatt: 'Blätter' };
 
 // Kurzform «zutat:menge+einheit», «?» am Ende = darf fehlen
 const slots = s => s.trim().split(/\s+/).map(x => {
