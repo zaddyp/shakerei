@@ -24,3 +24,11 @@ export function mitAnzahl(e, n, r1 = x => Math.round(x * 10) / 10) {
 export function unterschied(alt, neu) {
   const m = new Map(); for (const [e, z] of [[alt, -1], [neu, 1]]) for (const u of e.uses || []) m.set(u.id, Math.round(((m.get(u.id) || 0) + z * u.ml) * 10) / 10); return new Map([...m].filter(x => x[1]));
 }
+/** Anzahl Drinks aus Einträgen, auf eine Stelle gerundet */
+export const drinksVon = log => Math.round(log.reduce((s, e) => s + (+e.n || 0), 0) * 10) / 10;
+/** Rückblick über Runden [{ r, log, who }]: Summen, die fünf häufigsten Drinks und wer wie oft dabei war */
+export function rueckblick(l) {
+  const t = new Map(), d = new Map(), plus = (m, k, n) => m.set(k, (m.get(k) || 0) + n), sort = m => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).map(([k, n]) => [k, Math.round(n * 10) / 10]);
+  for (const { log, who } of l) { for (const e of log) plus(t, e.name, +e.n || 0); for (const n of who) plus(d, n, 1); }
+  return { drinks: drinksVon(l.flatMap(x => x.log)), stunden: Math.round(l.reduce((s, { r }) => s + schluss(r) - beginn(r), 0) / 36e5), top: sort(t).slice(0, 5), dabei: sort(d) };
+}
