@@ -44,7 +44,7 @@ export function readBottles(rows, all = INGREDIENTS) {
   }
   return { items, skipped, unsure };
 }
-const UNIT = Object.fromEntries([...Object.entries(UNIT_LABEL).map(([k, l]) => [norm(l).replace(/\.$/, ''), k]), ...Object.keys(UNITS).map(k => [k, k]), ['dashes', 'dash'], ['spritzer', 'dash'], ['stuck', 'stk'], ['blatt', 'blatt']]);
+const UNIT = Object.fromEntries([...Object.entries(UNIT_LABEL).map(([k, l]) => [norm(l).replace(/\.$/, ''), k]), ...Object.keys(UNITS).map(k => [k, k]), ['dashes', 'dash'], ['stuck', 'stk'], ['blatt', 'blatt']]);
 export function readRecipes(rows, all = INGREDIENTS) {
   const t = read(rows); if (!t || !('slots' in t.m)) return null; const by = new Map(all.map(i => [norm(i.l), i.id])), items = [], skipped = [];
   for (const r of t.rows) {

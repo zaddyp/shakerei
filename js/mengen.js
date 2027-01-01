@@ -29,7 +29,7 @@ const GEFAESS = id => ERTRAG[id]?.[1] && (ERTRAG[id][0] || ERTRAG[id][4]) ? ERTR
 const roh = (slot, id) => { const e = ERTRAG[id]; return e?.[0] ? (+slot.n || 0) * (UNITS[slot.u] || 0) : (+slot.n || 0) * (id === 'mint' && slot.u === 'stk' ? 8 : 1); };
 /** «1½ Limetten»: Früchte für eine Rezeptzeile, auf halbe Stücke aufgerundet. Leer, wenn es nichts zu zählen gibt. */
 export function stueck(slot, n = 1) {
-  if (!FRUCHT.has(slot.ing)) return ''; const e = ERTRAG[slot.ing], x = Math.ceil(roh(slot, slot.ing) * n / e[0] * 2 - .2) / 2; if (!(x > 0)) return '';
+  if (!FRUCHT.has(slot.ing) || slot.u === 'spritzer') return ''; const e = ERTRAG[slot.ing], x = Math.ceil(roh(slot, slot.ing) * n / e[0] * 2 - .2) / 2; if (!(x > 0)) return '';
   return `${x % 1 ? (x > 1 ? Math.floor(x) : '') + '½' : x} ${x > 1 ? e[2] : e[1]}`;
 }
 /** Einkaufsmenge: slots = [[Zeile, Anzahl Drinks]]. Liefert {ml, n, text} oder null. */
