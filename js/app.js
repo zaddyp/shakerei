@@ -8,6 +8,7 @@ import * as T from './texte.js';
 import * as I from './symbol.js';
 import { BADGES, RUEGEN, ruegenAbgleich, badgeSvg } from './abzeichen.js';
 import { EIS, eisArt, eisFuer } from './eis.js';
+import * as Z from './runde.js';
 import { MUSIK, DIENSTE, dienst, songUrl, musikZu } from './musik.js';
 import { crop } from './foto.js';
 import * as SC from './scan.js';
@@ -366,7 +367,7 @@ const SHEETS = {
   eintrag(v) {
     const e = A.log.find(x => x.id === v.arg); if (!e) return null; const r = e.recipe && recipe(e.recipe);
     return { title: v.neu ? 'Wie ist er geworden?' : 'Eintrag', html: `<p class="big">${esc(e.name)}</p><p class="mut">${fmtDay(e.at)}, ${fmtTime(e.at)}${e.people?.length ? ', ' + e.people.map(p => esc(p.name)).join(', ') : ''}${e.g ? `, ${Math.round(e.g)} g Alkohol` : ''}</p>
-      ${e.g ? `<button class="btn ghost wide" style="margin-top:12px" data-act="zuteil" data-id="${esc(e.id)}">${icon(GRUPPE)}${e.people?.length ? 'Aufteilung ändern' : 'Personen zuteilen'}</button>` : ''}
+      ${!v.neu || e.g ? `<button class="btn ghost wide" style="margin-top:12px" data-act="zuteil" data-id="${esc(e.id)}">${icon(STIFT)}Drink anpassen</button>` : ''}
       <div class="sect">${head('Bewertung', 'bewertung', 'h3')}<div class="starpick" role="group" aria-label="Bewertung">${[1, 2, 3, 4, 5].map(i => `<button data-act="stern" data-id="${i}" class="${i <= (e.stars || 0) ? 'on' : ''}" aria-pressed="${i === e.stars}" aria-label="${plural(i, 'Stern', 'Sterne')}">${icon(STAR)}</button>`).join('')}</div></div>
       <div class="sect"><h3>Dein Foto</h3>${e.photo ? `<img class="mine" src="${esc(e.photo)}" alt="Dein Foto von ${esc(e.name)}">` : ''}<button class="btn ${e.photo ? 'ghost' : ''} wide" style="margin-top:10px" data-act="mixpick" ${v.lade ? 'disabled' : ''}>${v.lade ? 'Foto wird gespeichert …' : e.photo ? 'Anderes Foto wählen' : 'Foto aufnehmen oder wählen'}</button>${e.photo ? '<button class="btn bad" data-act="nomixfoto">Foto entfernen</button>' : ''}</div>
       <div class="sect"><label class="lab">Notiz<textarea id="lognote" maxlength="500" placeholder="z. B. nächstes Mal weniger Zitrone">${esc(e.note || '')}</textarea></label></div>
@@ -385,7 +386,7 @@ const SHEETS = {
   },
   leute: () => ({ title: 'Personen', html: `<p class="mut" style="margin:8px 0 12px">Der Name genügt. Mit weiteren Angaben wird der Alkoholrechner genauer. Tippe auf eine Person, um sie zu ändern.</p>${A.people.length ? `<div class="list">${A.people.map(personZeile).join('')}</div>` : ''}<button class="btn wide" style="margin-top:14px" data-act="pneu">${icon(PLUS)}Person hinzufügen</button>` }),
   essen: v => essenSheet(v),
-  pdet: v => personSheet(v), rstart: v => rundeSheet(v), zuteil: v => zuteilSheet(v), mixen: v => mixSheet(v), wer: v => werSheet(v), bilanz: v => bilanzSheet(v),
+  pdet: v => personSheet(v), rzeit: v => zeitSheet(v), nach: v => nachSheet(v), rstart: v => rundeSheet(v), zuteil: v => zuteilSheet(v), mixen: v => mixSheet(v), wer: v => werSheet(v), bilanz: v => bilanzSheet(v),
   pperson(v) {
     if (!draft) { const s = v.sitz != null && stack.at(-2)?.sitze[v.sitz], p = s ? sitzP(s) : istGast(v.arg) ? person(v.arg, abend(v.r).R) : personen().find(x => x.name === v.arg); draft = { sex: '', statur: '', kg: '', cm: '', age: '', ...(p || {}), name: s ? s.name : istGast(v.arg) ? '' : v.arg || '', was: v.arg || '', da: !s && !!p && !istGast(v.arg) }; } const d = draft, ohne = v.sitz != null || istGast(d.was);
     return { title: d.was || v.sitz != null ? 'Person bearbeiten' : 'Person hinzufügen', form: true, html: `<form id="form" data-form="person"><label class="lab">${ohne ? 'Name, freiwillig' : 'Name'}<input name="name" ${ohne ? '' : 'required'} maxlength="40" autocapitalize="words" autocomplete="off" value="${esc(d.name)}"></label><h3 class="day">Freiwillig, für eine genauere Schätzung</h3><div class="two"><label class="lab">Geschlecht<select name="sex">${options([['', 'Keine Angabe'], ['w', 'Frau'], ['m', 'Mann']], d.sex || '')}</select></label><label class="lab">Statur<select name="statur">${options([['', 'Keine Angabe'], ...P.STATUR.map(x => [x[0], x[1]])], d.statur || '')}</select></label><label class="lab">Gewicht in kg<input name="kg" inputmode="decimal" value="${esc(d.kg)}"></label><label class="lab">Körpergrösse in cm<input name="cm" inputmode="decimal" value="${esc(d.cm)}"></label><label class="lab">Alter<input name="age" inputmode="numeric" value="${esc(d.age ?? '')}"></label></div><p class="annahme"><small>Gerechnet wird mit</small><b id="pann">${annahme(zahlen(d))}</b></p><p class="mut">Die Angaben bleiben bei deinen App-Daten und gehen an niemanden. Du kannst sie jederzeit ändern.</p><p class="err" id="err" role="alert"></p><button class="btn wide">Speichern</button>${d.da ? '<button type="button" class="btn bad" data-act="delperson">Angaben löschen</button>' : ''}${v.sitz != null ? '<button type="button" class="btn bad" data-act="sweg">Person entfernen</button>' : ''}</form>` };
@@ -566,7 +567,8 @@ function umbenennen(alt, neu, R = runde()) {
 const uhr = t => `${new Date(t).toDateString() === new Date().toDateString() ? '' : new Date(t).toLocaleDateString(locale(), { weekday: 'short' }) + ' '}${fmtTime(t)}`, pm1 = x => x.toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pm = x => pm1(x) + ' ‰';
 /** Dauer, auf zehn Minuten aufgerundet */
 const dauer = ms => { const m = Math.max(10, Math.ceil(ms / 6e5) * 10), h = Math.floor(m / 60), r = m % 60; return h ? r ? `${h} h ${r} min` : `${h} h` : `${r} min`; };
-const runden = () => S.get('meta', 'runden')?.list || [], speisen = () => S.get('meta', 'essen')?.list || [], TAG = 24 * 36e5, RUNDE_MAX = 16 * 36e5;
+/** Alle Runden. Eine vergessene gilt nach 16 Stunden als beendet. */
+const runden = () => (S.get('meta', 'runden')?.list || []).map(r => r.end || Date.now() - r.at < Z.RUNDE_MAX ? r : { ...r, end: r.at + Z.RUNDE_MAX }), speisen = () => S.get('meta', 'essen')?.list || [], TAG = 24 * 36e5, RUNDE_MAX = Z.RUNDE_MAX;
 /** Laufende Runde. Wer das Beenden vergisst, startet am nächsten Tag trotzdem frisch. */
 const runde = () => runden().find(r => !r.end && Date.now() - r.at < RUNDE_MAX);
 /** Ein Abend gehört zusammen: Der Tag beginnt um 6 Uhr */
@@ -575,6 +577,17 @@ const tagStart = () => { const d = new Date(Date.now() - 6 * 36e5); d.setHours(6
 function abend(id) {
   const alt = id ? runden().find(r => r.id === id) : null, R = alt || runde(), von = alt ? alt.von || alt.at : Math.min(tagStart(), R?.at ?? Infinity), bis = alt ? alt.end || alt.at + RUNDE_MAX : Date.now() + 6e4, log = A.log.filter(e => e.at >= von && e.at <= bis);
   const who = [...new Set([...(R?.who || []), ...log.flatMap(e => e.people.map(p => p.name)).filter(n => !istGast(n) || R?.gast?.[n]), ...(R ? [] : personen().map(p => p.name).slice(0, 8))])]; return { alt, R, von, bis, log, who, essen: speisen().filter(s => s.at >= von - (alt ? 4 * 36e5 : 0) && s.at <= bis && (!alt || s.who.some(n => who.includes(n)))), offen: log.filter(e => e.g > 0 && !e.people.length) };
+}
+/** Runde, die gerade nachbearbeitet wird: Alles, was über einer Schlussbilanz offen ist, gehört zu ihr. Leer heisst heute. */
+const altId = () => stack.findLast(v => v.kind === 'bilanz')?.arg || '', hier = () => abend(altId());
+/** Runde zu einem Eintrag im Trinkbuch, auch wenn er nicht über die Runde geöffnet wurde */
+const rundeZu = t => runden().find(r => r.end && t >= Z.beginn(r) && t <= r.end);
+/** Vorgeschlagene Zeit beim Nachtragen: die zuletzt gewählte, sonst das Ende der Runde */
+const nachZeit = R => localIso(ui.nach?.id === R.id && ui.nach.at <= Date.now() ? ui.nach.at : R.end);
+/** Verlängert die Runde R, falls t ausserhalb liegt. false, wenn das nicht geht. */
+function dehnen(R, t, vor) {
+  if (!R || (!R.end && t >= Math.min(tagStart(), Z.beginn(R)))) return true; const x = Z.einpassen(R, t, runden(), Date.now(), vor); if (x.fehler) { toast(x.fehler); return false; }
+  if (x.von !== Z.beginn(R) || x.end !== (R.end ?? null)) rundenSet(l => l.map(r => r.id === R.id ? { ...r, ...(x.von !== Z.beginn(R) ? { at: x.von, von: x.von } : {}), ...(x.end != null ? { end: x.end } : {}) } : r)); return true;
 }
 /** Was für die Rechnung zählt: Einträge und Speisen. Reste vom Vortag zählen mit, bei Gästen nur ihre Runde. */
 function konsum(name, a) {
@@ -597,14 +610,15 @@ const rundeBand = () => { const R = runde(); if (!R) return ''; const n = drinks
 const WARN = '<p class="warn"><b>Grobe Schätzung.</b> Sie sagt nie, ob du fahren darfst. Wer trinkt, fährt nicht.</p>';
 const ablaufListe = a => [...a.log.map(e => ({ at: e.at, e })), ...a.essen.map(s => ({ at: s.at, s }))].sort((x, y) => y.at - x.at).map(({ e, s }) => e ? `<div class="item"><button class="go" data-act="${e.recipe ? 'eintrag' : 'zuteil'}" data-id="${esc(e.id)}"><span><b>${mal(e)}${esc(e.name)}</b><small>${uhr(e.at)}${e.people.length ? ', ' + alleText(e.people.map(p => p.name)) : ''}</small></span></button><button class="x" data-act="dellog" data-id="${esc(e.id)}" aria-label="Eintrag löschen">${icon(TRASH)}</button></div>` : `<div class="item"><button class="go" data-act="essenedit" data-id="${esc(s.id)}"><span><b>${speise(s.art)?.[1] || ''}</b><small>${uhr(s.at)}, ${alleText(s.who)}</small></span></button><button class="x" data-act="delessen" data-id="${esc(s.id)}" aria-label="Eintrag löschen">${icon(TRASH)}</button></div>`).join('');
 
+const kachel = (act, id, bild, t, s) => `<button data-act="${act}" data-id="${id}">${bild}<b>${t}</b><small>${s}</small></button>`;
+const kacheln = (act, x, s) => `<div class="kacheln fuenf">${kachel('gschnell', 'bier', '<img data-bar="bier" alt="">', 'Bier', '3.3 dl')}${kachel('gschnell', 'wein', '<img data-bar="wein" alt="">', 'Wein', '1 dl')}${kachel('gschnell', 'moscato', '<img data-bar="moscato" alt="">', 'Moscato d’Asti', '1 dl')}${kachel(act, '', pic('drink', 'negroni'), 'Cocktail', x)}${kachel('gessen', '', `<i>${icon(TELLER)}</i>`, 'Speise', s)}</div>`;
 function promilleSheet() {
   const a = abend(), { R, who } = a, now = Date.now(), letzte = R && a.log.find(e => e.art && e.people.length && e.at >= R.at && e.people.every(p => who.includes(p.name)));
-  const kachel = (act, id, bild, t, s) => `<button data-act="${act}" data-id="${id}">${bild}<b>${t}</b><small>${s}</small></button>`;
   const zeile = name => { const { n, g, c } = bilanz(name, a), j = c?.jetzt(now), steigt = c && c.gipfel[0] > now + 6e5 && c.gipfel[1] - j[1] >= .05, p = person(name, R), f = R?.fahrer === name;
     return `<button class="item" data-act="pdet" data-id="${esc(name)}"><div><b><span>${esc(name)}</span>${f ? lenkrad : ''}</b><small>${n ? `${L.fmtN(n)} ${n === 1 ? 'Drink' : 'Drinks'}, ${Math.round(g)} g Alkohol` : 'Noch nichts getrunken'}</small>${f && c && c.punkte.some(x => x[0] >= now && x[3] > .5) ? `<small class="rot">Unter 0.5 ‰ frühestens ab ${uhr(c.unter(.5))}</small>` : genau(p) ? '' : `<small>${stand(p)}</small>`}</div>${c ? `<span class="n">${pm(j[1])}<small><br>${steigt ? `steigt auf ${pm(c.gipfel[1])}` : `${pm1(j[0])} bis ${pm1(j[2])}`}</small></span>` : ''}${icon(NEXT)}</button>`; };
   const ablauf = ablaufListe(a), frueher = runden().filter(r => r !== R && !(R && r.id === R.id)).slice(-5).reverse(), s0 = [...a.essen].sort((x, y) => y.at - x.at)[0];
-  return { title: R ? 'Gesellige Runde' : 'Alkoholrechner', html: `${R ? `<div class="rkopf"><p><b>Seit ${fmtTime(R.at)}</b><small>${plural(R.who.length, 'Person', 'Personen')}</small></p><button class="btn ghost" data-act="redit">Personen</button><button class="btn ghost" data-act="rende">Beenden</button></div>` : `<button class="btn wide rstart" data-act="rneu">${icon(GRUPPE)}Gesellige Runde beginnen</button>`}
-    <div class="kacheln fuenf">${kachel('gschnell', 'bier', '<img data-bar="bier" alt="">', 'Bier', '3.3 dl')}${kachel('gschnell', 'wein', '<img data-bar="wein" alt="">', 'Wein', '1 dl')}${kachel('gschnell', 'moscato', '<img data-bar="moscato" alt="">', 'Moscato d’Asti', '1 dl')}${kachel('zucocktails', '', pic('drink', 'negroni'), 'Cocktail', 'Mixen')}${kachel('gessen', '', `<i>${icon(TELLER)}</i>`, 'Speise', s0 ? uhr(s0.at) : 'Eintragen')}</div>
+  return { title: R ? 'Gesellige Runde' : 'Alkoholrechner', html: `${R ? `<div class="rkopf"><button class="rzeit" data-act="rzeit" data-id="${esc(R.id)}" aria-label="Beginn ändern"><b>Seit ${fmtTime(R.at)}${icon(STIFT)}</b><small>${plural(R.who.length, 'Person', 'Personen')}</small></button><button class="btn ghost" data-act="redit" data-id="${esc(R.id)}">Personen</button><button class="btn ghost" data-act="rende">Beenden</button></div>` : `<button class="btn wide rstart" data-act="rneu">${icon(GRUPPE)}Gesellige Runde beginnen</button>`}
+    ${kacheln('zucocktails', 'Mixen', s0 ? uhr(s0.at) : 'Eintragen')}
     ${letzte ? `<button class="btn ghost wide" data-act="nochmal" data-id="${esc(letzte.id)}">${icon(PLUS)}<span>Nochmals ${letzte.name} für ${letzte.people.length === R.who.length && letzte.people.length > 1 ? 'alle' : alleText(letzte.people.map(p => p.name))}</span></button>` : ''}
     ${a.offen.length ? `<h2>Noch nicht zugeteilt</h2><div class="list">${a.offen.map(e => `<div class="item offen"><div><b>${mal(e)}${esc(e.name)}</b><small>${uhr(e.at)}, ${Math.round(e.g)} g Alkohol</small></div><div class="chips">${who.length > 1 ? chip('gzu', e.id + '|', 'Alle') : ''}${who.slice(0, 8).map(n => chip('gzu', `${e.id}|${n}`, n)).join('')}<button class="chip" data-act="zuteil" data-id="${esc(e.id)}">${who.length ? 'Einzeln' : 'Zuteilen'}</button></div></div>`).join('')}</div>${a.offen.length > 1 && who.length > 1 ? '<button class="btn ghost wide" style="margin-top:10px" data-act="gverteilen">Alles gleichmässig verteilen</button>' : ''}` : ''}
     ${who.length ? `<div class="hd over" style="margin-top:18px"><h2 style="margin:0">Stand</h2>${info('promille')}</div>${note('promille')}<div class="list">${who.map(zeile).join('')}</div>` : a.log.length ? '' : '<p class="mut" style="margin-top:14px">Beginne eine Runde und wähle, wie viele ihr seid. Danach trägst du Bier, Wein, Cocktails und Speisen mit wenigen Tipps ein.</p>'}
@@ -620,14 +634,14 @@ function personSheet(v) {
     ${c ? `<div class="sect">${kurve(c, now)}<dl class="pz"><div><dt>Höchster Wert</dt><dd>${pm(c.gipfel[1])} um ${uhr(c.gipfel[0])}</dd></div><div><dt>Im ungünstigen Fall</dt><dd>bis ${pm(Math.max(...c.punkte.map(x => x[3])))}</dd></div><div><dt>Unter 0.5 ‰</dt><dd>${c.punkte.some(x => x[3] > .5) ? `frühestens ab ${uhr(c.unter(.5))}` : 'voraussichtlich durchgehend'}</dd></div><div><dt>Wieder bei 0 ‰</dt><dd>frühestens ab ${uhr(c.frei)}</dd></div></dl></div>` : ''}${WARN}
     <div class="list" style="margin-top:12px"><button class="item" data-act="pedit"><div><b>${stand(p)}</b><small>Name und Angaben ändern</small></div>${icon(STIFT)}</button></div>
     ${mine.length ? `<h2>Getrunken</h2><div class="list">${mine.map(e => `<button class="item" data-act="zuteil" data-id="${esc(e.id)}"><div><b>${esc(e.name)}</b><small>${uhr(e.at)}, ${Math.round(P.anteil(e, v.arg))} g Alkohol</small></div>${icon(NEXT)}</button>`).join('')}</div>` : ''}
-    ${ess.length || !a.alt ? `<h2>Gegessen</h2><div class="list">${ess.map(s => `<button class="item" data-act="essenedit" data-id="${esc(s.id)}"><div><b>${speise(s.art)?.[1] || ''}</b><small>${uhr(s.at)}</small></div>${icon(NEXT)}</button>`).join('')}${a.alt ? '' : `<button class="item" data-act="gessen"><span class="ic">${icon(TELLER)}</span><div><b>Speise eintragen</b></div>${icon(PLUS)}</button>`}</div>` : ''}`, after() { kurveTouch(c); } };
+    ${`<h2>Gegessen</h2><div class="list">${ess.map(s => `<button class="item" data-act="essenedit" data-id="${esc(s.id)}"><div><b>${speise(s.art)?.[1] || ''}</b><small>${uhr(s.at)}</small></div>${icon(NEXT)}</button>`).join('')}<button class="item" data-act="gessen"><span class="ic">${icon(TELLER)}</span><div><b>Speise eintragen</b></div>${icon(PLUS)}</button></div>`}`, after() { kurveTouch(c); } };
 }
 const personZeile = n => `<button class="item" data-act="pform" data-id="${esc(n)}" aria-label="${esc(n)} bearbeiten"><div><b>${esc(n)}</b><small>${stand(person(n))}</small></div>${icon(STIFT)}</button>`;
 
 // ---------- Runde beginnen ----------
 /** Ein Platz ist {k, was, name, p}: k fest vergeben, was: bisheriger Name in der Runde, p: geänderte Angaben. Ohne Namen wird daraus «Person 1» und so weiter. */
 const platz = (name = '', was = '', p = null) => ({ k: S.uid(), was, name, p }), sitzName = s => String(s.name || '').replace(/[,|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-const sitzP = s => s.p || (sitzName(s) ? person(A.people.find(n => norm(n) === norm(sitzName(s))) || sitzName(s)) : s.was ? person(s.was) : {});
+const sitzP = s => s.p || (sitzName(s) ? person(A.people.find(n => norm(n) === norm(sitzName(s))) || sitzName(s)) : s.was ? person(s.was, runden().find(r => r.id === view()?.arg) || hier().R) : {});
 /** Endgültige Namen aller Plätze, in der gleichen Reihenfolge */
 function sitzNamen(v) {
   const weg = new Set(v.sitze.filter(s => !sitzName(s) && istGast(s.was)).map(s => s.was)); let i = 0;
@@ -637,7 +651,7 @@ const fahrerOpts = v => options([['', 'Niemand oder noch offen'], ...sitzNamen(v
 const sitzInfo = s => { const p = sitzP(s), k = P.koerper(p); return `${genau(p) ? '' : 'Annahme: '}${k.sex === 'w' ? 'Frau' : 'Mann'}, ${L.fmtN(k.kg)} kg`; };
 /** Runde beginnen oder Personen anpassen: Anzahl antippen, fertig. Alles Weitere ist freiwillig. */
 function rundeSheet(v) {
-  const R = v.arg ? runde() : null, letzte = !R && runden().at(-1);
+  const R = v.arg ? runden().find(r => r.id === v.arg) : null, letzte = !R && runden().at(-1);
   if (!v.sitze) { v.sitze = R ? R.who.map(n => istGast(n) ? platz('', n) : platz(n, n)) : Array.from({ length: Math.min(12, letzte?.who.length || 2) }, () => platz()); v.fahrer = R?.fahrer ? v.sitze[R.who.indexOf(R.fahrer)]?.k || '' : ''; }
   const n = v.sitze.length, namen = sitzNamen(v), frei = A.people.filter(x => !namen.some(y => norm(y) === norm(x))).slice(0, 8), wieder = letzte && letzte.who.some(x => !istGast(x)) && !v.sitze.some(sitzName);
   return { title: R ? 'Personen der Runde' : 'Runde beginnen', html: `<h2 style="margin-top:8px">Wie viele seid ihr?</h2><div class="zahlen" role="group" aria-label="Anzahl Personen">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button data-act="szahl" data-id="${i}" aria-pressed="${n === i}">${i}</button>`).join('')}<button data-act="szahl" data-id="${Math.min(20, Math.max(9, n + 1))}" aria-pressed="${n > 8}" aria-label="Eine Person mehr">${n > 8 ? n : '+'}</button></div>
@@ -653,22 +667,52 @@ function sitzLive(el) {
   const v = view(), s = v.sitze[el.dataset.sitz], z = el.closest('.sitz'), p = (s.name = el.value, sitzP(s)); $('small', z).textContent = sitzInfo(s); z.querySelectorAll('.fm button').forEach(b => b.setAttribute('aria-pressed', p.sex === b.dataset.id.split(':')[1]));
   const namen = sitzNamen(v); document.querySelectorAll('[data-sitz]').forEach((e, i) => { if (!sitzName(v.sitze[i])) e.placeholder = namen[i]; }); $('#rfahrer').innerHTML = fahrerOpts(v);
 }
+const DEHNT = '<p class="mut" style="margin:6px 0 0">Liegt der Zeitpunkt ausserhalb, wird die Runde entsprechend verlängert.</p>';
 /** Speise eintragen oder ändern. v.id: bestehender Eintrag */
 function essenSheet(v) {
-  const known = [...new Set([...abend().who, ...v.sel])], alle = known.length > 1 && known.every(n => v.sel.includes(n));
+  const a = hier(), known = [...new Set([...a.who, ...v.sel])], alle = known.length > 1 && known.every(n => v.sel.includes(n));
   return { title: v.id ? 'Speise ändern' : 'Speise eintragen', html: `<h2 style="margin-top:8px">Wer hat gegessen?</h2><div class="chips fuer">${known.length > 1 ? chip('ewer', '', 'Alle', alle) : ''}${known.map(n => chip('ewer', n, n, v.sel.includes(n) && !alle)).join('')}</div>
-    <h2>Wann?</h2><div class="chips">${v.id ? '' : [[0, 'Jetzt'], [1, 'Vor 1 Stunde'], [2, 'Vor 2 Stunden'], [3, 'Vor 3 Stunden']].map(([h, l]) => chip('ewann', h, l, v.vor === h)).join('')}</div><label class="lab" style="margin-top:10px">Zeitpunkt<input type="datetime-local" id="esat" max="${localIso(Date.now() + 864e5)}" ${jetzt(v.at)}></label>
+    <h2>Wann?</h2><div class="chips">${v.id || a.alt ? '' : [[0, 'Jetzt'], [1, 'Vor 1 Stunde'], [2, 'Vor 2 Stunden'], [3, 'Vor 3 Stunden']].map(([h, l]) => chip('ewann', h, l, v.vor === h)).join('')}</div><label class="lab" style="margin-top:10px">Zeitpunkt<input type="datetime-local" id="esat" max="${localIso(Date.now() + 864e5)}" ${jetzt(v.at)}></label>${a.alt ? DEHNT : ''}
     <h2>Was?</h2><div class="speisen" role="group" aria-label="Speise">${P.SPEISE.map(([id, l, x]) => `<button data-act="essen" data-id="${id}" aria-pressed="${v.art === id}"><b>${l}</b><small>${x}</small></button>`).join('')}</div>
     ${v.id ? '<button class="btn wide" data-act="essenok">Übernehmen</button><button class="btn bad" data-act="essenweg">Eintrag löschen</button>' : `<p class="mut">Ein Tipp auf die Speise trägt sie ein. Sie bremst den Alkohol noch zwei bis vier Stunden lang.</p>`}` };
 }
-/** Einen Drink auf Personen aufteilen, auch ungleich */
+/** Einen Eintrag anpassen: Zeit, Getränk, Menge, Anzahl und wer wie viel davon hatte */
 function zuteilSheet(v) {
-  const e = A.log.find(x => x.id === v.arg); if (!e) return null; const a = abend(), low = Math.min(...e.people.map(p => p.n)) || 1;
-  v.w ||= Object.fromEntries(e.people.map(p => [p.name, L.round1(p.n / low)])); const names = [...new Set([...e.people.map(p => p.name), ...a.who, ...A.people])].slice(0, 16), sum = Object.values(v.w).reduce((s, x) => s + x, 0);
-  return { title: 'Wer hat getrunken?', html: `<p class="big">${mal(e)}${esc(e.name)}</p><p class="mut">${uhr(e.at)}${e.g ? `, ${Math.round(e.g)} g Alkohol` : ''}</p>
-    ${names.length ? `<div class="list" style="margin-top:14px">${names.map(n => { const w = v.w[n] || 0; return `<div class="item"><div><b>${esc(n)}</b><small>${w ? `${L.fmtN(Math.round(e.n * w / sum * 100) / 100)} ${e.n * w / sum === 1 ? 'Drink' : 'Drinks'}, ${Math.round((e.g || 0) * w / sum)} g Alkohol` : 'Nichts davon'}</small></div><span class="step"><button data-act="zmin" data-id="${esc(n)}" aria-label="Weniger für ${esc(n)}">−</button><b>${L.fmtN(w)}</b><button data-act="zplus" data-id="${esc(n)}" aria-label="Mehr für ${esc(n)}">+</button></span></div>`; }).join('')}</div>` : ''}
+  const e = A.log.find(x => x.id === v.arg); if (!e) return null; const a = abend(altId() || rundeZu(e.at)?.id), low = Math.min(...e.people.map(p => p.n)) || 1, x = geaendert(v, e), G = v.f && P.GETRAENK.find(g => g[0] === v.f.art);
+  v.w ||= Object.fromEntries(e.people.map(p => [p.name, L.round1(p.n / low)])); const names = [...new Set([...e.people.map(p => p.name), ...Object.keys(v.w), ...a.who, ...A.people])].slice(0, 16), sum = Object.values(v.w).reduce((s, x) => s + x, 0);
+  return { title: 'Drink anpassen', html: `<div class="wkopf"><div><p class="big">${esc(x.name)}</p><p class="mut">${plural(x.n, 'Drink', 'Drinks')}${x.g ? `, ${Math.round(x.g)} g Alkohol` : ''}</p></div><span class="step"><button data-act="zn" data-id="-1" aria-label="Weniger Drinks">−</button><b>${L.fmtN(x.n)}</b><button data-act="zn" data-id="1" aria-label="Mehr Drinks">+</button></span></div>
+    <label class="lab" style="margin-top:14px">Zeitpunkt<input type="datetime-local" id="gat" max="${localIso(Date.now() + 864e5)}" value="${esc(v.at)}"></label>${a.alt ? DEHNT : ''}
+    ${G ? `<h3 class="day">Getränk und Menge</h3><div class="chips">${P.GETRAENK.map(([k, l]) => chip('zart', k, l, v.f.art === k)).join('')}</div><div class="chips" style="margin:8px 0 10px">${G[4].map(([m, l]) => chip('gml', m, l, v.f.menge === '' && v.f.ml === m)).join('')}</div>
+      <div class="two"><label class="lab">Eigene Menge in cl<input id="gmenge" inputmode="decimal" value="${esc(v.f.menge)}" placeholder="z. B. 25"></label><label class="lab">% Vol.<input id="gabv" inputmode="decimal" value="${esc(v.f.abv)}"></label></div><p class="mut" id="gg" style="margin:8px 0">${gText(x.ml, P.gramm(x.ml, x.abv || 0))}</p>` : ''}
+    ${names.length ? `<h3 class="day">Wer hat getrunken?</h3><div class="list">${names.map(n => { const w = v.w[n] || 0; return `<div class="item"><div><b>${esc(n)}</b><small>${w ? `${L.fmtN(Math.round(x.n * w / sum * 100) / 100)} ${x.n * w / sum === 1 ? 'Drink' : 'Drinks'}, ${Math.round((x.g || 0) * w / sum)} g Alkohol` : 'Nichts davon'}</small></div><span class="step"><button data-act="zmin" data-id="${esc(n)}" aria-label="Weniger für ${esc(n)}">−</button><b>${L.fmtN(w)}</b><button data-act="zplus" data-id="${esc(n)}" aria-label="Mehr für ${esc(n)}">+</button></span></div>`; }).join('')}</div>` : ''}
     <div class="add" style="margin-top:10px"><input id="rname" maxlength="40" value="${esc(v.q || '')}" placeholder="Weitere Person" aria-label="Weitere Person" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn" data-act="radd" aria-label="Hinzufügen">${icon(PLUS)}</button></div>
-    <p class="mut" style="margin:10px 0">Die Zahlen sind Anteile: 2 heisst doppelt so viel wie 1.</p><button class="btn wide" data-act="zok">Übernehmen</button>${names.length > 1 ? '<button class="btn ghost wide" style="margin-top:8px" data-act="zgleich">Gleichmässig auf alle</button>' : ''}` };
+    <p class="mut" style="margin:10px 0">Die Zahlen sind Anteile: 2 heisst doppelt so viel wie 1.</p>${names.length > 1 ? '<button class="btn ghost wide" data-act="zgleich">Gleichmässig auf alle</button>' : ''}
+    <button class="btn bad" style="margin-top:8px" data-act="dellog" data-id="${esc(e.id)}">Eintrag löschen</button><div class="sticky"><button class="btn wide" data-act="zok">Übernehmen</button></div>` };
+}
+/** Der Eintrag so, wie er nach den Änderungen im Blatt aussieht, noch ohne Personen */
+function geaendert(v, e) {
+  v.n ||= e.n; v.at ||= localIso(e.at); if (e.art && e.ml > 0) v.f ||= { art: e.art, ml: e.ml, abv: e.abv, menge: P.GETRAENK.find(g => g[0] === e.art)?.[4].some(m => m[0] === e.ml) ? '' : String(L.round1(e.ml / 10)) };
+  const at = v.at === localIso(e.at) ? e.at : new Date(v.at).getTime(), x = Z.mitAnzahl({ ...e, at }, v.n, L.round1); if (!v.f) return x;
+  const ml = fMl(v.f), abv = L.num(v.f.abv); return { ...x, art: v.f.art, name: P.GETRAENK.find(g => g[0] === v.f.art)?.[1] || e.name, ml: L.round1(ml), abv, g: v.f.art === e.art && ml === e.ml && abv === e.abv ? x.g : L.round1(P.gramm(ml, abv || 0) * v.n) };
+}
+/** Speichert einen geänderten Eintrag und gleicht die Flaschen im Regal ab. false, wenn zu wenig drin ist. */
+function aendern(alt, neu) {
+  const d = Z.unterschied(alt, neu), jobs = [S.put('log', neu)]; for (const [id, ml] of d) { const b = S.get('bottles', id); if (b && ml > b.ml + .05) { toast('So viel ist nicht mehr drin.'); return false; } }
+  for (const [id, ml] of d) { const b = S.get('bottles', id); if (b) jobs.push(S.put('bottles', { ...b, ...(ml < 0 ? { gone: false } : {}), ml: Math.min(b.size, Math.max(0, L.round1(b.ml - ml))) })); } save(Promise.all(jobs)); return true;
+}
+/** Beginn und Ende einer Runde anpassen */
+function zeitSheet(v) {
+  const R = runden().find(r => r.id === v.arg); if (!R) return null; v.von ||= localIso(R.at); if (R.end) v.end ||= localIso(R.end); const max = `max="${localIso(Date.now())}"`;
+  return { title: 'Dauer der Runde', html: `<label class="lab" style="margin-top:10px">Beginn<input type="datetime-local" id="rvon" ${max} value="${esc(v.von)}"></label>${R.end ? `<label class="lab" style="margin-top:14px">Ende<input type="datetime-local" id="rbis" ${max} value="${esc(v.end)}"></label>` : '<p class="mut" style="margin-top:10px">Das Ende kannst du anpassen, sobald die Runde beendet ist.</p>'}
+    <button class="btn wide" style="margin-top:18px" data-act="rzeitok">Übernehmen</button>` };
+}
+/** Cocktail oder Flasche für einen Nachtrag wählen */
+function nachSheet(v) {
+  return { title: 'Was wurde getrunken?', html: `<input type="search" id="nq" placeholder="Cocktail oder Flasche suchen" aria-label="Cocktail oder Flasche suchen" value="${esc(v.q || '')}"><div id="nl">${nachListe(v)}</div>` };
+}
+function nachListe(v) {
+  const q = (v.q || '').trim(), az = (a, b) => a.name.localeCompare(b.name, 'de'), teil = (t, l) => l.length ? `<h2>${t}</h2><div class="list">${l.join('')}</div>` : '', r = A.recipes.filter(r => !q || hit(q, r.name)).sort((a, b) => A.favs.has(b.id) - A.favs.has(a.id) || az(a, b)), b = A.live.filter(b => b.ml >= 20 && b.abv > 0 && (!q || hit(q, b.name))).sort(az);
+  return teil('Cocktails', r.map(r => `<button class="item" data-act="nach" data-id="drink|${esc(r.id)}"><span class="minis">${pic('drink', r.id)}</span><div><b>${esc(r.name)}</b></div>${icon(NEXT)}</button>`)) + teil('Aus dem Regal', b.map(b => `<button class="item" data-act="nach" data-id="schluck|${esc(b.id)}"><span class="minis">${img(b)}</span><div><b>${esc(b.name)}</b><small>noch ${L.fmtCl(b.ml)}</small></div>${icon(NEXT)}</button>`)) || '<p class="none">Nichts gefunden.</p>';
 }
 const fMl = f => f.menge !== '' ? (L.num(f.menge) || 0) * 10 : f.ml, gText = (ml, g) => ml > 0 ? `${L.fmtCl(ml)} enthalten etwa ${L.fmtN(L.round1(g))} g Alkohol.` : 'Wähle eine Menge.';
 
@@ -677,7 +721,7 @@ const fMl = f => f.menge !== '' ? (L.num(f.menge) || 0) * 10 : f.ml, gText = (ml
 const abvVon = id => (D.TEMPLATES.find(t => t.ing === id) || D.TEMPLATES.find(t => L.satisfies(A.index, t.ing, id)))?.abv || 0;
 const planVon = (r, n, picks) => { const p = L.plan(r, A.bottles, A.have, A.index, n, picks || {}), rest = r.slots.map((s, i) => ({ ml: s.opt || p.uses.some(u => u.slot === i) ? 0 : L.slotMl(s) * n, abv: abvVon(s.ing) })), mehr = L.grams(rest); return { ...p, mehr, g: L.grams(p.uses.map(u => ({ ml: u.ml, abv: bottle(u.id).abv }))) + mehr }; };
 /** Wer für einen Drink vorgeschlagen wird: alle in der Runde, bei Alkohol ohne die Person, die fährt */
-const vorschlag = g => { const R = runde(); return R ? R.who.filter(n => !(g > 0 && n === R.fahrer && R.who.length > 1)) : []; };
+const vorschlag = (g, R = runde()) => { return R ? R.who.filter(n => !(g > 0 && n === R.fahrer && R.who.length > 1)) : []; };
 /** Schritt für Schritt: Mengen für alle Drinks, dann die Zubereitung zum Abhaken */
 function mixSheet(v) {
   const r = recipe(v.arg); if (!r) return null; const n = v.n, p = planVon(r, n, v.picks), ok = v.ok ||= {}, steps = stepsOf(r), li = (k, h) => `<li><button data-act="tick" data-id="${k}" aria-pressed="${!!ok[k]}">${h}</button></li>`;
@@ -695,25 +739,27 @@ function posten(v) {
 }
 /** Wer trinkt? Ein Blatt für Cocktails, Bier, Wein und Einschenken */
 function werSheet(v) {
-  const { d } = v, R = runde(); if (d.typ === 'glas') v.f ||= { ml: glas(d.id)[0], abv: glas(d.id)[1], menge: '', geteilt: false };
-  if (!v.sel) { const l = vorschlag(posten(v)?.g); v.sel = R && (d.typ === 'drink' ? v.n >= l.length : R.who.length === 1) ? l : []; }
-  const x = posten(v); if (!x) return null; const a = abend(), leute = [...new Set([...(R ? a.who : A.people.slice(0, 12)), ...v.sel])], alle = leute.length > 1 && leute.every(n => v.sel.includes(n)), G = d.typ === 'glas' && P.GETRAENK.find(g => g[0] === d.id), k = v.sel.length, je = x.n / (k || 1), now = Date.now();
-  const tile = n => { const c = R && bilanz(n, a).c, j = c?.jetzt(now)[1] || 0, auf = c && c.gipfel[0] > now && c.gipfel[1] - j >= .05; return `<button data-act="wwer" data-id="${esc(n)}" aria-pressed="${v.sel.includes(n)}"><b><span>${esc(n)}</span>${R?.fahrer === n ? lenkrad : ''}</b><small>${R ? auf ? `steigt auf ${pm(c.gipfel[1])}` : j >= .05 ? `etwa ${pm(j)}` : 'Kein Alkohol im Blut' : ''}</small></button>`; };
-  return { title: 'Wer trinkt?', html: `<div class="wkopf"><div><p class="big">${esc(x.name)}</p><p class="mut">${G ? `${v.f.menge === '' ? mengeText(d.id, v.f.ml) : L.fmtCl(x.ml)}${v.f.geteilt ? ', zusammen geteilt' : ''}` : d.typ === 'schluck' ? `Je ${L.fmtCl(d.ml)}` : plural(x.n, 'Drink', 'Drinks')}</p></div>${d.typ === 'drink' ? `<span class="step"><button data-act="less" aria-label="Weniger Drinks">−</button><b>${v.n}</b><button data-act="more" aria-label="Mehr Drinks">+</button></span>` : ''}</div>
+  const { d } = v, a = hier(), { R } = a; if (d.typ === 'glas') v.f ||= { ml: glas(d.id)[0], abv: glas(d.id)[1], menge: '', geteilt: false };
+  if (!v.sel) { const l = vorschlag(posten(v)?.g, R); if (a.alt) v.at ||= nachZeit(R); v.sel = R && (d.typ === 'drink' ? v.n >= l.length : R.who.length === 1) ? l : []; }
+  const x = posten(v); if (!x) return null; const leute = [...new Set([...(R ? a.who : A.people.slice(0, 12)), ...v.sel])], alle = leute.length > 1 && leute.every(n => v.sel.includes(n)), G = d.typ === 'glas' && P.GETRAENK.find(g => g[0] === d.id), k = v.sel.length, je = x.n / (k || 1), now = Date.now();
+  const tile = n => { const c = R && !a.alt ? bilanz(n, a).c : null, j = c?.jetzt(now)[1] || 0, auf = c && c.gipfel[0] > now && c.gipfel[1] - j >= .05; return `<button data-act="wwer" data-id="${esc(n)}" aria-pressed="${v.sel.includes(n)}"><b><span>${esc(n)}</span>${R?.fahrer === n ? lenkrad : ''}</b><small>${R && !a.alt ? auf ? `steigt auf ${pm(c.gipfel[1])}` : j >= .05 ? `etwa ${pm(j)}` : 'Kein Alkohol im Blut' : ''}</small></button>`; };
+  const zeitfeld = `<label class="lab" style="margin:${a.alt ? '14px 0 0' : '0 0 10px'}">Zeitpunkt<input type="datetime-local" id="gat" max="${localIso(now + 864e5)}" ${jetzt(v.at)}></label>`;
+  return { title: a.alt ? 'Wer hat getrunken?' : 'Wer trinkt?', html: `<div class="wkopf"><div><p class="big">${esc(x.name)}</p><p class="mut">${G ? `${v.f.menge === '' ? mengeText(d.id, v.f.ml) : L.fmtCl(x.ml)}${v.f.geteilt ? ', zusammen geteilt' : ''}` : d.typ === 'schluck' ? `Je ${L.fmtCl(d.ml)}` : plural(x.n, 'Drink', 'Drinks')}</p></div>${d.typ === 'drink' ? `<span class="step"><button data-act="less" aria-label="Weniger Drinks">−</button><b>${v.n}</b><button data-act="more" aria-label="Mehr Drinks">+</button></span>` : ''}</div>
     ${leute.length ? `<div class="hd over" style="margin-top:14px"><h3 class="hd">Antippen, wer mittrinkt</h3>${leute.length > 1 ? chip('walle', '', alle ? 'Niemand' : 'Alle') : ''}</div><div class="tafel">${leute.map(tile).join('')}</div>` : ''}
     <p class="mut" style="margin:10px 0 0">${k ? `Je ${L.fmtN(Math.round(je * 100) / 100)} ${je === 1 ? 'Drink' : 'Drinks'}${x.g ? `, ${Math.round(x.g / k)} g Alkohol` : ', alkoholfrei'}` : R ? 'Noch niemand gewählt' : leute.length ? 'Freiwillig. Ohne Auswahl steht der Drink nur im Trinkbuch.' : 'Ohne Personen steht der Drink nur im Trinkbuch.'}</p>
     ${x.fehlt?.length ? `<p class="warn">Nicht genug im Vorrat: ${esc(x.fehlt.join(', '))}. Dort wird nichts abgezogen, der Alkohol ist geschätzt.</p>` : ''}
-    <details class="doc" data-fach="mehr" ${v.auf === 'mehr' ? 'open' : ''}><summary>${G ? 'Mehr: Menge, Stärke, Zeit, Person' : 'Mehr: Zeit und Person'}</summary>${G ? `<div class="chips" style="margin:2px 0 10px">${G[4].map(([m, l]) => chip('gml', m, l, v.f.menge === '' && v.f.ml === m)).join('')}</div>
+    ${d.typ === 'schluck' && a.alt ? `<div class="chips" style="margin:10px 0 0">${[20, 40, 60].map(m => chip('sml', m, L.fmtCl(m), d.ml === m)).join('')}</div>` : ''}${a.alt ? zeitfeld + DEHNT : ''}
+    <details class="doc" data-fach="mehr" ${v.auf === 'mehr' ? 'open' : ''}><summary>${a.alt ? G ? 'Mehr: Menge, Stärke, Person' : 'Mehr: Person' : G ? 'Mehr: Menge, Stärke, Zeit, Person' : 'Mehr: Zeit und Person'}</summary>${G ? `<div class="chips" style="margin:2px 0 10px">${G[4].map(([m, l]) => chip('gml', m, l, v.f.menge === '' && v.f.ml === m)).join('')}</div>
       <div class="seg" role="group" aria-label="Aufteilung" style="grid-template-columns:1fr 1fr">${[['', 'Je Person'], ['1', 'Zusammen geteilt']].map(([t, l]) => `<button data-act="gteil" data-id="${t}" aria-pressed="${!!t === v.f.geteilt}">${l}</button>`).join('')}</div>
       <div class="two"><label class="lab">Eigene Menge in cl<input id="gmenge" inputmode="decimal" value="${esc(v.f.menge)}" placeholder="z. B. 25"></label><label class="lab">% Vol.<input id="gabv" inputmode="decimal" value="${esc(v.f.abv)}"></label></div><p class="mut" id="gg" style="margin:8px 0">${gText(x.ml, P.gramm(x.ml, x.abv || 0))}</p>` : ''}
-      <label class="lab" style="margin:0 0 10px">Zeitpunkt<input type="datetime-local" id="gat" max="${localIso(now + 864e5)}" ${jetzt(v.at)}></label>
+      ${a.alt ? '' : zeitfeld}
       <div class="add"><input id="rname" maxlength="40" value="${esc(v.q || '')}" placeholder="Weitere Person" aria-label="Weitere Person" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn" data-act="radd" aria-label="Hinzufügen">${icon(PLUS)}</button></div></details>
     ${R ? '' : `<button class="btn ghost wide" data-act="rneu">${icon(GRUPPE)}Zuerst eine Runde beginnen</button>`}
     <div class="sticky"><button class="btn wide" data-act="wok" ${R && !k && d.typ !== 'drink' ? 'disabled' : ''}>${k ? 'Eintragen' : R && d.typ !== 'drink' ? 'Wähle, wer trinkt' : 'Ohne Personen eintragen'}</button></div>` };
 }
 /** Trägt ein, nachdem allfällige Warnungen bestätigt sind. Liefert den Eintrag oder null. */
 async function eintragen(x, who, at) {
-  const t = at || Date.now(), a = abend(), R = runde(), l = !(x.g > 0) ? [] : who.map(name => { const { drinks, essen } = konsum(name, a), w = P.grenze(person(name), drinks, { at: t, g: x.g / who.length }, essen); return w && { name, fahrer: R?.fahrer === name, ...w }; }).filter(Boolean);
+  const t = at || Date.now(), a = hier(), { R } = a; if (a.alt) { if (!dehnen(R, t)) return null; ui.nach = { id: R.id, at: t }; } const l = a.alt || !(x.g > 0) ? [] : who.map(name => { const { drinks, essen } = konsum(name, a), w = P.grenze(person(name), drinks, { at: t, g: x.g / who.length }, essen); return w && { name, fahrer: R?.fahrer === name, ...w }; }).filter(Boolean);
   if (l.length && !await warnung(l)) return null; const people = who.map(name => ({ name, n: Math.round(x.n / who.length * 1000) / 1000 }));
   if (R) { const neu = who.filter(n => !R.who.includes(n)); if (neu.length) rundenSet(z => z.map(r => r.id === R.id ? { ...r, who: [...r.who, ...neu] } : r)); }
   if (x.uses) return pour({ ...x, people: who, at: t });
@@ -738,12 +784,13 @@ function bilanzSheet(v) {
       ${g ? `<dl class="pz"><div><dt>Alkohol</dt><dd>${Math.round(g)} g, rund ${L.fmtN(Math.round(g / 11 * 2) / 2)} Standarddrinks</dd></div><div><dt>Höchster Wert</dt><dd>${pm(c.gipfel[1])} um ${uhr(c.gipfel[0])}</dd></div>${c.punkte.some(x => x[0] >= t && x[3] > .5) ? `<div><dt>Unter 0.5 ‰</dt><dd>frühestens ab ${uhr(c.unter(.5))}</dd></div>` : ''}<div><dt>Wieder bei 0 ‰</dt><dd>frühestens ab ${uhr(c.frei)}</dd></div></dl>` : ''}
       ${frisch ? `<div class="rat"><b>${titel}</b><ul>${tipps.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}</div>`; };
   const letzte = runden().at(-1)?.id === R.id && !runde() && Date.now() - R.at < RUNDE_MAX;
-  return { title: 'Schlussbilanz', html: `<p class="big">${new Date(R.at).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p><p class="mut">${fmtTime(R.at)} bis ${fmtTime(ende)}, ${plural(a.who.length, 'Person', 'Personen')}</p>
+  return { title: 'Schlussbilanz', html: `<p class="big">${new Date(R.at).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p><p class="mut">${fmtTime(R.at)} bis ${fmtTime(ende)}, ${plural(a.who.length, 'Person', 'Personen')}</p>${R.end ? `<div class="row" style="margin:10px 0 14px"><button class="btn ghost" data-act="rzeit" data-id="${esc(R.id)}">Dauer ändern</button><button class="btn ghost" data-act="redit" data-id="${esc(R.id)}">Personen</button></div>` : ''}
     <div class="jres">${zahl(L.fmtN(Math.round(n * 10) / 10), n === 1 ? 'Drink' : 'Drinks')}${zahl(`${Math.round(g)} g`, 'reiner Alkohol')}</div>${arten.length ? `<p class="mut">${arten.map(([l, x]) => `<span>${l}: ${L.fmtN(Math.round(x * 10) / 10)}</span>`).join(' · ')}</p>` : ''}
     ${g && frisch ? `<div class="wfahr">${icon(LENK)}<h2>Jetzt nicht mehr fahren</h2><p>Wer getrunken hat, nimmt nicht mehr am Strassenverkehr teil: kein Auto, kein Velo, kein E-Trottinett. Nehmt den ÖV oder ein Taxi, oder übernachtet hier. Auch am Morgen kann noch Alkohol im Blut sein.</p></div>` : ''}
     <h2>Pro Person</h2>${rows.map(karte).join('')}
+    ${a.log.length || a.essen.length ? `<h2>Ablauf</h2><p class="mut">Antippen, um einen Eintrag anzupassen.</p><div class="list">${ablaufListe(a)}</div>` : ''}${R.end ? `<h2>Nachtragen</h2>${kacheln('nachcocktail', 'Oder Flasche', 'Eintragen')}` : ''}
     ${g && frisch ? '<h2>Gut zu wissen</h2><p>Wasser, Bouillon und Essen tun dem Körper gut, senken den Promillewert aber nicht. Das kann nur die Zeit, auch Kaffee und Schlaf helfen da nicht.</p><p class="warn"><b>Notfall 144.</b> Ist jemand kaum zu wecken, verwirrt, unterkühlt oder atmet unregelmässig: anrufen, in Seitenlage bringen und dabeibleiben.</p>' : ''}
-    ${WARN}${a.log.length || a.essen.length ? `<details class="doc"><summary>Ablauf</summary><div class="list">${ablaufListe(a)}</div></details>` : ''}
+    ${WARN}
     <div class="row" style="margin-top:16px">${letzte ? '<button class="btn ghost" data-act="rweiter">Runde fortsetzen</button>' : ''}<button class="btn bad" data-act="delrunde">Runde löschen</button></div>` };
 }
 const zuteilen = (id, people) => { const e = S.get('log', id); if (e) save(S.put('log', { ...e, people })); }, gleich = (e, who) => who.map(name => ({ name, n: Math.round(e.n / who.length * 1000) / 1000 }));
@@ -907,19 +954,20 @@ const ACT = {
   async nomixfoto() { const e = S.get('log', view().arg); if (await ask('Foto entfernen?', 'Entfernen')) { save(S.dropPhoto(e.photo)); logSet({ photo: '' }); } },
   buyall(ids) { const l = ids.split(','); for (const id of l) pantrySet(id, { buy: true }); toast(`${plural(l.length, 'Zutat', 'Zutaten')} auf der Einkaufsliste`); },
   pneu() { open('pperson', ''); }, pform(n) { open('pperson', n); }, leute() { open('leute'); }, pedit() { open('pperson', view().arg, { r: view().r }); }, async delperson() { const n = draft.was; if (await ask(`Angaben zu ${n} löschen? Einträge im Trinkbuch bleiben.`)) { setMeta('promille', { people: personen().filter(x => x.name !== n) }); back(); } },
-  pdet(n) { open('pdet', n, { r: view().kind === 'bilanz' ? view().arg : '' }); }, zuteil(id) { open('zuteil', id); }, altrunde(id) { open('bilanz', id); }, rneu() { open('rstart', ''); }, redit() { open('rstart', 'edit'); }, zurrunde() { open('promille'); },
+  pdet(n) { open('pdet', n, { r: view().kind === 'bilanz' ? view().arg : '' }); }, zuteil(id) { open('zuteil', id); }, altrunde(id) { open('bilanz', id); }, rneu() { open('rstart', ''); }, redit(id) { open('rstart', id); }, zurrunde() { open('promille'); },
   rende() { const R = runde(); if (!R) return; rundenSet(l => l.map(r => r.id === R.id ? { ...r, end: Date.now() } : r)); derive(); replace('bilanz', R.id); },
   rweiter() { const id = view().arg; if (runde()) return; rundenSet(l => l.map(r => { if (r.id !== id) return r; const { end, ...x } = r; return x; })); derive(); replace('promille'); },
   async delrunde() { const id = view().arg; if (await ask('Runde löschen? Die Drinks bleiben im Trinkbuch.')) { back(); rundenSet(l => l.filter(r => r.id !== id)); } },
   gschnell(art) { open('wer', '', { d: { typ: 'glas', id: art } }); }, async nochmal(id) { const e = S.get('log', id); if (!e) return; const who = e.people.map(p => p.name), f = e.n === 1 && who.length > 1 ? 1 : who.length; await eintragen({ name: e.name, n: f, g: P.gramm(e.ml, e.abv) * f, art: e.art, ml: e.ml, abv: e.abv }, who); },
-  gessen() { const v = view(), a = abend(); if (!a.who.length) { ACT.rneu(); return; } open('essen', '', { sel: v?.kind === 'pdet' ? [v.arg] : a.R ? [...a.R.who] : a.who.slice(0, 1), vor: 0, at: '' }); },
+  gessen() { const v = view(), a = hier(); if (!a.who.length) { ACT.rneu(); return; } open('essen', '', { sel: v?.kind === 'pdet' ? [v.arg] : a.R ? [...a.R.who] : a.who.slice(0, 1), vor: a.alt ? null : 0, at: a.alt ? nachZeit(a.R) : '' }); },
   essenedit(id) { const s = speisen().find(x => x.id === id); if (s) open('essen', '', { id, sel: [...s.who], art: s.art, at: localIso(s.at) }); },
-  ewer(n) { const v = view(), l = abend().who, alle = l.every(x => v.sel.includes(x)); if (!n) v.sel = [...l]; else if (alle && l.length > 1) v.sel = [n]; else toggle(v.sel, n); refresh(); },
+  ewer(n) { const v = view(), l = hier().who, alle = l.every(x => v.sel.includes(x)); if (!n) v.sel = [...l]; else if (alle && l.length > 1) v.sel = [n]; else toggle(v.sel, n); refresh(); },
   ewann(h) { const v = view(); v.vor = +h; v.at = +h ? localIso(Date.now() - h * 36e5) : ''; refresh(); },
   essenok() { ACT.essen(view().art); }, essenweg() { const id = view().id; back(); ACT.delessen(id); },
   essen(art) {
-    const v = view(), at = v.at ? new Date(v.at).getTime() : Date.now(), alt = v.id && speisen().find(x => x.id === v.id), s = { id: v.id || S.uid(), at, art, who: [...v.sel], r: alt ? alt.r || '' : runde()?.id || '' };
+    const v = view(), at = v.at ? new Date(v.at).getTime() : Date.now(), alt = v.id && speisen().find(x => x.id === v.id), s = { id: v.id || S.uid(), at, art, who: [...v.sel], r: alt ? alt.r || '' : hier().R?.id || '' };
     if (!s.who.length) { toast('Wähle mindestens eine Person.'); return; } if (!(at <= Date.now() + 6e4)) { toast('Der Zeitpunkt liegt in der Zukunft.'); return; }
+    const a = hier(); if (a.alt) { if (!dehnen(a.R, at, 4 * 36e5)) return; if (!v.id) ui.nach = { id: a.R.id, at }; }
     if (v.id) { essenSet(l => l.map(x => x.id === s.id ? s : x)); back(); return; }
     essenSet(l => [...l, s]); back(); toast(`${speise(art)[1]} eingetragen`, 'Rückgängig', () => essenSet(l => l.filter(x => x.id !== s.id))); }, delessen(id) { essenSet(l => l.filter(x => x.id !== id)); },
   zucocktails() { if (A.recipes.some(r => A.cap.get(r.id).n > 0)) ui.cf = 'jetzt'; close(); ACT.tab('cocktails'); },
@@ -933,27 +981,41 @@ const ACT = {
   ssex(x) { const [i, sex] = x.split(':'), s = view().sitze[i], p = sitzP(s); s.p = { ...p, sex: p.sex === sex ? '' : sex }; refresh(); }, smehr(i) { open('pperson', '', { sitz: +i }); },
   sweg() { const i = view().sitz; stack.pop(); draft = null; const v = view(); v.sitze.splice(i, 1); if (!v.sitze.length) v.sitze.push(platz()); show(); }, sessen(id) { const v = view(); v.food = v.food === id ? '' : id; refresh(); },
   rlos() {
-    const v = view(), R = v.arg && runde(), who = sitzNamen(v), now = Date.now(); if (new Set(who.map(norm)).size < who.length) { toast('Ein Name kommt doppelt vor.'); return; }
-    if (R) v.sitze.forEach((s, i) => { if (istGast(s.was) && who[i] !== s.was) { if (!s.p && R.gast?.[s.was] && !personen().some(p => p.name === who[i])) s.p = R.gast[s.was]; umbenennen(s.was, who[i]); } });
-    const gast = { ...(R ? runde()?.gast : {}) }, neu = []; v.sitze.forEach((s, i) => { const { name, ...p } = s.p || {}; if (istGast(who[i])) gast[who[i]] = s.p ? p : gast[who[i]] || {}; else if (s.p) neu.push({ ...p, name: who[i] }); });
+    const v = view(), R = v.arg && runden().find(r => r.id === v.arg), who = sitzNamen(v), now = Date.now(); if (new Set(who.map(norm)).size < who.length) { toast('Ein Name kommt doppelt vor.'); return; }
+    if (R) v.sitze.forEach((s, i) => { if (istGast(s.was) && who[i] !== s.was) { if (!s.p && R.gast?.[s.was] && !personen().some(p => p.name === who[i])) s.p = R.gast[s.was]; umbenennen(s.was, who[i], R); } });
+    const gast = { ...(R ? runden().find(r => r.id === R.id)?.gast : {}) }, neu = []; v.sitze.forEach((s, i) => { const { name, ...p } = s.p || {}; if (istGast(who[i])) gast[who[i]] = s.p ? p : gast[who[i]] || {}; else if (s.p) neu.push({ ...p, name: who[i] }); });
     if (neu.length) setMeta('promille', { people: [...personen().filter(x => !neu.some(n => n.name === x.name)), ...neu] });
     const i = v.sitze.findIndex(s => s.k === v.fahrer), fahrer = i < 0 ? '' : who[i], id = R ? R.id : S.uid();
     if (R) rundenSet(l => l.map(r => r.id === id ? { ...r, who, gast, fahrer } : r));
     else { const von = Math.min(now, ...abend().offen.map(e => e.at)); rundenSet(l => [...l.map(r => r.end ? r : { ...r, end: Math.min(now, r.at + RUNDE_MAX) }), { id, at: now, von, who, gast, fahrer }]); if (v.food) essenSet(l => [...l, { id: S.uid(), at: v.food === 'leer' ? now : now - 36e5, art: v.food, who, r: id }]); }
-    derive(); stack.pop(); const w = view(); if (w?.kind === 'wer') { w.sel = null; show(); } else if (w?.kind === 'promille') show(); else open('promille');
+    derive(); stack.pop(); const w = view(); if (w?.kind === 'wer') { w.sel = null; show(); } else if (['promille', 'bilanz'].includes(w?.kind)) show(); else open('promille');
   },
   // Mixen und eintragen
   tick(k) { const v = view(); v.ok[k] = !v.ok[k]; refresh(); }, schon() { const v = view(); open('wer', '', { d: { typ: 'drink', id: v.arg, picks: v.picks }, n: v.n, folgt: v.auto }); }, gemixt() { const v = view(); open('wer', '', { d: { typ: 'drink', id: v.arg, picks: v.picks }, n: v.n }); },
-  wwer(n) { const v = view(); toggle(v.sel, n); if (v.folgt) v.n = Math.max(1, v.sel.length); refresh(); }, walle() { const v = view(), R = runde(), l = [...new Set([...(R ? abend().who : A.people.slice(0, 12)), ...v.sel])]; v.sel = l.every(n => v.sel.includes(n)) ? [] : l; if (v.folgt) v.n = Math.max(1, v.sel.length); refresh(); },
+  wwer(n) { const v = view(); toggle(v.sel, n); if (v.folgt) v.n = Math.max(1, v.sel.length); refresh(); }, walle() { const v = view(), { R, who } = hier(), l = [...new Set([...(R ? who : A.people.slice(0, 12)), ...v.sel])]; v.sel = l.every(n => v.sel.includes(n)) ? [] : l; if (v.folgt) v.n = Math.max(1, v.sel.length); refresh(); },
   async wok(_, b) {
     const v = view(); if (v.q) ACT.radd(); const x = posten(v), at = v.at ? new Date(v.at).getTime() : 0; if (at > Date.now() + 6e4) { toast('Der Zeitpunkt liegt in der Zukunft.'); return; } if (x.zuviel) { toast('So viel ist nicht mehr drin.'); return; }
     if (v.d.typ === 'glas') { if (!(x.ml > 0 && x.ml <= 5000)) { toast('Gib eine Menge bis 5 Liter ein.'); return; } if (!(x.abv >= 0 && x.abv <= 96)) { toast('Der Alkoholgehalt muss zwischen 0 und 96 % liegen.'); return; } }
     if (v.busy) return; v.busy = true; const e = await eintragen(x, [...v.sel], at); v.busy = false; if (!e || view() !== v) return;
-    if (v.d.typ !== 'drink') { back(); return; } if (runde()) { stack = []; open('promille'); return; }
+    if (altId()) { stack.length = stack.findLastIndex(s => s.kind === 'bilanz') + 1; show(); return; } if (v.d.typ !== 'drink') { back(); return; } if (runde()) { stack = []; open('promille'); return; }
     const i = stack.findIndex(s => s.kind === 'recipe'); stack.length = i + 1; if (i >= 0) stack[i].n = 0; open('eintrag', e.id, { neu: true });
   },
-  zplus(n) { const w = view().w; w[n] = Math.min(20, (w[n] || 0) + 1); refresh(); }, zmin(n) { const w = view().w; w[n] = Math.max(0, L.round1((w[n] || 0) - 1)); if (!w[n]) delete w[n]; refresh(); }, zgleich() { const v = view(), who = runde()?.who || [...new Set([...Object.keys(v.w), ...abend().who])]; v.w = Object.fromEntries(who.map(n => [n, 1])); refresh(); },
-  zok() { const v = view(); if (v.q) ACT.radd(); const e = S.get('log', v.arg), l = Object.entries(v.w), sum = l.reduce((s, x) => s + x[1], 0); if (e) zuteilen(v.arg, l.map(([name, w]) => ({ name, n: Math.round(e.n * w / sum * 1000) / 1000 }))); back(); },
+  rzeit(id) { open('rzeit', id); },
+  async rzeitok() {
+    const v = view(), R = runden().find(r => r.id === v.arg), von = v.von === localIso(R.at) ? R.at : new Date(v.von).getTime(), end = !R.end ? null : v.end === localIso(R.end) ? R.end : new Date(v.end).getTime(), f = Z.zeitFehler(R, von, end, runden(), Date.now()); if (f) { toast(f); return; }
+    const start = von === R.at ? Z.beginn(R) : von, weg = R.end ? abend(R.id).log.filter(e => e.at < start || e.at > end).length : 0;
+    if (weg && !await ask(weg === 1 ? '1 Eintrag liegt dann ausserhalb der Runde und zählt dort nicht mehr. Im Trinkbuch bleibt alles erhalten.' : `${weg} Einträge liegen dann ausserhalb der Runde und zählen dort nicht mehr. Im Trinkbuch bleibt alles erhalten.`, 'Trotzdem ändern')) return;
+    rundenSet(l => l.map(r => r.id === R.id ? { ...r, at: von, von: start, ...(R.end ? { end } : {}) } : r)); back(); toast('Dauer angepasst', 'Rückgängig', () => rundenSet(l => l.map(r => r.id === R.id ? R : r)));
+  },
+  nachcocktail() { open('nach', ''); }, nach(x) { const [typ, id] = teil2(x); open('wer', '', { d: typ === 'drink' ? { typ, id, picks: {} } : { typ, id, ml: 40 }, n: 1, folgt: typ === 'drink' }); }, sml(m) { view().d.ml = +m; refresh(); },
+  zn(d) { const v = view(); v.n = Math.min(99, Math.max(1, Math.round(v.n) + +d)); refresh(); }, zart(k) { const v = view(); if (v.f.art !== k) v.f = { art: k, ml: glas(k)[0], abv: glas(k)[1], menge: '' }; refresh(); },
+  zplus(n) { const w = view().w; w[n] = Math.min(20, (w[n] || 0) + 1); refresh(); }, zmin(n) { const w = view().w; w[n] = Math.max(0, L.round1((w[n] || 0) - 1)); if (!w[n]) delete w[n]; refresh(); }, zgleich() { const v = view(), a = abend(altId() || rundeZu(S.get('log', v.arg).at)?.id), who = a.R?.who || [...new Set([...Object.keys(v.w), ...a.who])]; v.w = Object.fromEntries(who.map(n => [n, 1])); refresh(); },
+  zok() {
+    const v = view(); if (v.q) ACT.radd(); const e = S.get('log', v.arg); if (!e) return; const x = geaendert(v, e), l = Object.entries(v.w), sum = l.reduce((s, y) => s + y[1], 0), fest = !!altId(), R = fest ? hier().R : rundeZu(e.at);
+    if (!Number.isFinite(x.at)) { toast('Gib einen Zeitpunkt an.'); return; } if (x.at > Date.now() + 6e4) { toast('Der Zeitpunkt liegt in der Zukunft.'); return; } if (v.f && !(x.ml > 0 && x.ml <= 5000)) { toast('Gib eine Menge bis 5 Liter ein.'); return; } if (v.f && !(x.abv >= 0 && x.abv <= 96)) { toast('Der Alkoholgehalt muss zwischen 0 und 96 % liegen.'); return; }
+    const neu = { ...x, people: l.map(([name, w]) => ({ name, n: Math.round(x.n * w / sum * 1000) / 1000 })) }, vorher = R && { ...R }; if (x.at !== e.at && R && (fest || !Z.einpassen(R, x.at, runden(), Date.now()).fehler) && !dehnen(R, x.at)) return; if (!aendern(e, neu)) { if (vorher) rundenSet(z => z.map(r => r.id === vorher.id ? vorher : r)); return; }
+    back(); if (JSON.stringify(neu) !== JSON.stringify(e)) toast(`${neu.name} angepasst`, 'Rückgängig', () => { aendern(neu, e); if (vorher) rundenSet(z => z.map(r => r.id === vorher.id ? { ...r, at: vorher.at, von: vorher.von, ...(vorher.end ? { end: vorher.end } : {}) } : r)); });
+  },
   bottle: id => open('bottle', id), recipe: id => open('recipe', id), ing: id => open('ing', id),
   have(id) { pantrySet(id, A.pantry.has(id) ? { have: false } : { have: true, buy: false }); }, buy(id) { const on = !A.pantryDocs.get(id)?.buy, v = view(); pantrySet(id, { buy: on, rez: on && v?.kind === 'recipe' ? [v.arg] : null }); if (on && v?.kind === 'recipe' && v.n > 1) setMeta('settings', { drinks: v.n }); }, dr(d) { setMeta('settings', { drinks: Math.min(60, Math.max(1, jeDrink() + +d)) }); },
   filter() { open('filter'); }, fl(x) { const i = x.indexOf(':'), k = x.slice(0, i), id = x.slice(i + 1), f = ui.fl; if (Array.isArray(f[k])) f[k] = f[k].includes(id) ? f[k].filter(y => y !== id) : [...f[k], id]; else f[k] = f[k] === id ? '' : id; render(); refresh(); }, flreset() { ui.fl = F.leer(); render(); refresh(); }, flshow() { ui.cf = 'alle'; close(); ACT.tab('cocktails'); },
@@ -962,7 +1024,7 @@ const ACT = {
   async pour(ml) { const b = bottle(view().arg); ml = +ml; if (!(ml > 0) || ml > b.ml) { toast('So viel ist nicht mehr drin.'); return; } if (runde()) { open('wer', '', { d: { typ: 'schluck', id: b.id, ml } }); return; } await eintragen({ name: b.name, n: 1, g: P.gramm(ml, b.abv), uses: [{ id: b.id, ml }] }, names(view())); },
   pourx() { const x = L.num($('#pml').value); if (!(x > 0)) { toast('Gib eine Menge in cl ein.'); return; } ACT.pour(x * 10); },
   mix() { const v = view(); if (!A.set.jigger && !A.set.becher) { open('becher'); return; } open('mixen', v.arg, { n: v.n, picks: v.picks }); },
-  async dellog(id) { const e = A.log.find(x => x.id === id); if (e && await ask(e.uses?.length ? `«${e.name}» löschen? Die Menge kommt zurück in die Flasche.` : `«${e.name}» löschen?`)) unpour(e); },
+  async dellog(id) { const e = A.log.find(x => x.id === id); if (e && await ask(e.uses?.length ? `«${e.name}» löschen? Die Menge kommt zurück in die Flasche.` : `«${e.name}» löschen?`)) { await unpour(e); toast('Eintrag gelöscht'); } },
   editbottle() { open('fbottle', view().arg); }, label() { open('fbottle', view().arg); $('#photobox').scrollIntoView({ block: 'start' }); V.load().then(() => { if (view()?.kind === 'fbottle' && !shot && picOf(draft)) { read(); reform(); } }); }, editrecipe() { open('frecipe', view().arg); }, variant() { open('frecipe', view().arg, { variant: true }); },
   again() { const { id, gone, opened, demo, price, bought, gift, from, ...b } = bottle(view().arg); const n = { ...b, id: S.uid(), ml: b.size, at: Date.now() }; save(S.put('bottles', n)); replace('bottle', n.id); toast('Volle Flasche ins Regal gestellt'); },
   async delbottle() { const b = bottle(view().arg); if (!await ask(`${b.name} löschen? Einträge im Trinkbuch bleiben. Ist die Flasche nur leer, reicht es, den Stand auf 0 zu setzen.`)) return; if (b.photo && !A.bottles.some(x => x.id !== b.id && x.photo === b.photo)) save(S.dropPhoto(b.photo)); save(S.del('bottles', b.id)); },
@@ -1072,7 +1134,7 @@ async function importFile(f) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && (ready || b.dataset.act === 'reload')) { if (b.classList.contains('i')) e.preventDefault(); ACT[b.dataset.act]?.(b.dataset.id, b); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.sitz) { e.preventDefault(); const l = [...document.querySelectorAll('[data-sitz]')], n = l[l.indexOf(e.target) + 1]; n ? n.focus() : e.target.blur(); } if (e.key === 'Enter' && e.target.id === 'rname') { e.preventDefault(); ACT.radd(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('input', e => {
-  const t = e.target; if (t.id === 'q') { ui.q[ui.tab] = t.value; render(); } else if (t.id === 'wq') { const v = view(); v.q = t.value; $('#wl').innerHTML = wissenList(v); paint($('#wl')); } else if (t.id === 'dq') { const v = view(); v.q = t.value; v.n = 0; clearTimeout(jT); jT = setTimeout(() => { if (view() === v) dirShow(); }, 120); } else if (['gmenge', 'gabv'].includes(t.id)) { const f = view().f; f[t.id.slice(1)] = t.value; const ml = fMl(f); $('#gg').textContent = gText(ml, P.gramm(ml, L.num(f.abv) || 0)); } else if (t.id === 'rname') view().q = t.value; else if (t.id === 'esat') { const v = view(); v.at = t.value; v.vor = null; delete t.dataset.now; document.querySelectorAll('#sbody [data-act=ewann]').forEach(c => c.setAttribute('aria-pressed', false)); } else if (t.id === 'gat') { view().at = t.value; delete t.dataset.now; } else if (t.dataset.sitz) sitzLive(t); else if (t.dataset.j) { const [c, k] = t.dataset.j.split('.'), j = view().j; j[c][k] = t.value; $('#jr').innerHTML = jResult(j); clearTimeout(jT); jT = setTimeout(() => { if (view()?.j === j) jStage(j); }, 350); } else if (t.id === 'lvl') { const ml = +t.value, max = +t.max, x = L.fmtCl(ml); stage?.set(ml); mark(ml); $('#lv').textContent = $('#lo').textContent = x; $('#lp').textContent = Math.round(ml / max * 100); $('#lo').style.setProperty('--p', ml / max); t.setAttribute('aria-valuetext', x); } else if (t.id === 'who') { const v = view(); v.who = t.value; const l = names(v); $('#sbody').querySelectorAll('[data-act=vwho]').forEach(c => c.setAttribute('aria-pressed', l.some(n => norm(n) === norm(c.dataset.id)))); }
+  const t = e.target; if (t.id === 'q') { ui.q[ui.tab] = t.value; render(); } else if (t.id === 'wq') { const v = view(); v.q = t.value; $('#wl').innerHTML = wissenList(v); paint($('#wl')); } else if (t.id === 'dq') { const v = view(); v.q = t.value; v.n = 0; clearTimeout(jT); jT = setTimeout(() => { if (view() === v) dirShow(); }, 120); } else if (['gmenge', 'gabv'].includes(t.id)) { const f = view().f; f[t.id.slice(1)] = t.value; const ml = fMl(f); $('#gg').textContent = gText(ml, P.gramm(ml, L.num(f.abv) || 0)); } else if (t.id === 'rname') view().q = t.value; else if (t.id === 'esat') { const v = view(); v.at = t.value; v.vor = null; delete t.dataset.now; document.querySelectorAll('#sbody [data-act=ewann]').forEach(c => c.setAttribute('aria-pressed', false)); } else if (t.id === 'rvon') view().von = t.value; else if (t.id === 'rbis') view().end = t.value; else if (t.id === 'nq') { const v = view(); v.q = t.value; $('#nl').innerHTML = nachListe(v); paint($('#nl')); } else if (t.id === 'gat') { view().at = t.value; delete t.dataset.now; } else if (t.dataset.sitz) sitzLive(t); else if (t.dataset.j) { const [c, k] = t.dataset.j.split('.'), j = view().j; j[c][k] = t.value; $('#jr').innerHTML = jResult(j); clearTimeout(jT); jT = setTimeout(() => { if (view()?.j === j) jStage(j); }, 350); } else if (t.id === 'lvl') { const ml = +t.value, max = +t.max, x = L.fmtCl(ml); stage?.set(ml); mark(ml); $('#lv').textContent = $('#lo').textContent = x; $('#lp').textContent = Math.round(ml / max * 100); $('#lo').style.setProperty('--p', ml / max); t.setAttribute('aria-valuetext', x); } else if (t.id === 'who') { const v = view(); v.who = t.value; const l = names(v); $('#sbody').querySelectorAll('[data-act=vwho]').forEach(c => c.setAttribute('aria-pressed', l.some(n => norm(n) === norm(c.dataset.id)))); }
   else if (t.form?.id === 'form' && t.name) { read(); if (t.form.dataset.form === 'bottle') { if (t.name === 'tq') tpls(); else preview(); } else if (t.form.dataset.form === 'person') $('#pann').textContent = annahme(zahlen(draft)); }
 });
 document.addEventListener('change', async e => {

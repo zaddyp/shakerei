@@ -30,6 +30,7 @@ In Claude liegen die Daten im Speicher des Artifacts, sonst in der IndexedDB des
 | `js/sprache.js`, `js/texte.en.js`, `js/texte.fr.js` | Englisch und Französisch, Schlüssel ist der deutsche Text |
 | `js/abzeichen.js`, `js/symbol.js` | Abzeichen, Rügen bei zu hohem Pegel und App-Icon |
 | `js/eis.js` | Eis-Arten und welches Eis zu welchem Drink passt |
+| `js/runde.js` | Nachträgliche Änderungen an Runden und Einträgen |
 | `js/musik.js` | Schweizer Musik: Titel nach Stimmung und Suchlinks |
 
 **Bei jeder Änderung an Funktionen** in `js/texte.js` Version, Neuigkeiten, Patch Notes, Rundgang und Anleitung nachführen.
