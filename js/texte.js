@@ -1,9 +1,11 @@
 // Alle längeren Texte: Neuigkeiten, Patch Notes, Rundgang, Anleitung, Infos, Rechtliches.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TOUR und ANLEITUNG nachführen.
-export const VERSION = '3.15';
+export const VERSION = '3.16';
 
 /** Erscheint beim Start einmal pro Version. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '3.16', ic: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', t: 'Eissorten in den Rezepten', x: 'Jedes Rezept nennt das passende Eis und führt direkt zur Bar-Bibel.', go: 'cocktails', b: 'Zu den Cocktails' },
+  { v: '3.16', ic: 'M4 4h16l-8 9zM12 13v7M8 20h8', t: 'Zaddys Amaretto Sour', x: 'Neu mit Orangensaft und einem Spritzer Zitrone, ohne Eiweiss.', go: 'cocktails', b: 'Zu den Cocktails' },
   { v: '3.15', ic: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', t: 'Runden nachträglich anpassen', x: 'Drinks, Speisen und Dauer lassen sich auch nach dem Beenden ändern.', go: 'promille', b: 'Zur Runde' },
   { v: '3.14', ic: 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', t: 'Schweizer Musik', x: 'Zu jedem Drink gibt es einen passenden Song aus der Schweiz.', go: 'musik', b: 'Zur Musik' },
   { v: '3.13', ic: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14L7 21l5-2.500 5 2.500-1.500-7', t: 'Ein neues geheimes Abzeichen', x: 'Unter den Abzeichen gibt es ein geheimes mehr.', go: 'abzeichen', b: 'Zu den Abzeichen' },
@@ -26,6 +28,7 @@ export const NEWS = [
 ];
 /** Patch Notes: grob, ein Stichwort pro Neuerung. Gestaltung nur als «Design- und Stilanpassungen». */
 export const VERLAUF = [
+  { v: '3.16', d: '1. Januar 2027', t: ['Eissorten in den Rezepten aufgeführt und verlinkt', 'Zaddys Amaretto Sour mit Orangensaft'] },
   { v: '3.15', d: '1. Januar 2027', t: ['Eingetragene Drinks nachträglich anpassen', 'Dauer einer Runde ändern', 'Drinks und Speisen nach dem Beenden nachtragen'] },
   { v: '3.14', d: '1. Januar 2027', t: ['Schweizer Musik zu jedem Drink und in der Runde', 'Moscato d’Asti in der geselligen Runde'] },
   { v: '3.13', d: '1. Januar 2027', t: ['Ein neues geheimes Abzeichen'] },
